@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useT } from "@/i18n/I18nProvider";
 
 /**
  * Страница /profile редиректит на единый личный кабинет /me
@@ -9,6 +10,7 @@ import { useRouter } from "next/navigation";
  */
 export default function ProfileRedirect() {
   const router = useRouter();
+  const { t } = useT();
 
   useEffect(() => {
     router.replace("/me");
@@ -16,7 +18,7 @@ export default function ProfileRedirect() {
 
   return (
     <div className="card">
-      Перенаправление в личный кабинет...
+      {t("profile.redirect")}
     </div>
   );
 }

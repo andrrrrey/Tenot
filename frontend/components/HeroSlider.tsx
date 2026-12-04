@@ -1,6 +1,7 @@
 'use client';
 
 import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useT } from '@/i18n/I18nProvider';
 
 const INTERVAL = 7000;
 
@@ -14,6 +15,7 @@ export function HeroSlider({ children }: { children: ReactNode }) {
   const count = slides.length;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const { t } = useT();
   const touchX = useRef<number | null>(null);
 
   const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
@@ -51,7 +53,7 @@ export function HeroSlider({ children }: { children: ReactNode }) {
             aria-hidden={i !== index}
             role="group"
             aria-roledescription="slide"
-            aria-label={`${i + 1} из ${count}`}
+            aria-label={t("slider.slideOf", { n: i + 1, count })}
           >
             {slide}
           </div>
@@ -65,7 +67,7 @@ export function HeroSlider({ children }: { children: ReactNode }) {
               key={i}
               type="button"
               className={`hero-dot${i === index ? ' is-active' : ''}`}
-              aria-label={`Слайд ${i + 1}`}
+              aria-label={t("slider.slide", { n: i + 1 })}
               aria-current={i === index}
               onClick={() => go(i)}
             >

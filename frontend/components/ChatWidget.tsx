@@ -15,6 +15,9 @@ import {
   type ChatUser,
   type Message,
 } from "@/services/chat";
+import { useT } from "@/i18n/I18nProvider";
+import { tr } from "@/i18n/translate";
+import { formatClock } from "@/lib/format";
 
 function getInitials(name?: string | null): string {
   if (!name) return "?";
@@ -68,7 +71,7 @@ function ReadStatus({ message, isMine }: { message: Message; isMine: boolean }) 
         color: message.isRead ? "#4ade80" : "rgba(255,255,255,0.7)",
         letterSpacing: message.isRead ? -1 : 0,
       }}
-      title={message.isRead ? "Прочитано" : "Доставлено"}
+      title={message.isRead ? tr("chat.read") : tr("chat.delivered")}
     >
       {message.isRead ? "✓✓" : "✓"}
     </span>
@@ -137,7 +140,7 @@ function AudioPlayer({ src, isMine, initialDuration = 0 }: { src: string; isMine
           lineHeight: 1,
           flexShrink: 0,
         }}
-        aria-label={playing ? "Пауза" : "Воспроизвести"}
+        aria-label={playing ? tr("chat.pause") : tr("chat.play")}
       >
         {playing ? "⏸" : "▶"}
       </button>
@@ -205,7 +208,7 @@ function MicButton({
       mediaRecorderRef.current = recorder;
       setRecording(true);
     } catch {
-      alert("Нет доступа к микрофону");
+      alert(tr("chat.noMic"));
     }
   };
 
@@ -214,7 +217,7 @@ function MicButton({
       type="button"
       onClick={toggleRecording}
       disabled={disabled}
-      title={recording ? "Остановить запись и отправить" : "Записать голосовое сообщение"}
+      title={recording ? tr("chat.stopAndSend") : tr("chat.recordVoice")}
       style={{
         background: recording ? "#ef4444" : "transparent",
         color: recording ? "#fff" : "var(--brand)",
@@ -257,6 +260,7 @@ export function openChatForListing(listingId: number, receiverId: number, receiv
 
 export default function ChatWidget() {
   const { user, loading: authLoading } = useMe();
+  const { t } = useT();
 
   const [open, setOpen] = useState(false);
   const [chats, setChats] = useState<Chat[]>([]);
@@ -564,7 +568,7 @@ export default function ChatWidget() {
                       padding: "0 4px",
                       lineHeight: 1,
                     }}
-                    title="Назад к списку"
+                    title={t("chat.backToList")}
                   >
                     ←
                   </button>
@@ -580,13 +584,13 @@ export default function ChatWidget() {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {selectedChat
-                            ? (interlocutor?.name || "Пользователь")
-                            : (pendingNewChat?.receiverName || "Продавец")}
+                            ? (interlocutor?.name || t("role.USER"))
+                            : (pendingNewChat?.receiverName || t("listing.seller"))}
                         </div>
                         <div style={{ fontSize: 11, color: "var(--muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {selectedChat
-                            ? (selectedChat.listing?.title || `Объявление #${selectedChat.listingId}`)
-                            : (pendingNewChat?.listingTitle || `Объявление #${pendingNewChat?.listingId}`)}
+                            ? (selectedChat.listing?.title || t("chat.listingN", { id: selectedChat.listingId }))
+                            : (pendingNewChat?.listingTitle || t("chat.listingN", { id: pendingNewChat?.listingId ?? "" }))}
                         </div>
                       </div>
                     );
@@ -615,7 +619,7 @@ export default function ChatWidget() {
                 >
                   {messages.length === 0 ? (
                     <div style={{ margin: "auto", textAlign: "center", color: "var(--muted)", fontSize: 13 }}>
-                      Нет сообщений. Напишите первым!
+                      {t("chat.noMessages")}
                     </div>
                   ) : (
                     messages.map((m, i) => {
@@ -655,7 +659,7 @@ export default function ChatWidget() {
                                 gap: 2,
                               }}
                             >
-                              {new Date(m.createdAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}
+                              {formatClock(m.createdAt)}
                               <ReadStatus message={m} isMine={isMine} />
                             </div>
                           </div>
@@ -695,7 +699,7 @@ export default function ChatWidget() {
                       height: 36,
                       overflowY: "hidden",
                     }}
-                    placeholder="Сообщение..."
+                    placeholder={t("chat.messagePlaceholder")}
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     onKeyDown={handleKeyDown}
@@ -735,7 +739,7 @@ export default function ChatWidget() {
                     justifyContent: "space-between",
                   }}
                 >
-                  <span>Сообщения</span>
+                  <span>{t("chat.messages")}</span>
                   {totalUnread > 0 && (
                     <span
                       style={{
@@ -760,7 +764,7 @@ export default function ChatWidget() {
                 <div style={{ flex: 1, overflowY: "auto" }}>
                   {chats.length === 0 ? (
                     <div style={{ padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 13 }}>
-                      У вас пока нет диалогов
+                      {t("chat.noDialogsYet")}
                     </div>
                   ) : (
                     chats.map((chat) => {
@@ -792,12 +796,12 @@ export default function ChatWidget() {
                           <Avatar user={interlocutor} size={36} />
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontWeight: unread > 0 ? 700 : 600, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                              {interlocutor?.name || "Пользователь"}
+                              {interlocutor?.name || t("role.USER")}
                             </div>
                             {lastMsg && (
                               <div style={{ fontSize: 12, color: "var(--muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 2 }}>
-                                {lastMsg.senderId === user.id ? "Вы: " : ""}
-                                {lastMsg.audioUrl ? "🎙 Голосовое сообщение" : lastMsg.text}
+                                {lastMsg.senderId === user.id ? t("chat.you") : ""}
+                                {lastMsg.audioUrl ? `🎙 ${t("chat.voiceMessage")}` : lastMsg.text}
                               </div>
                             )}
                           </div>
@@ -839,7 +843,7 @@ export default function ChatWidget() {
                       textDecoration: "none",
                     }}
                   >
-                    Открыть все чаты →
+                    {t("chat.openAll")}
                   </a>
                 </div>
               </>
@@ -868,7 +872,7 @@ export default function ChatWidget() {
           }}
         >
           <span style={{ fontSize: 18 }}>💬</span>
-          Сообщения
+          {t("chat.messages")}
           {totalUnread > 0 && (
             <span
               style={{

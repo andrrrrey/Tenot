@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useT } from "@/i18n/I18nProvider";
 
 export type ExistingMedia = {
   id: number;
@@ -50,6 +51,7 @@ export function MediaUpload({
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useT();
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
   const dragIdx = useRef<number | null>(null);
 
@@ -74,19 +76,19 @@ export function MediaUpload({
       const isVideo = file.type.startsWith("video/");
 
       if (!isImage && !isVideo) {
-        setError("Допустимы только изображения и видео");
+        setError(t("media.onlyImagesVideo"));
         continue;
       }
 
       if (isImage) {
-        if (imgCount >= 10) { setError("Максимум 10 изображений"); continue; }
-        if (file.size > IMAGE_MAX) { setError(`Изображение «${file.name}» превышает 5 МБ`); continue; }
+        if (imgCount >= 10) { setError(t("media.maxImages")); continue; }
+        if (file.size > IMAGE_MAX) { setError(t("media.imageTooBig", { name: file.name })); continue; }
         imgCount++;
       }
 
       if (isVideo) {
-        if (vidCount >= 1) { setError("Максимум 1 видео"); continue; }
-        if (file.size > VIDEO_MAX) { setError(`Видео «${file.name}» превышает 20 МБ`); continue; }
+        if (vidCount >= 1) { setError(t("media.maxVideo")); continue; }
+        if (file.size > VIDEO_MAX) { setError(t("media.videoTooBig", { name: file.name })); continue; }
         vidCount++;
       }
 
@@ -208,11 +210,11 @@ export function MediaUpload({
           onMouseLeave={(e) => ((e.currentTarget as HTMLDivElement).style.borderColor = "var(--border)")}
         >
           <div style={{ fontSize: 28, marginBottom: 6 }}>📷</div>
-          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>Добавить фото или видео</div>
+          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{t("media.add")}</div>
           <div className="muted" style={{ fontSize: 12, lineHeight: 1.5 }}>
-            {totalImages < 10 && <span>Фото: до {10 - totalImages} шт., макс. 5 МБ</span>}
+            {totalImages < 10 && <span>{t("media.photoLimit", { n: 10 - totalImages })}</span>}
             {totalImages < 10 && totalVideos < 1 && <span> · </span>}
-            {totalVideos < 1 && <span>Видео: 1 шт., макс. 20 МБ</span>}
+            {totalVideos < 1 && <span>{t("media.videoLimit")}</span>}
           </div>
         </div>
       )}
@@ -228,7 +230,7 @@ export function MediaUpload({
 
       {allItems.length > 0 && (
         <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>
-          Перетащите фото, чтобы изменить порядок · Нажмите ★ для выбора обложки
+          {t("media.reorderHint")}
         </div>
       )}
     </div>
@@ -251,6 +253,7 @@ type ThumbProps = {
 };
 
 function MediaThumb({ src, type, isCover, isImage, isDragOver, onDragStart, onDragEnter, onDragEnd, onRemove, onSetCover }: ThumbProps) {
+  const { t } = useT();
   return (
     <div
       draggable
@@ -276,7 +279,7 @@ function MediaThumb({ src, type, isCover, isImage, isDragOver, onDragStart, onDr
       ) : (
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#1a1a2e", color: "#fff", gap: 4 }}>
           <span style={{ fontSize: 28 }}>🎬</span>
-          <span style={{ fontSize: 11 }}>Видео</span>
+          <span style={{ fontSize: 11 }}>{t("media.video")}</span>
         </div>
       )}
 
@@ -289,7 +292,7 @@ function MediaThumb({ src, type, isCover, isImage, isDragOver, onDragStart, onDr
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); onRemove(); }}
-        title="Удалить"
+        title={t("common.delete")}
         style={{ position: "absolute", top: 4, right: 4, width: 22, height: 22, borderRadius: "50%", background: "rgba(0,0,0,0.6)", color: "#fff", border: "none", cursor: "pointer", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, padding: 0 }}
       >
         ✕
@@ -300,7 +303,7 @@ function MediaThumb({ src, type, isCover, isImage, isDragOver, onDragStart, onDr
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onSetCover(); }}
-          title={isCover ? "Обложка" : "Сделать обложкой"}
+          title={isCover ? t("media.cover") : t("media.makeCover")}
           style={{ position: "absolute", bottom: 4, right: 4, width: 22, height: 22, borderRadius: "50%", background: isCover ? "var(--brand)" : "rgba(0,0,0,0.5)", color: "#fff", border: "none", cursor: "pointer", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, padding: 0 }}
         >
           ★
@@ -310,7 +313,7 @@ function MediaThumb({ src, type, isCover, isImage, isDragOver, onDragStart, onDr
       {/* Cover badge */}
       {isCover && (
         <div style={{ position: "absolute", top: 4, left: 24, background: "var(--brand)", color: "#fff", fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 4 }}>
-          Обложка
+          {t("media.cover")}
         </div>
       )}
     </div>

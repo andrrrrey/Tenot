@@ -63,6 +63,8 @@ model User {
   authPhone String?  @unique
   avatarUrl String?
   role      Role     @default(USER)
+  // Язык интерфейса (ru|en): пригодится для писем и push-уведомлений
+  locale    String   @default("ru")
   createdAt DateTime @default(now())
 
   cityId Int?
@@ -105,6 +107,8 @@ model CarModel {
 model Category {
   id            Int     @id @default(autoincrement())
   name          String
+  // Английское название для EN-версии интерфейса; пусто — показываем name
+  nameEn        String?
   imageUrl      String?
   hasCarFilter  Boolean @default(false)
   filterProfile String?
@@ -123,9 +127,12 @@ model CategoryField {
   categoryId Int
   key        String
   label      String
+  // EN-версия подписи и вариантов (тот же порядок, что options); значения в БД остаются русскими
+  labelEn    String?
   type       CategoryFieldType @default(TEXT)
   unit       String?
   options    Json?
+  optionsEn  Json?
   required   Boolean           @default(false)
   filterable Boolean           @default(true)
   showInForm Boolean           @default(true)

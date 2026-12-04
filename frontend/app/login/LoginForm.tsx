@@ -8,6 +8,7 @@ import { useStore, type User } from '@/lib/store';
 import { IconEye, IconEyeOff, IconLock, IconMail } from '@/components/Icons';
 import PhoneLoginForm from './PhoneLoginForm';
 import AuthModeTabs, { type AuthMode } from './AuthModeTabs';
+import { useT } from '@/i18n/I18nProvider';
 
 export default function LoginForm() {
   const searchParams = useSearchParams();
@@ -20,6 +21,7 @@ export default function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<AuthMode>('phone');
+  const { t } = useT();
 
   const onPhoneSuccess = (user: { id: number; role: string } | null) => {
     if (user) setUser({ id: String(user.id), name: '', role: user.role as User['role'] });
@@ -29,15 +31,15 @@ export default function LoginForm() {
   useEffect(() => {
     const errorParam = searchParams.get('error');
     if (errorParam === 'session_expired') {
-      setError('Сессия истекла. Пожалуйста, войдите снова.');
+      setError(t('auth.sessionExpired'));
     } else if (errorParam === 'unauthorized') {
-      setError('Требуется авторизация для доступа к этой странице.');
+      setError(t('auth.authRequired'));
     }
   }, [searchParams]);
 
   const submit = async () => {
     if (!email.trim() || !password.trim()) {
-      setError('Введите email и пароль');
+      setError(t('auth.enterEmailPassword'));
       return;
     }
 
@@ -55,7 +57,7 @@ export default function LoginForm() {
       }
       router.push('/me');
     } catch (e: any) {
-      setError(e.message || 'Не удалось войти. Проверьте email и пароль.');
+      setError(e.message || t('auth.loginFailed'));
     } finally {
       setLoading(false);
     }
@@ -103,8 +105,8 @@ export default function LoginForm() {
           >
             <IconLock size={24} color="#fff" strokeWidth={2} />
           </div>
-          <h1 className="h2" style={{ marginBottom: 6 }}>Добро пожаловать</h1>
-          <div className="muted" style={{ fontSize: 14 }}>Войдите в свой аккаунт</div>
+          <h1 className="h2" style={{ marginBottom: 6 }}>{t('auth.welcome')}</h1>
+          <div className="muted" style={{ fontSize: 14 }}>{t('auth.loginSubtitle')}</div>
         </div>
 
         {error && (
@@ -138,11 +140,11 @@ export default function LoginForm() {
           </div>
 
           <div>
-            <div className="field-label">Пароль</div>
+            <div className="field-label">{t('auth.password')}</div>
             <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
               <input
                 className="input"
-                placeholder="Ваш пароль"
+                placeholder={t('auth.passwordPlaceholder')}
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -185,18 +187,18 @@ export default function LoginForm() {
               opacity: loading ? 0.7 : 1,
             }}
           >
-            {loading ? 'Вход...' : 'Войти'}
+            {loading ? t('auth.loggingIn') : t('auth.login')}
           </button>
         </div>
         )}
 
         <div style={{ marginTop: 24, textAlign: "center" }}>
-          <span className="muted" style={{ fontSize: 14 }}>Нет аккаунта? </span>
+          <span className="muted" style={{ fontSize: 14 }}>{t('auth.noAccount')} </span>
           <Link
             href="/register"
             style={{ color: 'var(--brand)', fontWeight: 600, fontSize: 14 }}
           >
-            Зарегистрироваться
+            {t('auth.register')}
           </Link>
         </div>
       </div>

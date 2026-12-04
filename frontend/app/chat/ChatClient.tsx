@@ -25,6 +25,9 @@ import {
   IconPlay,
   IconPause,
 } from "@/components/Icons";
+import { useT } from "@/i18n/I18nProvider";
+import { tr } from "@/i18n/translate";
+import { formatClock, formatDate } from "@/lib/format";
 
 /* ─────────── helpers ─────────── */
 
@@ -50,16 +53,14 @@ function Avatar({ user, size = 40 }: { user?: ChatUser; size?: number }) {
 function formatTime(dateStr: string): string {
   const d = new Date(dateStr);
   const now = new Date();
-  if (d.toDateString() === now.toDateString()) {
-    return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-  }
-  return d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+  if (d.toDateString() === now.toDateString()) return formatClock(d);
+  return formatDate(d, { day: "numeric", month: "short" });
 }
 
 function ReadStatus({ message, isMine }: { message: Message; isMine: boolean }) {
   if (!isMine) return null;
   return (
-    <span style={{ fontSize: 10, marginLeft: 4, color: message.isRead ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.55)", letterSpacing: message.isRead ? -1 : 0, fontWeight: 600 }} title={message.isRead ? "Прочитано" : "Доставлено"}>
+    <span style={{ fontSize: 10, marginLeft: 4, color: message.isRead ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.55)", letterSpacing: message.isRead ? -1 : 0, fontWeight: 600 }} title={message.isRead ? tr("chat.read") : tr("chat.delivered")}>
       {message.isRead ? "✓✓" : "✓"}
     </span>
   );
@@ -95,7 +96,7 @@ function AudioPlayer({ src, isMine, initialDuration = 0 }: { src: string; isMine
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 180 }}>
       <audio ref={audioRef} src={src} preload="metadata" />
-      <button onClick={toggle} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: accent, display: "flex", alignItems: "center", flexShrink: 0 }} aria-label={playing ? "Пауза" : "Воспроизвести"}>
+      <button onClick={toggle} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: accent, display: "flex", alignItems: "center", flexShrink: 0 }} aria-label={playing ? tr("chat.pause") : tr("chat.play")}>
         {playing ? <IconPause size={18} color={accent} strokeWidth={2} /> : <IconPlay size={18} color={accent} />}
       </button>
       <input type="range" min={0} max={duration || 0.001} step={0.1} value={currentTime} onChange={(e) => { const a = audioRef.current; if (a) { a.currentTime = Number(e.target.value); setCurrentTime(Number(e.target.value)); } }} style={{ flex: 1, accentColor: accent, cursor: "pointer" }} />
@@ -128,11 +129,11 @@ function MicButton({ onAudioReady, disabled }: { onAudioReady: (blob: Blob, dur:
       rec.start(100);
       recRef.current = rec;
       setRecording(true);
-    } catch { alert("Нет доступа к микрофону"); }
+    } catch { alert(tr("chat.noMic")); }
   };
 
   return (
-    <button type="button" onClick={toggle} disabled={disabled} title={recording ? "Остановить" : "Голосовое"} style={{ background: recording ? "#ef4444" : "rgba(255,255,255,0.9)", color: recording ? "#fff" : "var(--brand)", border: `1.5px solid ${recording ? "#ef4444" : "var(--line-solid)"}`, borderRadius: 999, width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", cursor: disabled ? "not-allowed" : "pointer", flexShrink: 0, alignSelf: "flex-end", transition: "all 0.2s", opacity: disabled ? 0.5 : 1 }}>
+    <button type="button" onClick={toggle} disabled={disabled} title={recording ? tr("chat.stop") : tr("chat.voice")} style={{ background: recording ? "#ef4444" : "rgba(255,255,255,0.9)", color: recording ? "#fff" : "var(--brand)", border: `1.5px solid ${recording ? "#ef4444" : "var(--line-solid)"}`, borderRadius: 999, width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", cursor: disabled ? "not-allowed" : "pointer", flexShrink: 0, alignSelf: "flex-end", transition: "all 0.2s", opacity: disabled ? 0.5 : 1 }}>
       {recording ? <IconStop size={14} color="#fff" /> : <IconMic size={16} strokeWidth={1.8} />}
     </button>
   );
@@ -144,6 +145,7 @@ export default function ChatClient() {
   const sp = useSearchParams();
   const router = useRouter();
   const { user, loading: authLoading } = useMe();
+  const { t } = useT();
 
   const chatIdParam = sp.get("chatId");
   const listingIdParam = sp.get("listingId");
@@ -257,7 +259,7 @@ export default function ChatClient() {
       setNewMessage("");
       const [msgs, updChats] = await Promise.all([getMessages(selectedChat.id), getMyChats()]);
       setMessages(msgs); setChats(updChats);
-    } catch (e: any) { setSendError(e.message || "Ошибка отправки"); }
+    } catch (e: any) { setSendError(e.message || t("chat.sendError")); }
     finally { setSending(false); }
   };
 
@@ -275,21 +277,21 @@ export default function ChatClient() {
         return;
       }
       if (selectedChat) { const [msgs, updChats] = await Promise.all([getMessages(selectedChat.id), getMyChats()]); setMessages(msgs); setChats(updChats); }
-    } catch (e: any) { setSendError(e.message || "Ошибка отправки голосового"); }
+    } catch (e: any) { setSendError(e.message || t("chat.sendVoiceError")); }
     finally { setSending(false); }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === "Enter") { e.preventDefault(); handleSendMessage(); } };
 
   if (authLoading || loading) {
-    return <div style={{ padding: "64px 20px", textAlign: "center", color: "var(--muted)", fontSize: 14 }}>Загрузка...</div>;
+    return <div style={{ padding: "64px 20px", textAlign: "center", color: "var(--muted)", fontSize: 14 }}>{t("common.loading")}</div>;
   }
   if (!user) {
     return (
       <div style={{ padding: "64px 20px", textAlign: "center" }}>
         <div className="card" style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 16, padding: "48px 56px" }}>
-          <div style={{ fontWeight: 600, fontSize: 16 }}>Войдите, чтобы видеть чаты</div>
-          <Link className="btn primary" href="/login">Войти</Link>
+          <div style={{ fontWeight: 600, fontSize: 16 }}>{t("chat.loginToSee")}</div>
+          <Link className="btn primary" href="/login">{t("auth.login")}</Link>
         </div>
       </div>
     );
@@ -449,7 +451,7 @@ export default function ChatClient() {
         <aside className="chat-sidebar">
           <div className="chat-sidebar-head">
             <IconMessage size={18} color="var(--brand)" strokeWidth={2} />
-            <span style={{ fontWeight: 700, fontSize: 15, flex: 1, color: "var(--text)" }}>Чаты</span>
+            <span style={{ fontWeight: 700, fontSize: 15, flex: 1, color: "var(--text)" }}>{t("chat.title")}</span>
             {chats.length > 0 && (
               <span style={{ fontSize: 11, fontWeight: 700, background: "var(--brand)", color: "#fff", padding: "2px 8px", borderRadius: 999 }}>
                 {chats.length}
@@ -461,7 +463,7 @@ export default function ChatClient() {
             {chats.length === 0 ? (
               <div style={{ padding: "40px 20px", textAlign: "center", color: "var(--muted)", fontSize: 13, lineHeight: 1.8 }}>
                 <div style={{ marginBottom: 10, opacity: 0.3 }}><IconMessage size={32} strokeWidth={1} /></div>
-                Диалогов пока нет.<br />Напишите продавцу из карточки товара.
+                {t("chat.noDialogs")}<br />{t("chat.writeFromCard")}
               </div>
             ) : chats.map((chat) => {
               const interlocutor = getInterlocutor(chat);
@@ -474,14 +476,14 @@ export default function ChatClient() {
                   <Avatar user={interlocutor} size={44} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: unread > 0 && !isActive ? 700 : 600, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {interlocutor?.name || "Пользователь"}
+                      {interlocutor?.name || t("role.USER")}
                     </div>
                     <div style={{ fontSize: 11, opacity: 0.6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 2 }}>
-                      {chat.listing?.title || `Объявление #${chat.listingId}`}
+                      {chat.listing?.title || t("chat.listingN", { id: chat.listingId })}
                     </div>
                     {lastMsg && (
                       <div style={{ fontSize: 12, opacity: 0.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 2 }}>
-                        {lastMsg.senderId === user.id ? "Вы: " : ""}{lastMsg.audioUrl ? "Голосовое сообщение" : lastMsg.text}
+                        {lastMsg.senderId === user.id ? t("chat.you") : ""}{lastMsg.audioUrl ? t("chat.voiceMessage") : lastMsg.text}
                       </div>
                     )}
                   </div>
@@ -500,7 +502,7 @@ export default function ChatClient() {
 
           <div className="chat-sidebar-foot">
             <Link className="btn" href="/me" style={{ width: "100%", justifyContent: "center", gap: 8, fontSize: 13 }}>
-              <IconArrowLeft size={14} strokeWidth={2} />В кабинет
+              <IconArrowLeft size={14} strokeWidth={2} />{t("chat.toCabinet")}
             </Link>
           </div>
         </aside>
@@ -521,9 +523,9 @@ export default function ChatClient() {
                   <Link href={`/profile/${activeInterlocutor.id}`} style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none", color: "inherit", flex: 1, minWidth: 0 }}>
                     <Avatar user={activeInterlocutor} size={40} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: 15 }}>{activeInterlocutor.name || "Пользователь"}</div>
+                      <div style={{ fontWeight: 700, fontSize: 15 }}>{activeInterlocutor.name || t("role.USER")}</div>
                       <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {activeListing?.title || (listingIdParam ? `Объявление #${listingIdParam}` : `Объявление #${selectedChat?.listingId}`)}
+                        {activeListing?.title || t("chat.listingN", { id: listingIdParam || selectedChat?.listingId || "" })}
                       </div>
                     </div>
                   </Link>
@@ -531,9 +533,9 @@ export default function ChatClient() {
                   <>
                     <Avatar user={activeInterlocutor} size={40} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: 15 }}>Пользователь</div>
+                      <div style={{ fontWeight: 700, fontSize: 15 }}>{t("role.USER")}</div>
                       <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {activeListing?.title || (listingIdParam ? `Объявление #${listingIdParam}` : `Объявление #${selectedChat?.listingId}`)}
+                        {activeListing?.title || t("chat.listingN", { id: listingIdParam || selectedChat?.listingId || "" })}
                       </div>
                     </div>
                   </>
@@ -544,7 +546,7 @@ export default function ChatClient() {
                 {messages.length === 0 ? (
                   <div style={{ margin: "auto", textAlign: "center", color: "var(--muted)", fontSize: 14, padding: 40 }}>
                     <div style={{ marginBottom: 12, opacity: 0.25 }}><IconMessage size={48} strokeWidth={1} /></div>
-                    Нет сообщений. Напишите первым!
+                    {t("chat.noMessages")}
                   </div>
                 ) : messages.map((m, i) => {
                   const isMine = user.id === m.senderId;
@@ -569,7 +571,7 @@ export default function ChatClient() {
                           <div style={{ fontSize: 14, lineHeight: 1.5 }}>{m.text}</div>
                         )}
                         <div style={{ fontSize: 10, marginTop: 4, opacity: 0.65, textAlign: "right", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 2 }}>
-                          {new Date(m.createdAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}
+                          {formatClock(m.createdAt)}
                           <ReadStatus message={m} isMine={isMine} />
                         </div>
                       </div>
@@ -586,7 +588,7 @@ export default function ChatClient() {
                 <input
                   type="text"
                   style={{ flex: 1, padding: "0 14px", borderRadius: 20, fontSize: 14, border: "1.5px solid var(--line-solid)", outline: "none", fontFamily: "inherit", background: "#f8f9fb", transition: "border-color 0.2s", height: 40, boxSizing: "border-box" }}
-                  placeholder="Написать сообщение..."
+                  placeholder={t("chat.writePlaceholder")}
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -602,8 +604,8 @@ export default function ChatClient() {
           ) : (
             <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "var(--muted)", gap: 14, padding: 40, textAlign: "center" }}>
               <div style={{ opacity: 0.2 }}><IconMessage size={64} strokeWidth={1} /></div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text)" }}>Выберите диалог</div>
-              <div style={{ fontSize: 14, maxWidth: 260, lineHeight: 1.7 }}>Нажмите на чат слева или начните переписку из карточки товара</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text)" }}>{t("chat.selectDialog")}</div>
+              <div style={{ fontSize: 14, maxWidth: 260, lineHeight: 1.7 }}>{t("chat.selectHint")}</div>
             </div>
           )}
         </section>

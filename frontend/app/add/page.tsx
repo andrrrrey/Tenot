@@ -12,10 +12,13 @@ import { IconPlus, IconCheck } from "@/components/Icons";
 import { CategorySelect } from "@/components/CategorySelect";
 import { DynamicAttributeFields } from "@/components/DynamicCategoryFields";
 import { categoryHasAutoProfile } from "@/lib/categoryTree";
+import { useT } from "@/i18n/I18nProvider";
+import { formatPrice } from "@/lib/format";
 
 export default function AddPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useRequireRole(["USER", "ADMIN"]);
+  const { t, locale } = useT();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState<string>("");
@@ -158,7 +161,7 @@ export default function AddPage() {
 
       router.push(status === 'DRAFT' ? "/me/drafts" : "/me/items");
     } catch (e: any) {
-      setError(e.message || "Ошибка при создании объявления");
+      setError(e.message || t("form.createError"));
     } finally {
       setSubmitting(false);
     }
@@ -168,7 +171,7 @@ export default function AddPage() {
     return (
       <div>
         <div className="card" style={{ textAlign: "center", padding: 48 }}>
-          <div className="muted">Загрузка...</div>
+          <div className="muted">{t("common.loading")}</div>
         </div>
       </div>
     );
@@ -199,9 +202,9 @@ export default function AddPage() {
             <IconPlus size={20} color="#fff" strokeWidth={2.4} />
           </div>
           <div>
-            <h1 className="h2" style={{ margin: 0 }}>Новое объявление</h1>
+            <h1 className="h2" style={{ margin: 0 }}>{t("form.newListing")}</h1>
             <p className="muted" style={{ margin: 0, fontSize: 13, marginTop: 2 }}>
-              Заполните информацию о товаре
+              {t("form.fillInfo")}
             </p>
           </div>
         </div>
@@ -219,7 +222,7 @@ export default function AddPage() {
 
           {/* Category */}
           <div>
-            <div className="field-label">Категория</div>
+            <div className="field-label">{t("form.category")}</div>
             <CategorySelect categories={categories} value={categoryId} onChange={(value) => {
               setCategoryId(value);
               setAttributes({});
@@ -242,13 +245,13 @@ export default function AddPage() {
               }}
             >
               <div style={{ fontWeight: 700, fontSize: 13, color: "var(--brand)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                Параметры автомобиля
+                {t("form.carParams")}
               </div>
 
               <div>
-                <div className="field-label">Марка</div>
+                <div className="field-label">{t("form.make")}</div>
                 <select value={carMakeId} onChange={(e) => setCarMakeId(e.target.value)}>
-                  <option value="">Выберите марку</option>
+                  <option value="">{t("form.selectMake")}</option>
                   {carMakes.map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
                   ))}
@@ -256,13 +259,13 @@ export default function AddPage() {
               </div>
 
               <div>
-                <div className="field-label">Модель</div>
+                <div className="field-label">{t("form.model")}</div>
                 <select
                   value={carModelId}
                   onChange={(e) => setCarModelId(e.target.value)}
                   disabled={!carMakeId}
                 >
-                  <option value="">Выберите модель</option>
+                  <option value="">{t("form.selectModel")}</option>
                   {carModels.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name}{m.generation ? ` (${m.generation})` : ""}
@@ -272,11 +275,11 @@ export default function AddPage() {
               </div>
 
               <div>
-                <div className="field-label">Год выпуска</div>
+                <div className="field-label">{t("form.year")}</div>
                 <input
                   className="input"
                   type="number"
-                  placeholder="Например: 2019"
+                  placeholder={t("form.yearPlaceholder")}
                   min={1900}
                   max={new Date().getFullYear()}
                   value={carYear}
@@ -288,13 +291,13 @@ export default function AddPage() {
 
           {/* City */}
           <div>
-            <div className="field-label">Город</div>
+            <div className="field-label">{t("form.city")}</div>
             {!allCities && (
               <CitySearchPopup
                 value={cityId}
                 selectedName={cityName}
                 onChange={(id, name) => { setCityId(id); setCityName(name); }}
-                placeholder="Выберите город"
+                placeholder={t("city.select")}
               />
             )}
             {isAdmin && (
@@ -304,23 +307,23 @@ export default function AddPage() {
                   checked={allCities}
                   onChange={(e) => setAllCities(e.target.checked)}
                 />
-                Опубликовать во всех городах
+                {t("form.allCities")}
               </label>
             )}
           </div>
 
           {/* Title */}
           <div>
-            <div className="field-label">Заголовок</div>
+            <div className="field-label">{t("form.title")}</div>
             <input
               className="input"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Например: iPhone 13 Pro, 256GB"
+              placeholder={t("form.titlePlaceholder")}
             />
             {title.length > 0 && title.trim().length < 3 && (
               <div style={{ fontSize: 12, color: "#dc2626", marginTop: 6 }}>
-                Минимум 3 символа
+                {t("form.min3")}
               </div>
             )}
           </div>
@@ -328,16 +331,16 @@ export default function AddPage() {
           {/* Price */}
           <div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 7 }}>
-              <div className="field-label" style={{ margin: 0 }}>Цена</div>
+              <div className="field-label" style={{ margin: 0 }}>{t("form.price")}</div>
               {avgPrice !== null && avgPrice > 0 && (
                 <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 500 }}>
-                  Средняя цена:{" "}
+                  {t("form.avgPrice")}{" "}
                   <button
                     type="button"
                     onClick={() => setPrice(String(Math.round(avgPrice)))}
                     style={{ background: "none", border: "none", cursor: "pointer", color: "var(--brand)", fontWeight: 700, fontSize: 12, padding: 0 }}
                   >
-                    {Math.round(avgPrice).toLocaleString("ru-RU")} ₽
+                    {formatPrice(avgPrice, locale)}
                   </button>
                 </div>
               )}
@@ -371,24 +374,24 @@ export default function AddPage() {
 
           {/* Description */}
           <div>
-            <div className="field-label">Описание</div>
+            <div className="field-label">{t("form.description")}</div>
             <textarea
               className="input"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={6}
-              placeholder="Подробное описание: состояние, комплектация, особенности..."
+              placeholder={t("form.descriptionPlaceholder")}
             />
             {description.length > 0 && description.trim().length < 10 && (
               <div style={{ fontSize: 12, color: "#dc2626", marginTop: 6 }}>
-                Минимум 10 символов
+                {t("form.min10")}
               </div>
             )}
           </div>
 
           {/* Media */}
           <div>
-            <div className="field-label">Фото и видео</div>
+            <div className="field-label">{t("form.media")}</div>
             <MediaUpload
               existingMedia={[]}
               newFiles={newFiles}
@@ -410,7 +413,7 @@ export default function AddPage() {
               newCoverIndex={newCoverIndex}
             />
             <div className="app-only-hint">
-              360°-обзор и панораму салона можно снять и добавить в мобильном приложении TENOT.
+              {t("form.appOnly360")}
             </div>
           </div>
 
@@ -424,11 +427,11 @@ export default function AddPage() {
               style={{ flex: 1, padding: "14px 24px", fontSize: 15, opacity: !canPublish || submitting ? 0.6 : 1, gap: 8 }}
             >
               {submitting ? (
-                "Публикация..."
+                t("listing.publishing")
               ) : (
                 <>
                   <IconCheck size={17} strokeWidth={2.2} />
-                  Опубликовать
+                  {t("form.publish")}
                 </>
               )}
             </button>
@@ -438,7 +441,7 @@ export default function AddPage() {
               onClick={() => handleSubmit('DRAFT')}
               style={{ padding: "14px 20px", fontSize: 15, opacity: !canSaveDraft || submitting ? 0.6 : 1 }}
             >
-              Сохранить черновик
+              {t("form.saveDraft")}
             </button>
           </div>
         </div>
@@ -455,7 +458,7 @@ export default function AddPage() {
         }}
       >
         <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 10, color: "var(--brand)" }}>
-          Советы для быстрой продажи
+          {t("form.tipsTitle")}
         </div>
         <ul
           style={{
@@ -469,10 +472,10 @@ export default function AddPage() {
             lineHeight: 1.5,
           }}
         >
-          <li>Добавьте до 10 фотографий и 1 видео</li>
-          <li>Укажите город для привлечения местных покупателей</li>
-          <li>Напишите подробное и честное описание</li>
-          <li>Цена указывается в рублях</li>
+          <li>{t("form.tip1")}</li>
+          <li>{t("form.tip2")}</li>
+          <li>{t("form.tip3")}</li>
+          <li>{t("form.tip4")}</li>
         </ul>
       </div>
     </div>

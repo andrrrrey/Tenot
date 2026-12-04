@@ -5,7 +5,7 @@ import ChatClient from "./ChatClient";
 
 export default function ChatPage() {
   return (
-    <Suspense fallback={<div className="card">Загрузка чата...</div>}>
+    <Suspense fallback={<div className="card">…</div>}>
       <ChatClient />
     </Suspense>
   );

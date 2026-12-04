@@ -1,4 +1,5 @@
 'use client';
+import { useT } from "@/i18n/I18nProvider";
 
 export default function GlobalError({
   reset,
@@ -6,11 +7,12 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const { t } = useT();
   return (
     <div style={{ textAlign: 'center', padding: '60px 16px' }}>
-      <h2 style={{ marginBottom: 8 }}>Что-то пошло не так</h2>
+      <h2 style={{ marginBottom: 8 }}>{t('error.title')}</h2>
       <p style={{ color: 'var(--muted)', marginBottom: 24 }}>
-        Попробуйте обновить страницу
+        {t('error.hint')}
       </p>
       <button
         className="btn primary"
@@ -19,7 +21,7 @@ export default function GlobalError({
           window.location.reload();
         }}
       >
-        Обновить страницу
+        {t('error.reload')}
       </button>
     </div>
   );

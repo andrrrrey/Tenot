@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { clientHeaders } from '../../_client-headers';
+import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, type Locale } from '@/i18n/config';
+import { translate } from '@/i18n/translate';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://api:3001';
 
@@ -31,6 +33,11 @@ function logProxyRequest(method: string, endpoint: string, status: number) {
 /**
  * Получение токена авторизации из cookie или заголовка
  */
+function requestLocale(request: NextRequest): Locale {
+  const value = request.cookies.get(LOCALE_COOKIE)?.value;
+  return isLocale(value) ? value : DEFAULT_LOCALE;
+}
+
 function getAuthToken(request: NextRequest): string | null {
   // Сначала пробуем получить токен из cookie (httpOnly)
   const cookieToken = request.cookies.get('token')?.value;
@@ -122,8 +129,8 @@ async function handleProxy(
         error: response.status === 401 ? 'Unauthorized' : 'Forbidden',
         message:
           response.status === 401
-            ? 'Требуется авторизация'
-            : 'Недостаточно прав для выполнения операции',
+            ? translate(requestLocale(request), 'api.unauthorized')
+            : translate(requestLocale(request), 'api.forbidden'),
         statusCode: response.status,
       };
       return NextResponse.json(errorBody, { status: response.status });
@@ -149,7 +156,7 @@ async function handleProxy(
     return NextResponse.json(
       {
         error: 'Bad Gateway',
-        message: 'Не удалось связаться с сервером API',
+        message: translate(requestLocale(request), 'api.unreachable'),
         statusCode: 502,
       },
       { status: 502 }

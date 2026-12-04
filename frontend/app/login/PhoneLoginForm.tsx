@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { AuthApiError, requestPhoneCode, verifyPhoneCode } from '@/services/auth';
 import { IconPhone, IconLock } from '@/components/Icons';
+import { PhoneInput, isCompleteRuPhone } from '@/components/PhoneInput';
+import { useT } from '@/i18n/I18nProvider';
 
 type Props = {
   onSuccess: (user: { id: number; role: string } | null) => void;
@@ -16,21 +18,26 @@ export default function PhoneLoginForm({ onSuccess, onError }: Props) {
   const [step, setStep] = useState<'phone' | 'code'>('phone');
   const [cooldown, setCooldown] = useState(0);
   const [loading, setLoading] = useState(false);
+  const { t } = useT();
 
   useEffect(() => {
     if (cooldown <= 0) return;
-    const t = setTimeout(() => setCooldown((s) => s - 1), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setCooldown((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
   }, [cooldown]);
 
   const fail = (e: any) => {
     if (e instanceof AuthApiError && e.retryAfter) setCooldown(e.retryAfter);
-    onError(e?.message || 'Не удалось выполнить запрос');
+    onError(e?.message || t('auth.requestFailed'));
   };
 
   const sendCode = async () => {
     if (!phone.trim()) {
-      onError('Введите номер телефона');
+      onError(t('auth.enterPhone'));
+      return;
+    }
+    if (!isCompleteRuPhone(phone)) {
+      onError(t('auth.phoneInvalid'));
       return;
     }
     onError(null);
@@ -50,7 +57,7 @@ export default function PhoneLoginForm({ onSuccess, onError }: Props) {
 
   const verify = async () => {
     if (!code.trim()) {
-      onError('Введите код из SMS');
+      onError(t('auth.enterCode'));
       return;
     }
     onError(null);
@@ -70,16 +77,13 @@ export default function PhoneLoginForm({ onSuccess, onError }: Props) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div>
-        <div className="field-label">Телефон</div>
+        <div className="field-label">{t('auth.phone')}</div>
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <input
+          <PhoneInput
             className="input"
-            placeholder="+7 900 000-00-00"
-            type="tel"
-            autoComplete="tel"
             value={phone}
             disabled={step === 'code'}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={setPhone}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
             style={{ paddingLeft: 42 }}
           />
@@ -91,7 +95,7 @@ export default function PhoneLoginForm({ onSuccess, onError }: Props) {
 
       {step === 'code' && (
         <div>
-          <div className="field-label">Код из SMS</div>
+          <div className="field-label">{t('auth.smsCode')}</div>
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
             <input
               className="input"
@@ -116,7 +120,7 @@ export default function PhoneLoginForm({ onSuccess, onError }: Props) {
               style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
               onClick={() => { setStep('phone'); onError(null); }}
             >
-              Изменить номер
+              {t('auth.changeNumber')}
             </button>
             <button
               type="button"
@@ -130,7 +134,7 @@ export default function PhoneLoginForm({ onSuccess, onError }: Props) {
                 color: cooldown > 0 ? 'var(--muted)' : 'var(--brand)',
               }}
             >
-              {cooldown > 0 ? `Отправить снова через ${cooldown} с` : 'Отправить код снова'}
+              {cooldown > 0 ? t('auth.resendIn', { s: cooldown }) : t('auth.resend')}
             </button>
           </div>
         </div>
@@ -149,10 +153,10 @@ export default function PhoneLoginForm({ onSuccess, onError }: Props) {
         }}
       >
         {loading
-          ? 'Подождите...'
+          ? t('auth.wait')
           : step === 'phone'
-            ? cooldown > 0 ? `Получить код (${cooldown} с)` : 'Получить код'
-            : 'Войти'}
+            ? cooldown > 0 ? t('auth.getCodeIn', { s: cooldown }) : t('auth.getCode')
+            : t('auth.login')}
       </button>
     </div>
   );

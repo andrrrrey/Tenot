@@ -5,7 +5,7 @@ import LoginForm from './LoginForm';
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="card">Загрузка...</div>}>
+    <Suspense fallback={<div className="card">…</div>}>
       <LoginForm />
     </Suspense>
   );

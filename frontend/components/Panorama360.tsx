@@ -3,12 +3,14 @@
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { getListing360 } from "@/services/listings";
+import { useT } from "@/i18n/I18nProvider";
+import { tr } from "@/i18n/translate";
 
 // Photo Sphere Viewer + three.js (~600 КБ) — отдельным чанком, только после нажатия.
 const loadCanvas = () => import("./PanoramaCanvas");
 const PanoramaCanvas = dynamic(loadCanvas, {
   ssr: false,
-  loading: () => <div className="pano360-overlay">Загружаем просмотр…</div>,
+  loading: () => <div className="pano360-overlay">{tr("pano.loadingViewer")}</div>,
 });
 
 type Props = {
@@ -21,6 +23,7 @@ type Phase = "idle" | "loading" | "ready" | "error";
 /** Панорама салона 360°: превью → по нажатию полноценный просмотр (мышь, палец, гироскоп). */
 export function Panorama360({ listingId, previewUrl }: Props) {
   const [phase, setPhase] = useState<Phase>("idle");
+  const { t } = useT();
   const [url, setUrl] = useState<string | null>(null);
   const prefetched = useRef(false);
 
@@ -54,13 +57,13 @@ export function Panorama360({ listingId, previewUrl }: Props) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
-            alt="Салон 360°"
+            alt={t("pano.interior")}
             className="pano360-preview"
             draggable={false}
             loading="lazy"
             decoding="async"
           />
-          <span className="spin360-badge">Салон 360°</span>
+          <span className="spin360-badge">{t("pano.interior")}</span>
           {phase === "idle" && (
             <button
               type="button"
@@ -74,15 +77,15 @@ export function Panorama360({ listingId, previewUrl }: Props) {
                 <circle cx="12" cy="12" r="9" />
                 <ellipse cx="12" cy="12" rx="9" ry="3.5" />
               </svg>
-              Осмотреть салон 360°
+              {t("pano.openInterior")}
             </button>
           )}
-          {phase === "loading" && <div className="pano360-overlay">Загружаем панораму…</div>}
+          {phase === "loading" && <div className="pano360-overlay">{t("pano.loading")}</div>}
           {phase === "error" && (
             <div className="pano360-overlay">
-              <span>Не удалось загрузить панораму</span>
+              <span>{t("pano.failed")}</span>
               <button type="button" className="btn" onClick={open}>
-                Повторить
+                {t("common.retry")}
               </button>
             </div>
           )}

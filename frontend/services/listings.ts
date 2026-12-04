@@ -19,7 +19,7 @@ export type Listing = {
   viewsCount?: number;
   _count?: { favorites: number };
   createdAt: string;
-  category: { id: number; name: string; hasCarFilter?: boolean };
+  category: { id: number; name: string; nameEn?: string | null; hasCarFilter?: boolean };
   images: ListingImage[];
   user: { id: number; email: string; name?: string; phone?: string; avatarUrl?: string | null; cityId?: number; city?: { id: number; name: string } | null };
   cityId: number | null;
@@ -55,7 +55,15 @@ export type ListingAttribute = {
   numberValue?: number | null;
   booleanValue?: boolean | null;
   jsonValue?: string[] | null;
-  field: { id: number; label: string; type: string; unit?: string | null };
+  field: {
+    id: number;
+    label: string;
+    labelEn?: string | null;
+    type: string;
+    unit?: string | null;
+    options?: string[] | null;
+    optionsEn?: string[] | null;
+  };
 };
 
 export type AttributeFilter = { value?: string | number | boolean; min?: number; max?: number };

@@ -8,11 +8,14 @@ import { CitySearchPopup } from "@/components/CitySearchPopup";
 import { subscribeUnreadCount } from "@/components/ChatWidget";
 import { IconSearch, IconMessage, IconUser, IconPlus } from "@/components/Icons";
 import { SearchInput, saveSearchTerm } from "@/components/SearchInput";
+import { useT } from "@/i18n/I18nProvider";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const { user } = useStore();
+  const { t } = useT();
   const [q, setQ] = useState("");
   const [cityId, setCityId] = useState<string>("");
   const [cityName, setCityName] = useState<string>("");
@@ -84,7 +87,7 @@ export function SiteHeader() {
                 value={cityId}
                 selectedName={cityName}
                 onChange={(id, name) => { setCityId(id); setCityName(name); }}
-                placeholder="Все города"
+                placeholder={t("common.allCities")}
                 compact
               />
             </div>
@@ -99,7 +102,7 @@ export function SiteHeader() {
                   if (cityId) params.set("cityId", cityId);
                   router.push(`/search?${params.toString()}`);
                 }}
-                placeholder="Поиск объявлений..."
+                placeholder={t("header.searchPlaceholder")}
                 style={{ flex: 1 }}
                 inputStyle={{ paddingRight: 44 }}
               />
@@ -128,12 +131,15 @@ export function SiteHeader() {
             </div>
           </div>
 
+          {/* Переключатель языка — виден на всех ширинах */}
+          <LanguageSwitch compact />
+
           {/* Right actions — hidden on mobile (bottom nav handles navigation) */}
           <div className="header-actions" style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
             {user && (
               <Link
                 href="/chat"
-                title="Сообщения"
+                title={t("header.messages")}
                 style={{
                   position: "relative",
                   display: "inline-flex",
@@ -185,7 +191,7 @@ export function SiteHeader() {
               style={{ gap: 6, paddingLeft: 12, paddingRight: 14 }}
             >
               <IconPlus size={15} strokeWidth={2.5} />
-              <span className="btn-text-hide">Разместить</span>
+              <span className="btn-text-hide">{t("header.post")}</span>
             </Link>
 
             <Link
@@ -197,7 +203,7 @@ export function SiteHeader() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={user.avatarUrl}
-                  alt="Профиль"
+                  alt={t("header.profile")}
                   style={{
                     width: 28,
                     height: 28,
@@ -209,7 +215,7 @@ export function SiteHeader() {
               ) : (
                 <IconUser size={16} strokeWidth={1.8} />
               )}
-              <span className="btn-text-hide">{user ? "Профиль" : "Войти"}</span>
+              <span className="btn-text-hide">{user ? t("header.profile") : t("header.login")}</span>
             </Link>
           </div>
         </div>
@@ -229,7 +235,7 @@ export function SiteHeader() {
                 value={cityId}
                 selectedName={cityName}
                 onChange={(id, name) => { setCityId(id); setCityName(name); }}
-                placeholder="Все города"
+                placeholder={t("common.allCities")}
                 compact
               />
             </div>
@@ -238,7 +244,7 @@ export function SiteHeader() {
                 className="input"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Поиск..."
+                placeholder={t("common.search")}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleSearch();
                 }}

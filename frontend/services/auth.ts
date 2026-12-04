@@ -1,3 +1,5 @@
+import { tr } from '@/i18n/translate';
+
 export async function login(email: string, password: string) {
   const res = await fetch('/api/auth/login', {
     method: 'POST',
@@ -57,7 +59,7 @@ async function phoneCall(path: string, payload: object) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = Array.isArray(data.message) ? data.message[0] : data.message;
-    throw new AuthApiError(msg || 'Ошибка, попробуйте позже', res.status, data.retryAfter);
+    throw new AuthApiError(msg || tr('auth.genericError'), res.status, data.retryAfter);
   }
   return data;
 }

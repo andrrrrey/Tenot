@@ -11,6 +11,8 @@ import { ListingCard } from '@/components/ListingCard';
 import { useMe } from '@/hooks/useMe';
 import { IconPhone, IconMessage, IconMapPin, IconStar } from '@/components/Icons';
 import { openChatForListing } from '@/components/ChatWidget';
+import { useT } from "@/i18n/I18nProvider";
+import { formatDate, formatPhone } from "@/lib/format";
 
 function Stars({ rating, size = 16 }: { rating: number; size?: number }) {
   return (
@@ -53,6 +55,7 @@ export default function PublicProfilePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { user } = useMe();
+  const { t, tp, locale } = useT();
   const [profile, setProfile] = useState<PublicUserProfile | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
@@ -119,7 +122,7 @@ export default function PublicProfilePage() {
 
   const handleSubmitReview = async () => {
     if (!formRating || !formSatisfaction.trim() || !formLiked.trim() || !formDisliked.trim()) {
-      setReviewError('Заполните все обязательные поля и поставьте оценку');
+      setReviewError(t('profile.reviewRequired'));
       return;
     }
     setReviewSubmitting(true);
@@ -142,7 +145,7 @@ export default function PublicProfilePage() {
       setFormDisliked('');
       setFormListingId(undefined);
     } catch (err: any) {
-      setReviewError(err?.message || 'Ошибка при отправке отзыва');
+      setReviewError(err?.message || t('profile.reviewError'));
     } finally {
       setReviewSubmitting(false);
     }
@@ -151,7 +154,7 @@ export default function PublicProfilePage() {
   if (loading) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: 48 }}>
-        <div className="muted">Загрузка профиля...</div>
+        <div className="muted">{t('profile.loading')}</div>
       </div>
     );
   }
@@ -159,12 +162,12 @@ export default function PublicProfilePage() {
   if (!profile) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: 48 }}>
-        <div className="muted">Пользователь не найден</div>
+        <div className="muted">{t('profile.notFound')}</div>
       </div>
     );
   }
 
-  const displayName = profile.name || 'Пользователь';
+  const displayName = profile.name || t('role.USER');
   const initials = displayName
     .split(' ')
     .map((w) => w[0])
@@ -248,7 +251,7 @@ export default function PublicProfilePage() {
               <Stars rating={Math.round(reviewStats.average)} size={16} />
               <span style={{ fontSize: 14, fontWeight: 600 }}>{reviewStats.average}</span>
               <span className="muted" style={{ fontSize: 13 }}>
-                ({reviewStats.count} {reviewStats.count === 1 ? 'отзыв' : reviewStats.count < 5 ? 'отзыва' : 'отзывов'})
+                ({tp('profile.reviews', reviewStats.count)})
               </span>
             </div>
           )}
@@ -268,11 +271,7 @@ export default function PublicProfilePage() {
             </div>
           )}
           <div className="muted" style={{ fontSize: 13 }}>
-            На сайте с{' '}
-            {new Date(profile.createdAt).toLocaleDateString('ru-RU', {
-              year: 'numeric',
-              month: 'long',
-            })}
+            {t('me.memberSince', { date: formatDate(profile.createdAt, { year: 'numeric', month: 'long' }, locale) })}
           </div>
         </div>
 
@@ -286,7 +285,7 @@ export default function PublicProfilePage() {
                 style={{ textDecoration: 'none', gap: 8, justifyContent: 'center' }}
               >
                 <IconPhone size={16} strokeWidth={1.8} />
-                {profile.phone}
+                {formatPhone(profile.phone)}
               </a>
             ) : (
               <button
@@ -296,19 +295,19 @@ export default function PublicProfilePage() {
               >
                 <IconPhone size={16} strokeWidth={1.8} />
                 <span style={{ letterSpacing: 0 }}>
-                  {profile.phone.slice(0, 6)}
+                  {formatPhone(profile.phone).slice(0, 7)}
                   <span style={{ filter: 'blur(5px)', userSelect: 'none' }}>
-                    {profile.phone.slice(6)}
+                    {formatPhone(profile.phone).slice(7)}
                   </span>
                 </span>
-                &nbsp;Показать
+                &nbsp;{t('listing.show')}
               </button>
             )
           )}
           {user && String(user.id) !== String(id) && (
             <button className="btn primary" onClick={handleChat} style={{ gap: 8 }}>
               <IconMessage size={16} strokeWidth={1.8} />
-              Написать
+              {t('listing.write')}
             </button>
           )}
         </div>
@@ -317,7 +316,7 @@ export default function PublicProfilePage() {
       {/* Listings section */}
       <div style={{ marginBottom: 16 }}>
         <div className="h2">
-          Объявления · {listings.length}
+          {t('profile.listings', { count: listings.length })}
         </div>
       </div>
 
@@ -326,7 +325,7 @@ export default function PublicProfilePage() {
           className="card"
           style={{ textAlign: 'center', padding: 40, color: 'var(--muted)' }}
         >
-          У пользователя пока нет активных объявлений
+          {t('profile.noListings')}
         </div>
       ) : (
         <div
@@ -351,7 +350,7 @@ export default function PublicProfilePage() {
       {/* Reviews section */}
       <div style={{ marginTop: 32, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <div className="h2" style={{ margin: 0 }}>
-          Отзывы · {reviews.length}
+          {t('profile.reviewsTitle', { count: reviews.length })}
         </div>
         {canLeaveReview && (
           <button
@@ -359,7 +358,7 @@ export default function PublicProfilePage() {
             onClick={() => setShowReviewForm(true)}
             style={{ fontSize: 14, padding: '6px 16px' }}
           >
-            Оставить отзыв
+            {t('profile.leaveReview')}
           </button>
         )}
       </div>
@@ -370,66 +369,66 @@ export default function PublicProfilePage() {
           className="card"
           style={{ padding: 16, marginBottom: 16, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)' }}
         >
-          Ваш отзыв отправлен на модерацию. После проверки он появится в профиле.
+          {t('profile.reviewSent')}
         </div>
       )}
 
       {/* Review form */}
       {showReviewForm && (
         <div className="card" style={{ padding: 20, marginBottom: 16 }}>
-          <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 16 }}>Новый отзыв</div>
+          <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 16 }}>{t('profile.newReview')}</div>
 
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>Оценка *</div>
+            <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>{t('profile.rating')}</div>
             <ClickableStars value={formRating} onChange={setFormRating} />
           </div>
 
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>Удовлетворённость общением *</div>
+            <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>{t('profile.satisfaction')}</div>
             <textarea
               value={formSatisfaction}
               onChange={(e) => setFormSatisfaction(e.target.value)}
               className="input"
               rows={2}
-              placeholder="Опишите ваш опыт общения с этим пользователем"
+              placeholder={t('profile.satisfactionPlaceholder')}
               style={{ width: '100%', resize: 'vertical' }}
             />
           </div>
 
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>Что понравилось *</div>
+            <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>{t('profile.liked')}</div>
             <textarea
               value={formLiked}
               onChange={(e) => setFormLiked(e.target.value)}
               className="input"
               rows={2}
-              placeholder="Что вам понравилось?"
+              placeholder={t('profile.likedPlaceholder')}
               style={{ width: '100%', resize: 'vertical' }}
             />
           </div>
 
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>Что не понравилось *</div>
+            <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>{t('profile.disliked')}</div>
             <textarea
               value={formDisliked}
               onChange={(e) => setFormDisliked(e.target.value)}
               className="input"
               rows={2}
-              placeholder="Что можно улучшить?"
+              placeholder={t('profile.dislikedPlaceholder')}
               style={{ width: '100%', resize: 'vertical' }}
             />
           </div>
 
           {listings.length > 0 && (
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>Связано с объявлением (необязательно)</div>
+              <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 6 }}>{t('profile.relatedListing')}</div>
               <select
                 className="input"
                 value={formListingId ?? ''}
                 onChange={(e) => setFormListingId(e.target.value ? Number(e.target.value) : undefined)}
                 style={{ width: '100%' }}
               >
-                <option value="">Не выбрано</option>
+                <option value="">{t('profile.notSelected')}</option>
                 {listings.map((l) => (
                   <option key={l.id} value={l.id}>{l.title}</option>
                 ))}
@@ -447,14 +446,14 @@ export default function PublicProfilePage() {
               onClick={handleSubmitReview}
               disabled={reviewSubmitting}
             >
-              {reviewSubmitting ? 'Отправка...' : 'Отправить'}
+              {reviewSubmitting ? t('profile.sending') : t('profile.send')}
             </button>
             <button
               className="btn"
               onClick={() => setShowReviewForm(false)}
               disabled={reviewSubmitting}
             >
-              Отмена
+              {t('common.cancel')}
             </button>
           </div>
         </div>
@@ -466,7 +465,7 @@ export default function PublicProfilePage() {
           className="card"
           style={{ textAlign: 'center', padding: 40, color: 'var(--muted)' }}
         >
-          Пока нет отзывов
+          {t('profile.noReviews')}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -503,31 +502,27 @@ export default function PublicProfilePage() {
                     href={`/profile/${review.author.id}`}
                     style={{ fontWeight: 600, fontSize: 14, textDecoration: 'none', color: 'inherit' }}
                   >
-                    {review.author.name || 'Пользователь'}
+                    {review.author.name || t('role.USER')}
                   </Link>
                   <div className="muted" style={{ fontSize: 12 }}>
-                    {new Date(review.createdAt).toLocaleDateString('ru-RU', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                    })}
+                    {formatDate(review.createdAt, { year: 'numeric', month: 'long', day: 'numeric' }, locale)}
                   </div>
                 </div>
                 <Stars rating={review.rating} size={14} />
               </div>
 
               <div style={{ fontSize: 14, marginBottom: 8 }}>
-                <span style={{ fontWeight: 600 }}>Общение: </span>
+                <span style={{ fontWeight: 600 }}>{t('profile.communication')} </span>
                 {review.satisfaction}
               </div>
 
               <div style={{ fontSize: 14, marginBottom: 4, color: '#22c55e' }}>
-                <span style={{ fontWeight: 600 }}>Понравилось: </span>
+                <span style={{ fontWeight: 600 }}>{t('profile.likedLabel')} </span>
                 {review.liked}
               </div>
 
               <div style={{ fontSize: 14, marginBottom: 4, color: '#ef4444' }}>
-                <span style={{ fontWeight: 600 }}>Не понравилось: </span>
+                <span style={{ fontWeight: 600 }}>{t('profile.dislikedLabel')} </span>
                 {review.disliked}
               </div>
 
@@ -537,7 +532,7 @@ export default function PublicProfilePage() {
                     href={`/listing/${review.listing.id}`}
                     style={{ fontSize: 13, color: 'var(--brand)' }}
                   >
-                    Объявление: {review.listing.title}
+                    {t('profile.listingLabel', { title: review.listing.title })}
                   </Link>
                 </div>
               )}

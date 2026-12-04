@@ -3,6 +3,7 @@ import { api } from '@/lib/api';
 export type Category = {
   id: number;
   name: string;
+  nameEn?: string | null;
   imageUrl?: string | null;
   parentId?: number | null;
   hasCarFilter?: boolean;
@@ -16,9 +17,11 @@ export type CategoryField = {
   categoryId: number;
   key: string;
   label: string;
+  labelEn?: string | null;
   type: 'TEXT' | 'NUMBER' | 'BOOLEAN' | 'SELECT' | 'MULTISELECT';
   unit?: string | null;
   options?: string[] | null;
+  optionsEn?: string[] | null;
   required: boolean;
   filterable: boolean;
   showInForm: boolean;
@@ -38,6 +41,13 @@ export const createCategory = (data: { name: string; image?: File; parentId?: nu
 export const updateCategoryImage = (id: number, image: File) => {
   const formData = new FormData();
   formData.append('image', image);
+  return api.upload<Category>(`/categories/${id}`, formData, 'PATCH');
+};
+
+/** Английское название категории для EN-версии (пустая строка — убрать). */
+export const updateCategoryNameEn = (id: number, nameEn: string) => {
+  const formData = new FormData();
+  formData.append('nameEn', nameEn);
   return api.upload<Category>(`/categories/${id}`, formData, 'PATCH');
 };
 

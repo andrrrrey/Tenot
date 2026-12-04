@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 import { subscribeUnreadCount } from "@/components/ChatWidget";
 import { IconHome, IconHeart, IconPlus, IconMessage, IconUser } from "@/components/Icons";
+import { useT } from "@/i18n/I18nProvider";
 
 function NavIcon({
   active,
@@ -71,6 +72,7 @@ function NavIcon({
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { user } = useStore();
+  const { t } = useT();
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
@@ -133,7 +135,7 @@ export function MobileBottomNav() {
               color={isActive("/") ? "#fff" : "var(--muted)"}
             />
           </NavIcon>
-          <span style={labelStyle(isActive("/"))}>Главная</span>
+          <span style={labelStyle(isActive("/"))}>{t("nav.home")}</span>
         </Link>
 
         {/* Избранное */}
@@ -146,7 +148,7 @@ export function MobileBottomNav() {
               filled={isActive("/me/fav")}
             />
           </NavIcon>
-          <span style={labelStyle(isActive("/me/fav"))}>Избранное</span>
+          <span style={labelStyle(isActive("/me/fav"))}>{t("nav.favorites")}</span>
         </Link>
 
         {/* Добавить — special center button */}
@@ -169,7 +171,7 @@ export function MobileBottomNav() {
             <IconPlus size={22} color="#fff" strokeWidth={2.5} />
           </div>
           <span style={{ fontSize: 10, fontWeight: 600, color: "var(--brand)", letterSpacing: 0.1, lineHeight: 1 }}>
-            Добавить
+            {t("nav.add")}
           </span>
         </Link>
 
@@ -182,7 +184,7 @@ export function MobileBottomNav() {
               color={isActive("/chat") ? "#fff" : "var(--muted)"}
             />
           </NavIcon>
-          <span style={labelStyle(isActive("/chat"))}>Чаты</span>
+          <span style={labelStyle(isActive("/chat"))}>{t("nav.chats")}</span>
         </Link>
 
         {/* Профиль */}
@@ -192,7 +194,7 @@ export function MobileBottomNav() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={user.avatarUrl}
-                alt="Профиль"
+                alt={t("header.profile")}
                 style={{
                   width: 46,
                   height: 46,
@@ -218,7 +220,7 @@ export function MobileBottomNav() {
             </NavIcon>
           )}
           <span style={labelStyle(isActive("/me") && !isActive("/me/fav") || isActive("/login"))}>
-            {user ? "Профиль" : "Войти"}
+            {user ? t("header.profile") : t("header.login")}
           </span>
         </Link>
       </nav>

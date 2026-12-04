@@ -23,12 +23,15 @@ import {
   IconCamera,
   IconLock,
 } from "@/components/Icons";
+import { useT } from "@/i18n/I18nProvider";
+import { formatDate, formatPhone } from "@/lib/format";
 
 export default function MeHome() {
   const router = useRouter();
   const { user, loading } = useMe();
   const storeUser = useStore((s) => s.user);
   const logout = useStore((s) => s.logout);
+  const { t, locale } = useT();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [listingsCount, setListingsCount] = useState(0);
@@ -95,7 +98,7 @@ export default function MeHome() {
   if (loading) {
     return (
       <div className="card" style={{ textAlign: "center", padding: 48 }}>
-        <div className="muted">Загрузка...</div>
+        <div className="muted">{t("common.loading")}</div>
       </div>
     );
   }
@@ -129,12 +132,12 @@ export default function MeHome() {
           >
             <IconLock size={26} strokeWidth={1.8} />
           </div>
-          <div className="h2" style={{ marginBottom: 8 }}>Требуется вход</div>
+          <div className="h2" style={{ marginBottom: 8 }}>{t("me.loginRequired")}</div>
           <p className="muted" style={{ marginTop: 0, marginBottom: 24, fontSize: 14 }}>
-            Войдите в аккаунт, чтобы получить доступ к личному кабинету
+            {t("me.loginRequiredText")}
           </p>
           <Link className="btn primary" href="/login" style={{ padding: "12px 24px" }}>
-            Войти
+            {t("auth.login")}
           </Link>
         </div>
       </div>
@@ -143,10 +146,9 @@ export default function MeHome() {
 
   const role = (user?.role || storeUser?.role) as string | undefined;
   const isAdmin = role === "ADMIN";
-  const roleLabel =
-    { USER: "Пользователь", ADMIN: "Администратор" }[role || ""] || "Пользователь";
+  const roleLabel = isAdmin ? t("role.ADMIN") : t("role.USER");
 
-  const displayName = profile?.name || profile?.email || "Пользователь";
+  const displayName = profile?.name || profile?.email || t("role.USER");
   const initials = displayName
     .split(" ")
     .map((w: string) => w[0])
@@ -154,20 +156,17 @@ export default function MeHome() {
     .slice(0, 2)
     .toUpperCase();
   const memberSince = profile?.createdAt
-    ? new Date(profile.createdAt).toLocaleDateString("ru-RU", {
-        year: "numeric",
-        month: "long",
-      })
+    ? formatDate(profile.createdAt, { year: "numeric", month: "long" }, locale)
     : "";
 
   const actions = [
-    { href: "/me/items", icon: <IconList size={18} strokeWidth={1.8} />, label: "Мои объявления", primary: true },
-    { href: "/add", icon: <IconPlus size={18} strokeWidth={2} />, label: "Разместить объявление", primary: true },
-    { href: "/me/drafts", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>, label: "Черновики", primary: true },
-    { href: "/me/fav", icon: <IconHeart size={18} strokeWidth={1.8} />, label: "Избранное", primary: true },
-    { href: "/chat", icon: <IconMessage size={18} strokeWidth={1.8} />, label: "Мои чаты", primary: false },
-    { href: "/me/settings", icon: <IconSettings size={18} strokeWidth={1.8} />, label: "Настройки", primary: false },
-    { href: "/search", icon: <IconSearch size={18} strokeWidth={1.8} />, label: "Поиск", primary: false },
+    { href: "/me/items", icon: <IconList size={18} strokeWidth={1.8} />, label: t("me.myListings"), primary: true },
+    { href: "/add", icon: <IconPlus size={18} strokeWidth={2} />, label: t("me.postListing"), primary: true },
+    { href: "/me/drafts", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>, label: t("me.drafts"), primary: true },
+    { href: "/me/fav", icon: <IconHeart size={18} strokeWidth={1.8} />, label: t("me.favorites"), primary: true },
+    { href: "/chat", icon: <IconMessage size={18} strokeWidth={1.8} />, label: t("me.chats"), primary: false },
+    { href: "/me/settings", icon: <IconSettings size={18} strokeWidth={1.8} />, label: t("me.settings"), primary: false },
+    { href: "/search", icon: <IconSearch size={18} strokeWidth={1.8} />, label: t("me.search"), primary: false },
   ];
 
   return (
@@ -192,13 +191,13 @@ export default function MeHome() {
             <div
               style={{ position: "relative", cursor: "pointer", flexShrink: 0 }}
               onClick={handleAvatarClick}
-              title="Нажмите, чтобы загрузить фото"
+              title={t("me.uploadPhoto")}
             >
               {profile?.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={profile.avatarUrl}
-                  alt="Аватар"
+                  alt={t("me.avatar")}
                   style={{
                     width: 80,
                     height: 80,
@@ -262,7 +261,7 @@ export default function MeHome() {
             {/* Name & info */}
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="h2">
-                {profileLoading ? "Загрузка..." : displayName}
+                {profileLoading ? t("common.loading") : displayName}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
                 <span
@@ -278,7 +277,7 @@ export default function MeHome() {
                 </span>
                 {memberSince && (
                   <span style={{ fontSize: 12, color: "var(--muted)" }}>
-                    На сайте с {memberSince}
+                    {t("me.memberSince", { date: memberSince })}
                   </span>
                 )}
               </div>
@@ -294,14 +293,14 @@ export default function MeHome() {
                   {profile?.phone ? (
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <IconPhone size={13} color="var(--muted)" strokeWidth={1.6} />
-                      <span style={{ fontSize: 13, color: "var(--muted)" }}>{profile.phone}</span>
+                      <span style={{ fontSize: 13, color: "var(--muted)" }}>{formatPhone(profile.phone)}</span>
                     </div>
                   ) : (
                     <Link
                       href="/me/settings"
                       style={{ fontSize: 13, color: "var(--brand)", fontWeight: 600 }}
                     >
-                      + Добавить телефон
+                      {t("me.addPhone")}
                     </Link>
                   )}
                 </div>
@@ -328,7 +327,7 @@ export default function MeHome() {
               {profileLoading ? "—" : listingsCount}
             </div>
             <div className="muted" style={{ marginTop: 6, fontSize: 13, fontWeight: 500 }}>
-              Объявлений
+              {t("me.listingsCount")}
             </div>
           </div>
           <div
@@ -347,7 +346,7 @@ export default function MeHome() {
               {profileLoading ? "—" : favCount}
             </div>
             <div className="muted" style={{ marginTop: 6, fontSize: 13, fontWeight: 500 }}>
-              В избранном
+              {t("me.inFavorites")}
             </div>
           </div>
         </div>
@@ -356,7 +355,7 @@ export default function MeHome() {
         <div className="grid">
           <section className="me-actions-section" style={{ gridColumn: "span 8" }}>
             <div className="card" style={{ padding: "22px 24px" }}>
-              <div className="h2" style={{ marginBottom: 16 }}>Управление</div>
+              <div className="h2" style={{ marginBottom: 16 }}>{t("me.manage")}</div>
               <div
                 className="me-actions-grid"
                 style={{
@@ -395,7 +394,7 @@ export default function MeHome() {
                 gap: 10,
               }}
             >
-              <div className="h2" style={{ marginBottom: 4 }}>Аккаунт</div>
+              <div className="h2" style={{ marginBottom: 4 }}>{t("me.account")}</div>
 
               {isAdmin && (
                 <Link
@@ -412,7 +411,7 @@ export default function MeHome() {
                   }}
                 >
                   <IconShield size={16} strokeWidth={2} />
-                  Панель администратора
+                  {t("me.adminPanel")}
                 </Link>
               )}
 
@@ -423,7 +422,7 @@ export default function MeHome() {
                 style={{ justifyContent: "flex-start", gap: 8 }}
               >
                 <IconLogOut size={16} strokeWidth={1.8} />
-                Выйти из аккаунта
+                {t("me.logout")}
               </button>
             </div>
           </aside>

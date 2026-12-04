@@ -8,6 +8,7 @@ import { IconMail, IconLock } from '@/components/Icons';
 import { useStore, type User } from '@/lib/store';
 import PhoneLoginForm from '../login/PhoneLoginForm';
 import AuthModeTabs, { type AuthMode } from '../login/AuthModeTabs';
+import { useT } from '@/i18n/I18nProvider';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -17,6 +18,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const setUser = useStore((s) => s.setUser);
   const [mode, setMode] = useState<AuthMode>('phone');
+  const { t } = useT();
 
   const onPhoneSuccess = (user: { id: number; role: string } | null) => {
     if (user) setUser({ id: String(user.id), name: '', role: user.role as User['role'] });
@@ -25,11 +27,11 @@ export default function RegisterPage() {
 
   const submit = async () => {
     if (!email.trim() || !password.trim()) {
-      setError('Введите email и пароль');
+      setError(t('auth.enterEmailPassword'));
       return;
     }
     if (password.length < 6) {
-      setError('Пароль должен быть не менее 6 символов');
+      setError(t('auth.passwordMin'));
       return;
     }
     setError(null);
@@ -38,7 +40,7 @@ export default function RegisterPage() {
       await register({ email, password });
       router.push('/');
     } catch {
-      setError('Не удалось зарегистрироваться. Попробуйте другой email.');
+      setError(t('auth.registerFailed'));
     } finally {
       setLoading(false);
     }
@@ -86,9 +88,9 @@ export default function RegisterPage() {
           >
             <IconMail size={24} color="#fff" strokeWidth={2} />
           </div>
-          <h1 className="h2" style={{ marginBottom: 6 }}>Создать аккаунт</h1>
+          <h1 className="h2" style={{ marginBottom: 6 }}>{t('auth.createAccount')}</h1>
           <div className="muted" style={{ fontSize: 14 }}>
-            {mode === 'phone' ? 'Аккаунт создастся после подтверждения номера' : 'Зарегистрируйтесь бесплатно'}
+            {mode === 'phone' ? t('auth.phoneSubtitle') : t('auth.freeSignup')}
           </div>
         </div>
 
@@ -123,11 +125,11 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <div className="field-label">Пароль</div>
+            <div className="field-label">{t('auth.password')}</div>
             <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
               <input
                 className="input"
-                placeholder="Минимум 6 символов"
+                placeholder={t('auth.min6')}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -152,15 +154,15 @@ export default function RegisterPage() {
               opacity: loading ? 0.7 : 1,
             }}
           >
-            {loading ? 'Создание...' : 'Создать аккаунт'}
+            {loading ? t('auth.creating') : t('auth.createAccount')}
           </button>
         </div>
         )}
 
         <div style={{ marginTop: 24, textAlign: "center" }}>
-          <span className="muted" style={{ fontSize: 14 }}>Уже есть аккаунт? </span>
+          <span className="muted" style={{ fontSize: 14 }}>{t('auth.haveAccount')} </span>
           <Link href="/login" style={{ color: 'var(--brand)', fontWeight: 600, fontSize: 14 }}>
-            Войти
+            {t('auth.login')}
           </Link>
         </div>
       </div>

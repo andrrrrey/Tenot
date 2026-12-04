@@ -4,12 +4,13 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { searchCities, getCityDistricts, type City } from "@/services/cities";
 import { IconChevronDown, IconChevronRight, IconX, IconArrowLeft, IconMapPin } from "@/components/Icons";
+import { useT } from "@/i18n/I18nProvider";
 
-const TYPE_LABELS: Record<string, string> = {
-  CITY: "Города",
-  TOWN: "Посёлки",
-  VILLAGE: "Сёла и деревни",
-};
+const TYPE_LABEL_KEYS = {
+  CITY: "city.type.CITY",
+  TOWN: "city.type.TOWN",
+  VILLAGE: "city.type.VILLAGE",
+} as const;
 
 type Props = {
   value: string;
@@ -23,9 +24,11 @@ export function CitySearchPopup({
   value,
   selectedName,
   onChange,
-  placeholder = "Выберите город",
+  placeholder,
   compact = false,
 }: Props) {
+  const { t } = useT();
+  placeholder = placeholder ?? t("city.select");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<City[]>([]);
@@ -257,7 +260,7 @@ export function CitySearchPopup({
                 </button>
               )}
               <div style={{ fontWeight: 700, fontSize: 17, flex: 1 }}>
-                {step === "district" && pendingCity ? `Районы: ${pendingCity.name}` : "Выбор города"}
+                {step === "district" && pendingCity ? t("city.districtsOf", { name: pendingCity.name }) : t("city.title")}
               </div>
               <button
                 type="button"
@@ -288,7 +291,7 @@ export function CitySearchPopup({
                   className="input"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Введите название города..."
+                  placeholder={t("city.inputPlaceholder")}
                   style={{ fontSize: 14 }}
                 />
               </div>
@@ -323,25 +326,25 @@ export function CitySearchPopup({
                         fontFamily: "inherit",
                       }}
                     >
-                      Сбросить выбор
+                      {t("city.reset")}
                     </button>
                   )}
 
                   {(loading || districtsLoading) && (
                     <div className="muted" style={{ padding: "12px 12px", fontSize: 13 }}>
-                      Поиск...
+                      {t("common.search")}
                     </div>
                   )}
 
                   {!loading && !districtsLoading && regions.length === 0 && settlements.length === 0 && query.trim() && (
                     <div className="muted" style={{ padding: "12px 12px", fontSize: 13 }}>
-                      Ничего не найдено
+                      {t("common.nothingFound")}
                     </div>
                   )}
 
                   {!loading && regions.length > 0 && (
                     <div>
-                      <SectionLabel>Регионы</SectionLabel>
+                      <SectionLabel>{t("city.regions")}</SectionLabel>
                       {regions.map((region) => (
                         <CityRow
                           key={region.id}
@@ -356,7 +359,7 @@ export function CitySearchPopup({
 
                   {!loading && settlements.length > 0 && (
                     <div>
-                      <SectionLabel>Города и населённые пункты</SectionLabel>
+                      <SectionLabel>{t("city.cities")}</SectionLabel>
                       {settlements.map((city) => (
                         <CityRow
                           key={city.id}
@@ -393,18 +396,18 @@ export function CitySearchPopup({
                       fontFamily: "inherit",
                     }}
                   >
-                    Весь город
+                    {t("city.wholeCity")}
                   </button>
 
                   {districtsLoading && (
                     <div className="muted" style={{ padding: "12px 12px", fontSize: 13 }}>
-                      Загрузка районов...
+                      {t("city.loadingDistricts")}
                     </div>
                   )}
 
                   {!districtsLoading && districts.length > 0 && (
                     <div>
-                      <SectionLabel>Районы</SectionLabel>
+                      <SectionLabel>{t("city.districts")}</SectionLabel>
                       {districts.map((district) => (
                         <DistrictRow
                           key={district.id}
@@ -469,6 +472,8 @@ function CityRow({
   query: string;
   hasDistricts?: boolean;
 }) {
+  const { t } = useT();
+  const typeKey = TYPE_LABEL_KEYS[city.type as keyof typeof TYPE_LABEL_KEYS];
   return (
     <button
       type="button"
@@ -508,7 +513,7 @@ function CityRow({
         )}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-        {city.type !== "CITY" && city.type !== "REGION" && TYPE_LABELS[city.type] && (
+        {city.type !== "CITY" && city.type !== "REGION" && typeKey && (
           <span
             style={{
               fontSize: 11,
@@ -518,7 +523,7 @@ function CityRow({
               borderRadius: 999,
             }}
           >
-            {TYPE_LABELS[city.type]}
+            {t(typeKey)}
           </span>
         )}
         {hasDistricts && <IconChevronRight size={14} color="var(--muted-light)" strokeWidth={2} />}

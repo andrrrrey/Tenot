@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useT } from "@/i18n/I18nProvider";
 
 export type GalleryMedia = {
   id: number;
@@ -16,6 +17,7 @@ type Props = {
 
 export function MediaGallery({ media }: Props) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const { t } = useT();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -100,7 +102,7 @@ export function MediaGallery({ media }: Props) {
           justifyContent: "center",
         }}
       >
-        <span className="muted">Нет фото</span>
+        <span className="muted">{t("media.noPhoto")}</span>
       </div>
     );
   }
@@ -389,6 +391,7 @@ function VideoThumb({
   showLabel?: boolean;
 }) {
   const [thumbUrl, setThumbUrl] = useState<string | null>(null);
+  const { t } = useT();
 
   useEffect(() => {
     let cancelled = false;
@@ -488,7 +491,7 @@ function VideoThumb({
         </div>
         {showLabel && (
           <span style={{ fontSize: 14, opacity: 0.75 }}>
-            Нажмите для просмотра видео
+            {t("media.tapToPlay")}
           </span>
         )}
       </div>

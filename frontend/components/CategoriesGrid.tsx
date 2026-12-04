@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getCategories, type Category } from "@/services/categories";
+import { useT } from "@/i18n/I18nProvider";
+import { categoryName } from "@/lib/format";
 
 /**
  * full — все категории плитками (страница /categories): на мобильном 2 колонки
@@ -10,6 +12,7 @@ import { getCategories, type Category } from "@/services/categories";
  */
 export function CategoriesGrid({ full = false }: { full?: boolean } = {}) {
   const [categories, setCategories] = useState<Category[]>([]);
+  const { t, locale } = useT();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -32,7 +35,7 @@ export function CategoriesGrid({ full = false }: { full?: boolean } = {}) {
   if (categories.length === 0) {
     return (
       <div className="card" style={{ color: "var(--muted)", textAlign: "center", padding: 32 }}>
-        Категории не найдены
+        {t("home.noCategories")}
       </div>
     );
   }
@@ -108,14 +111,14 @@ export function CategoriesGrid({ full = false }: { full?: boolean } = {}) {
               maxWidth: "65%",
             }}
           >
-            {c.name}
+            {categoryName(c, locale)}
           </div>
 
           {c.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={c.imageUrl}
-              alt={c.name}
+              alt={categoryName(c, locale)}
               style={{
                 position: "absolute",
                 bottom: -6,

@@ -7,6 +7,9 @@ import { useRouter } from "next/navigation";
 import { getMyProfile, updateMyProfile } from "@/services/users";
 import { CitySearchPopup } from "@/components/CitySearchPopup";
 import { IconArrowLeft, IconSettings, IconUser, IconPhone, IconMapPin, IconCheck } from "@/components/Icons";
+import { useT } from "@/i18n/I18nProvider";
+import { PhoneInput, isCompleteRuPhone } from "@/components/PhoneInput";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -20,6 +23,7 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [profileLoading, setProfileLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useT();
 
   useEffect(() => {
     if (!loading && !apiUser) {
@@ -42,18 +46,22 @@ export default function SettingsPage() {
   }, [apiUser]);
 
   const handleSave = async () => {
+    if (phone && !isCompleteRuPhone(phone)) {
+      setError(t("auth.phoneInvalid"));
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
       await updateMyProfile({
         name: name.trim(),
-        phone: phone.trim(),
+        phone,
         cityId: cityId ? Number(cityId) : null,
       });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (e: any) {
-      setError(e.message || "Ошибка сохранения");
+      setError(e.message || t("settings.saveError"));
     } finally {
       setSaving(false);
     }
@@ -62,7 +70,7 @@ export default function SettingsPage() {
   if (loading || profileLoading) {
     return (
       <div className="card" style={{ textAlign: "center", padding: 48 }}>
-        <div className="muted">Загрузка...</div>
+        <div className="muted">{t("common.loading")}</div>
       </div>
     );
   }
@@ -70,7 +78,7 @@ export default function SettingsPage() {
   if (!apiUser) return null;
 
   const role = apiUser.role;
-  const roleLabel = { USER: "Пользователь", ADMIN: "Администратор" }[role] || "Пользователь";
+  const roleLabel = role === "ADMIN" ? t("role.ADMIN") : t("role.USER");
 
   return (
     <div className="grid">
@@ -94,9 +102,9 @@ export default function SettingsPage() {
               <IconSettings size={20} strokeWidth={1.8} />
             </div>
             <div>
-              <div className="h2">Настройки профиля</div>
+              <div className="h2">{t("settings.title")}</div>
               <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>
-                Роль: <strong style={{ color: "var(--text)" }}>{roleLabel}</strong>
+                {t("settings.role")} <strong style={{ color: "var(--text)" }}>{roleLabel}</strong>
               </div>
             </div>
           </div>
@@ -104,7 +112,7 @@ export default function SettingsPage() {
           {saved && (
             <div className="alert success" style={{ marginBottom: 20, display: "flex", alignItems: "center", gap: 8 }}>
               <IconCheck size={16} strokeWidth={2.2} color="#065f46" />
-              Настройки сохранены
+              {t("settings.saved")}
             </div>
           )}
 
@@ -118,40 +126,34 @@ export default function SettingsPage() {
             <div>
               <div className="field-label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <IconUser size={13} strokeWidth={1.8} />
-                Имя / Название
+                {t("settings.name")}
               </div>
               <input
                 className="input"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ваше имя или название"
+                placeholder={t("settings.namePlaceholder")}
               />
             </div>
 
             <div>
               <div className="field-label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <IconPhone size={13} strokeWidth={1.8} />
-                Телефон
+                {t("auth.phone")}
               </div>
-              <input
-                className="input"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+7 (999) 123-45-67"
-                type="tel"
-              />
+              <PhoneInput className="input" value={phone} onChange={setPhone} />
             </div>
 
             <div>
               <div className="field-label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <IconMapPin size={13} strokeWidth={1.8} />
-                Город
+                {t("settings.city")}
               </div>
               <CitySearchPopup
                 value={cityId}
                 selectedName={cityName}
                 onChange={(id, name) => { setCityId(id); setCityName(name); }}
-                placeholder="Не выбран"
+                placeholder={t("settings.notSelected")}
               />
             </div>
 
@@ -165,7 +167,12 @@ export default function SettingsPage() {
                 color: "var(--muted)",
               }}
             >
-              Телефон и город будут отображаться в ваших объявлениях для связи с покупателями.
+              {t("settings.contactHint")}
+            </div>
+
+            <div>
+              <div className="field-label">{t("settings.language")}</div>
+              <LanguageSwitch />
             </div>
 
             <button
@@ -174,7 +181,7 @@ export default function SettingsPage() {
               disabled={saving}
               style={{ padding: "13px 24px", fontSize: 15, opacity: saving ? 0.7 : 1 }}
             >
-              {saving ? "Сохранение..." : "Сохранить изменения"}
+              {saving ? t("common.saving") : t("form.saveChanges")}
             </button>
           </div>
         </div>
@@ -188,14 +195,14 @@ export default function SettingsPage() {
             padding: "22px 22px",
           }}
         >
-          <div className="h2" style={{ marginBottom: 14 }}>Навигация</div>
+          <div className="h2" style={{ marginBottom: 14 }}>{t("settings.nav")}</div>
           <Link
             className="btn"
             href="/me"
             style={{ justifyContent: "flex-start", gap: 8 }}
           >
             <IconArrowLeft size={16} strokeWidth={1.8} />
-            Назад в кабинет
+            {t("settings.backToCabinet")}
           </Link>
         </div>
       </aside>

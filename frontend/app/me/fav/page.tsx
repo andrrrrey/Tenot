@@ -6,19 +6,21 @@ import { useRequireRole } from "@/hooks/useRequireRole";
 import { getFavorites, type Favorite } from "@/services/favorites";
 import { ListingCard } from "@/components/ListingCard";
 import { IconHeart, IconSearch } from "@/components/Icons";
+import { useT } from "@/i18n/I18nProvider";
 
 export default function FavPage() {
   const { user, loading: authLoading } = useRequireRole(["USER", "ADMIN"]);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { t, tp } = useT();
 
   useEffect(() => {
     if (!user) return;
     setLoading(true);
     getFavorites()
       .then((data) => setFavorites(data.sort((a, b) => b.id - a.id)))
-      .catch((e) => setError(e.message || "Ошибка загрузки избранного"))
+      .catch((e) => setError(e.message || t("fav.loadError")))
       .finally(() => setLoading(false));
   }, [user]);
 
@@ -27,7 +29,7 @@ export default function FavPage() {
   };
 
   if (authLoading) {
-    return <div style={{ padding: "48px 0", textAlign: "center", color: "var(--muted)" }}>Загрузка...</div>;
+    return <div style={{ padding: "48px 0", textAlign: "center", color: "var(--muted)" }}>{t("common.loading")}</div>;
   }
 
   return (
@@ -46,17 +48,17 @@ export default function FavPage() {
             <IconHeart size={22} color="var(--brand)" filled />
           </div>
           <div>
-            <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, letterSpacing: "-0.02em" }}>Избранное</h1>
+            <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, letterSpacing: "-0.02em" }}>{t("me.favorites")}</h1>
             {!loading && (
               <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>
-                {favorites.length === 0 ? "Пока ничего нет" : `${favorites.length} объявл${favorites.length === 1 ? "ение" : favorites.length < 5 ? "ения" : "ений"}`}
+                {favorites.length === 0 ? t("fav.emptyShort") : tp("search.count", favorites.length)}
               </div>
             )}
           </div>
         </div>
         <Link className="btn" href="/search" style={{ gap: 7 }}>
           <IconSearch size={14} strokeWidth={2} />
-          К поиску
+          {t("fav.toSearch")}
         </Link>
       </div>
 
@@ -88,13 +90,13 @@ export default function FavPage() {
           }}>
             <IconHeart size={44} color="var(--brand)" strokeWidth={1.2} />
           </div>
-          <div style={{ fontWeight: 700, fontSize: 20 }}>Список избранного пуст</div>
+          <div style={{ fontWeight: 700, fontSize: 20 }}>{t("fav.empty")}</div>
           <div style={{ color: "var(--muted)", fontSize: 14, maxWidth: 300, lineHeight: 1.7 }}>
-            Открывайте объявления и нажимайте ❤️ — они появятся здесь
+            {t("fav.emptyHint")}
           </div>
           <Link className="btn primary" href="/search" style={{ marginTop: 8, gap: 8, padding: "12px 28px" }}>
             <IconSearch size={15} strokeWidth={2} />
-            Найти объявления
+            {t("fav.find")}
           </Link>
         </div>
       ) : (
