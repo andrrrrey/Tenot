@@ -782,6 +782,228 @@ abstract class AppLocalizations {
   /// **'Язык интерфейса'**
   String get languageLabel;
 
+  /// No description provided for @legalAccountType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто размещает объявления'**
+  String get legalAccountType;
+
+  /// No description provided for @legalErrBankAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный расчётный счёт (20 цифр; проверьте и БИК)'**
+  String get legalErrBankAccount;
+
+  /// No description provided for @legalErrBankName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите банк'**
+  String get legalErrBankName;
+
+  /// No description provided for @legalErrBik.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный БИК: 9 цифр, начинается с 04'**
+  String get legalErrBik;
+
+  /// No description provided for @legalErrCorrAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный корр. счёт (20 цифр, начинается с 301; проверьте и БИК)'**
+  String get legalErrCorrAccount;
+
+  /// No description provided for @legalErrEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный email'**
+  String get legalErrEmail;
+
+  /// No description provided for @legalErrInn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный ИНН: 10 цифр у компании, 12 — у ИП'**
+  String get legalErrInn;
+
+  /// No description provided for @legalErrKpp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный КПП: 9 знаков'**
+  String get legalErrKpp;
+
+  /// No description provided for @legalErrLegalAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите юридический адрес'**
+  String get legalErrLegalAddress;
+
+  /// No description provided for @legalErrName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите наименование'**
+  String get legalErrName;
+
+  /// No description provided for @legalErrOgrn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный ОГРН: 13 цифр у компании, ОГРНИП — 15 у ИП'**
+  String get legalErrOgrn;
+
+  /// No description provided for @legalFieldBankAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расчётный счёт'**
+  String get legalFieldBankAccount;
+
+  /// No description provided for @legalFieldBankName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Банк'**
+  String get legalFieldBankName;
+
+  /// No description provided for @legalFieldBik.
+  ///
+  /// In ru, this message translates to:
+  /// **'БИК'**
+  String get legalFieldBik;
+
+  /// No description provided for @legalFieldCorrAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Корреспондентский счёт'**
+  String get legalFieldCorrAccount;
+
+  /// No description provided for @legalFieldEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Email для счетов'**
+  String get legalFieldEmail;
+
+  /// No description provided for @legalFieldInn.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИНН'**
+  String get legalFieldInn;
+
+  /// No description provided for @legalFieldKpp.
+  ///
+  /// In ru, this message translates to:
+  /// **'КПП'**
+  String get legalFieldKpp;
+
+  /// No description provided for @legalFieldLegalAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Юридический адрес'**
+  String get legalFieldLegalAddress;
+
+  /// No description provided for @legalFieldName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наименование организации'**
+  String get legalFieldName;
+
+  /// No description provided for @legalFieldNameIp.
+  ///
+  /// In ru, this message translates to:
+  /// **'ФИО предпринимателя'**
+  String get legalFieldNameIp;
+
+  /// No description provided for @legalFieldOgrn.
+  ///
+  /// In ru, this message translates to:
+  /// **'ОГРН'**
+  String get legalFieldOgrn;
+
+  /// No description provided for @legalFieldOgrnIp.
+  ///
+  /// In ru, this message translates to:
+  /// **'ОГРНИП'**
+  String get legalFieldOgrnIp;
+
+  /// No description provided for @legalFixErrors.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте выделенные поля'**
+  String get legalFixErrors;
+
+  /// No description provided for @legalInvoiceHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реквизиты видны только вам и используются для выставления счетов. Покупатели увидят лишь тип аккаунта и наименование.'**
+  String get legalInvoiceHint;
+
+  /// No description provided for @legalMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Компания / ИП: реквизиты'**
+  String get legalMenu;
+
+  /// No description provided for @legalPersonHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продаёте как компания или ИП? Выберите тип и заполните реквизиты — они понадобятся для выставления счетов.'**
+  String get legalPersonHint;
+
+  /// No description provided for @legalSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить реквизиты'**
+  String get legalSave;
+
+  /// No description provided for @legalSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реквизиты сохранены'**
+  String get legalSaved;
+
+  /// No description provided for @legalSwitchedToPerson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт переведён на частное лицо'**
+  String get legalSwitchedToPerson;
+
+  /// No description provided for @legalTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип аккаунта и реквизиты'**
+  String get legalTitle;
+
+  /// No description provided for @legalToPerson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти на частное лицо'**
+  String get legalToPerson;
+
+  /// No description provided for @legalToPersonConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить реквизиты и перейти на частное лицо?'**
+  String get legalToPersonConfirm;
+
+  /// No description provided for @legalToPersonHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реквизиты компании будут удалены.'**
+  String get legalToPersonHint;
+
+  /// No description provided for @legalTypeCompany.
+  ///
+  /// In ru, this message translates to:
+  /// **'Компания'**
+  String get legalTypeCompany;
+
+  /// No description provided for @legalTypeEntrepreneur.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИП'**
+  String get legalTypeEntrepreneur;
+
+  /// No description provided for @legalTypePerson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Частное лицо'**
+  String get legalTypePerson;
+
   /// No description provided for @linkOpenFailed.
   ///
   /// In ru, this message translates to:

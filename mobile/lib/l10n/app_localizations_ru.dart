@@ -388,6 +388,123 @@ class AppLocalizationsRu extends AppLocalizations {
   String get languageLabel => 'Язык интерфейса';
 
   @override
+  String get legalAccountType => 'Кто размещает объявления';
+
+  @override
+  String get legalErrBankAccount =>
+      'Неверный расчётный счёт (20 цифр; проверьте и БИК)';
+
+  @override
+  String get legalErrBankName => 'Укажите банк';
+
+  @override
+  String get legalErrBik => 'Неверный БИК: 9 цифр, начинается с 04';
+
+  @override
+  String get legalErrCorrAccount =>
+      'Неверный корр. счёт (20 цифр, начинается с 301; проверьте и БИК)';
+
+  @override
+  String get legalErrEmail => 'Неверный email';
+
+  @override
+  String get legalErrInn => 'Неверный ИНН: 10 цифр у компании, 12 — у ИП';
+
+  @override
+  String get legalErrKpp => 'Неверный КПП: 9 знаков';
+
+  @override
+  String get legalErrLegalAddress => 'Укажите юридический адрес';
+
+  @override
+  String get legalErrName => 'Укажите наименование';
+
+  @override
+  String get legalErrOgrn =>
+      'Неверный ОГРН: 13 цифр у компании, ОГРНИП — 15 у ИП';
+
+  @override
+  String get legalFieldBankAccount => 'Расчётный счёт';
+
+  @override
+  String get legalFieldBankName => 'Банк';
+
+  @override
+  String get legalFieldBik => 'БИК';
+
+  @override
+  String get legalFieldCorrAccount => 'Корреспондентский счёт';
+
+  @override
+  String get legalFieldEmail => 'Email для счетов';
+
+  @override
+  String get legalFieldInn => 'ИНН';
+
+  @override
+  String get legalFieldKpp => 'КПП';
+
+  @override
+  String get legalFieldLegalAddress => 'Юридический адрес';
+
+  @override
+  String get legalFieldName => 'Наименование организации';
+
+  @override
+  String get legalFieldNameIp => 'ФИО предпринимателя';
+
+  @override
+  String get legalFieldOgrn => 'ОГРН';
+
+  @override
+  String get legalFieldOgrnIp => 'ОГРНИП';
+
+  @override
+  String get legalFixErrors => 'Проверьте выделенные поля';
+
+  @override
+  String get legalInvoiceHint =>
+      'Реквизиты видны только вам и используются для выставления счетов. Покупатели увидят лишь тип аккаунта и наименование.';
+
+  @override
+  String get legalMenu => 'Компания / ИП: реквизиты';
+
+  @override
+  String get legalPersonHint =>
+      'Продаёте как компания или ИП? Выберите тип и заполните реквизиты — они понадобятся для выставления счетов.';
+
+  @override
+  String get legalSave => 'Сохранить реквизиты';
+
+  @override
+  String get legalSaved => 'Реквизиты сохранены';
+
+  @override
+  String get legalSwitchedToPerson => 'Аккаунт переведён на частное лицо';
+
+  @override
+  String get legalTitle => 'Тип аккаунта и реквизиты';
+
+  @override
+  String get legalToPerson => 'Перейти на частное лицо';
+
+  @override
+  String get legalToPersonConfirm =>
+      'Удалить реквизиты и перейти на частное лицо?';
+
+  @override
+  String get legalToPersonHint => 'Реквизиты компании будут удалены.';
+
+  @override
+  String get legalTypeCompany => 'Компания';
+
+  @override
+  String get legalTypeEntrepreneur => 'ИП';
+
+  @override
+  String get legalTypePerson => 'Частное лицо';
+
+  @override
   String get linkOpenFailed => 'Не удалось открыть ссылку';
 
   @override

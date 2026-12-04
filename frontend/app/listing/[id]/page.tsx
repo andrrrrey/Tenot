@@ -20,6 +20,7 @@ import { openChatForListing } from '@/components/ChatWidget';
 import { ListingStats } from '@/components/ListingStats';
 import { useT } from '@/i18n/I18nProvider';
 import { categoryName, fieldLabel, formatDate, formatNumber, formatPhone, formatPrice, optionLabel } from '@/lib/format';
+import { AccountTypeBadge } from '@/components/LegalProfileForm';
 
 // 360°-модули — отдельные чанки: грузятся, только когда блок приближается к экрану (п. 2.13)
 const Spin360Viewer = dynamic(() => import('@/components/Spin360Viewer').then((m) => m.Spin360Viewer), {
@@ -391,8 +392,13 @@ export default function ListingPage() {
                 </div>
               )}
               <div>
-                <div style={{ fontWeight: 600, fontSize: 15 }}>{sellerName}</div>
-                <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{t('listing.seller')}</div>
+                <div style={{ fontWeight: 600, fontSize: 15, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  {sellerName}
+                  <AccountTypeBadge type={listing.user?.accountType} />
+                </div>
+                <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
+                  {listing.user?.legalProfile?.name || t('listing.seller')}
+                </div>
               </div>
             </Link>
 

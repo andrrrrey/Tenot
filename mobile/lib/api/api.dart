@@ -137,6 +137,9 @@ class Api {
   Future<dynamic> patch(String path, [Object? body]) => _send(
       () => _client.patch(_uri(path), headers: _headers(json: true), body: jsonEncode(body ?? {})));
 
+  Future<dynamic> put(String path, [Object? body]) => _send(
+      () => _client.put(_uri(path), headers: _headers(json: true), body: jsonEncode(body ?? {})));
+
   Future<dynamic> delete(String path, [Map<String, String>? query]) =>
       _send(() => _client.delete(_uri(path, query), headers: _headers()));
 
@@ -202,6 +205,13 @@ class Api {
         'cityId': ?cityId,
         'locale': ?locale,
       }));
+
+  /// Реквизиты компании / ИП (п. 2.10).
+  Future<LegalState> legal() async => LegalState.fromJson(await get('/users/me/legal'));
+
+  Future<LegalState> saveLegal(Map<String, String?> data) async => LegalState.fromJson(await put('/users/me/legal', data));
+
+  Future<LegalState> deleteLegal() async => LegalState.fromJson(await delete('/users/me/legal'));
 
   Future<UserProfile> uploadAvatar(String filePath) async =>
       UserProfile.fromJson(await upload('/users/me/avatar', 'avatar', [filePath]));

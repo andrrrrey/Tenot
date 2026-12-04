@@ -13,6 +13,7 @@ import 'avatar_editor_screen.dart';
 import '../l10n/l10n.dart';
 import '../widgets/language_switch.dart';
 import '../widgets/phone_field.dart';
+import 'legal_profile_screen.dart';
 
 /// Личный кабинет — как app/me: профиль, аватар, мои объявления.
 class ProfileScreen extends StatefulWidget {
@@ -177,7 +178,24 @@ class ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   _profileCard(user),
                   const SizedBox(height: 14),
-                  SettingsCard(decoration: T.cardDecoration()),
+                  SettingsCard(
+                    decoration: T.cardDecoration(),
+                    extra: [
+                      const SizedBox(height: 6),
+                      // Свой Material: у карточки есть фон, иначе не видно отклика на нажатие
+                      Material(
+                        type: MaterialType.transparency,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.business_center_outlined),
+                          title: Text(context.l10n.legalMenu, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context)
+                              .push(MaterialPageRoute(builder: (_) => const LegalProfileScreen())),
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 22),
                   SectionTitle(context.l10n.myListings),
                   _tabs(),
@@ -236,6 +254,14 @@ class ProfileScreenState extends State<ProfileScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(user.displayName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+              if (user.accountType != 'PERSON')
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    AccountTypeBadge(user.accountType),
+                    if (user.legalName != null) Text(user.legalName!, style: T.mutedText.copyWith(fontSize: 12.5)),
+                  ]),
+                ),
               const SizedBox(height: 3),
               Text(user.email, style: T.mutedText),
               if (user.phone != null && user.phone!.isNotEmpty) Text(formatPhone(user.phone!), style: T.mutedText),

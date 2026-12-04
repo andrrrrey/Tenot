@@ -389,6 +389,124 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageLabel => 'Interface language';
 
   @override
+  String get legalAccountType => 'Who posts the listings';
+
+  @override
+  String get legalErrBankAccount =>
+      'Invalid settlement account (20 digits; check the BIK too)';
+
+  @override
+  String get legalErrBankName => 'Enter the bank';
+
+  @override
+  String get legalErrBik => 'Invalid BIK: 9 digits starting with 04';
+
+  @override
+  String get legalErrCorrAccount =>
+      'Invalid correspondent account (20 digits starting with 301; check the BIK too)';
+
+  @override
+  String get legalErrEmail => 'Invalid email';
+
+  @override
+  String get legalErrInn =>
+      'Invalid INN: 10 digits for a company, 12 for a sole proprietor';
+
+  @override
+  String get legalErrKpp => 'Invalid KPP: 9 characters';
+
+  @override
+  String get legalErrLegalAddress => 'Enter the legal address';
+
+  @override
+  String get legalErrName => 'Enter the name';
+
+  @override
+  String get legalErrOgrn =>
+      'Invalid OGRN: 13 digits for a company, 15 (OGRNIP) for a sole proprietor';
+
+  @override
+  String get legalFieldBankAccount => 'Settlement account';
+
+  @override
+  String get legalFieldBankName => 'Bank';
+
+  @override
+  String get legalFieldBik => 'BIK (bank code)';
+
+  @override
+  String get legalFieldCorrAccount => 'Correspondent account';
+
+  @override
+  String get legalFieldEmail => 'Email for invoices';
+
+  @override
+  String get legalFieldInn => 'INN (tax ID)';
+
+  @override
+  String get legalFieldKpp => 'KPP';
+
+  @override
+  String get legalFieldLegalAddress => 'Legal address';
+
+  @override
+  String get legalFieldName => 'Company name';
+
+  @override
+  String get legalFieldNameIp => 'Full name of the proprietor';
+
+  @override
+  String get legalFieldOgrn => 'OGRN';
+
+  @override
+  String get legalFieldOgrnIp => 'OGRNIP';
+
+  @override
+  String get legalFixErrors => 'Please check the highlighted fields';
+
+  @override
+  String get legalInvoiceHint =>
+      'The details are visible only to you and are used for invoices. Buyers only see the account type and name.';
+
+  @override
+  String get legalMenu => 'Company / sole proprietor details';
+
+  @override
+  String get legalPersonHint =>
+      'Selling as a company or sole proprietor? Choose the type and fill in your details — they are needed for invoices.';
+
+  @override
+  String get legalSave => 'Save details';
+
+  @override
+  String get legalSaved => 'Details saved';
+
+  @override
+  String get legalSwitchedToPerson => 'The account is now an individual one';
+
+  @override
+  String get legalTitle => 'Account type and company details';
+
+  @override
+  String get legalToPerson => 'Switch to individual';
+
+  @override
+  String get legalToPersonConfirm =>
+      'Delete the details and switch to individual?';
+
+  @override
+  String get legalToPersonHint => 'The company details will be deleted.';
+
+  @override
+  String get legalTypeCompany => 'Company';
+
+  @override
+  String get legalTypeEntrepreneur => 'Sole prop.';
+
+  @override
+  String get legalTypePerson => 'Individual';
+
+  @override
   String get linkOpenFailed => 'Could not open the link';
 
   @override

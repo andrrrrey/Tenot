@@ -75,12 +75,18 @@ class ListingUser {
   final String? avatarUrl;
   final String? email;
 
+  /// PERSON | COMPANY | ENTREPRENEUR и наименование компании / ИП (реквизиты не раскрываются).
+  final String accountType;
+  final String? legalName;
+
   ListingUser.fromJson(Map<String, dynamic> j)
       : id = _int(j['id']),
         name = j['name'] as String?,
         phone = j['phone'] as String?,
         avatarUrl = j['avatarUrl'] as String?,
-        email = j['email'] as String?;
+        email = j['email'] as String?,
+        accountType = '${j['accountType'] ?? 'PERSON'}',
+        legalName = j['legalProfile'] is Map ? j['legalProfile']['name'] as String? : null;
 
   String get displayName =>
       (name != null && name!.trim().isNotEmpty) ? name! : (email?.split('@').first ?? L10n.current.seller);
@@ -340,6 +346,8 @@ class UserProfile {
   final String? avatarUrl;
   final String role;
   final IdName? city;
+  final String accountType;
+  final String? legalName;
 
   UserProfile.fromJson(Map<String, dynamic> j)
       : id = _int(j['id']),
@@ -348,9 +356,26 @@ class UserProfile {
         phone = j['phone'] as String?,
         avatarUrl = j['avatarUrl'] as String?,
         role = '${j['role'] ?? 'USER'}',
-        city = IdName.fromJson(j['city']);
+        city = IdName.fromJson(j['city']),
+        accountType = '${j['accountType'] ?? 'PERSON'}',
+        legalName = j['legalProfile'] is Map ? j['legalProfile']['name'] as String? : null;
 
   String get displayName => (name != null && name!.trim().isNotEmpty) ? name! : (email.isNotEmpty ? email : (phone ?? ''));
+}
+
+/// GET /users/me/legal: тип аккаунта и реквизиты (поля — как в API, см. util/legal.dart).
+class LegalState {
+  final String accountType;
+  final Map<String, String>? profile;
+
+  LegalState.fromJson(Map<String, dynamic> j)
+      : accountType = '${j['accountType'] ?? 'PERSON'}',
+        profile = j['profile'] is Map
+            ? {
+                for (final e in (j['profile'] as Map).entries)
+                  if (e.value != null) '${e.key}': '${e.value}',
+              }
+            : null;
 }
 
 /// Фильтры поиска — те же параметры, что у getListings на сайте.

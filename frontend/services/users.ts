@@ -1,4 +1,11 @@
 import { api } from '@/lib/api';
+import type { AccountType, LegalInput, LegalProfile } from '@/lib/legal';
+
+/** Тип аккаунта и наименование компании/ИП — публичная часть (реквизиты не раскрываются). */
+export type PublicLegal = {
+  accountType?: AccountType;
+  legalProfile?: { name: string } | null;
+};
 
 export type UserProfile = {
   id: number;
@@ -10,7 +17,7 @@ export type UserProfile = {
   createdAt: string;
   cityId: number | null;
   city: { id: number; name: string } | null;
-};
+} & PublicLegal;
 
 export type PublicUserProfile = {
   id: number;
@@ -20,7 +27,7 @@ export type PublicUserProfile = {
   createdAt: string;
   cityId: number | null;
   city: { id: number; name: string } | null;
-};
+} & PublicLegal;
 
 export const getMyProfile = () => api.get<UserProfile>('/users/me');
 
@@ -35,3 +42,9 @@ export const uploadAvatar = (file: File) => {
 
 export const getPublicProfile = (userId: number) =>
   api.get<PublicUserProfile>(`/users/${userId}/public`);
+
+export type LegalState = { accountType: AccountType; profile: LegalProfile | null };
+
+export const getLegalProfile = () => api.get<LegalState>('/users/me/legal');
+export const saveLegalProfile = (data: LegalInput) => api.put<LegalState>('/users/me/legal', data);
+export const deleteLegalProfile = () => api.del<LegalState>('/users/me/legal');

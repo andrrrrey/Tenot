@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import type { PublicLegal } from './users';
 
 export type ListingImage = {
   id: number;
@@ -21,7 +22,7 @@ export type Listing = {
   createdAt: string;
   category: { id: number; name: string; nameEn?: string | null; hasCarFilter?: boolean };
   images: ListingImage[];
-  user: { id: number; email: string; name?: string; phone?: string; avatarUrl?: string | null; cityId?: number; city?: { id: number; name: string } | null };
+  user: { id: number; email: string; name?: string; phone?: string; avatarUrl?: string | null; cityId?: number; city?: { id: number; name: string } | null } & PublicLegal;
   cityId: number | null;
   allCities?: boolean;
   city: { id: number; name: string } | null;

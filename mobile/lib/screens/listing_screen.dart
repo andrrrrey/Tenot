@@ -17,6 +17,7 @@ import 'capture360/spin_review_screen.dart';
 import 'chat_thread_screen.dart';
 import '../l10n/l10n.dart';
 import '../widgets/phone_field.dart';
+import 'legal_profile_screen.dart';
 
 /// Карточка объявления — как app/listing/[id]/page.tsx (мобильная вёрстка).
 class ListingScreen extends StatefulWidget {
@@ -486,9 +487,13 @@ class _ListingScreenState extends State<ListingScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(u?.displayName ?? context.l10n.seller, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Text(u?.displayName ?? context.l10n.seller, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                  if (u != null) AccountTypeBadge(u.accountType),
+                ]),
                 const SizedBox(height: 2),
-                Text(isOwner ? context.l10n.yourListing : context.l10n.seller, style: T.mutedText.copyWith(fontSize: 12)),
+                Text(isOwner ? context.l10n.yourListing : (u?.legalName ?? context.l10n.seller),
+                    style: T.mutedText.copyWith(fontSize: 12)),
               ]),
             ),
           ]),

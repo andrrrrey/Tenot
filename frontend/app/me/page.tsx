@@ -25,6 +25,7 @@ import {
 } from "@/components/Icons";
 import { useT } from "@/i18n/I18nProvider";
 import { formatDate, formatPhone } from "@/lib/format";
+import { AccountTypeBadge } from "@/components/LegalProfileForm";
 
 export default function MeHome() {
   const router = useRouter();
@@ -263,6 +264,12 @@ export default function MeHome() {
               <div className="h2">
                 {profileLoading ? t("common.loading") : displayName}
               </div>
+              {profile?.accountType && profile.accountType !== "PERSON" && (
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4 }}>
+                  <AccountTypeBadge type={profile.accountType} />
+                  <span style={{ fontSize: 13, color: "var(--muted)" }}>{profile.legalProfile?.name}</span>
+                </div>
+              )}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
                 <span
                   className="badge"
@@ -301,6 +308,11 @@ export default function MeHome() {
                       style={{ fontSize: 13, color: "var(--brand)", fontWeight: 600 }}
                     >
                       {t("me.addPhone")}
+                    </Link>
+                  )}
+                  {profile && (!profile.accountType || profile.accountType === "PERSON") && (
+                    <Link href="/me/settings#legal" style={{ fontSize: 13, color: "var(--brand)", fontWeight: 600 }}>
+                      {t("legal.meHint")}
                     </Link>
                   )}
                 </div>

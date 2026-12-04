@@ -10,6 +10,7 @@ import { IconArrowLeft, IconSettings, IconUser, IconPhone, IconMapPin, IconCheck
 import { useT } from "@/i18n/I18nProvider";
 import { PhoneInput, isCompleteRuPhone } from "@/components/PhoneInput";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { LegalProfileForm } from "@/components/LegalProfileForm";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -184,6 +185,11 @@ export default function SettingsPage() {
               {saving ? t("common.saving") : t("form.saveChanges")}
             </button>
           </div>
+        </div>
+
+        <div className="card" style={{ padding: "28px 28px", marginTop: 16 }}>
+          <div className="h2" style={{ marginBottom: 16 }}>{t("legal.title")}</div>
+          <LegalProfileForm />
         </div>
       </section>
 

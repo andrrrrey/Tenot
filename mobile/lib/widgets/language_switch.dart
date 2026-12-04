@@ -24,8 +24,11 @@ class LanguageSwitch extends StatelessWidget {
 
 /// Блок «Настройки» профиля: язык интерфейса (позже — подписки на поиск и реквизиты компании).
 class SettingsCard extends StatelessWidget {
-  const SettingsCard({super.key, required this.decoration});
+  const SettingsCard({super.key, required this.decoration, this.extra = const []});
   final Decoration decoration;
+
+  /// Дополнительные пункты под переключателем языка (например, реквизиты компании).
+  final List<Widget> extra;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +46,7 @@ class SettingsCard extends StatelessWidget {
         ]),
         const SizedBox(height: 8),
         const LanguageSwitch(),
+        ...extra,
       ]),
     );
   }

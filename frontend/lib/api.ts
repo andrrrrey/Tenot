@@ -59,7 +59,9 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 
     try {
       const errData = await res.json();
-      errorMessage = errData.message || errData.error || errorMessage;
+      // class-validator отдаёт список сообщений
+      const msg = Array.isArray(errData.message) ? errData.message.join('; ') : errData.message;
+      errorMessage = msg || errData.error || errorMessage;
       errorCode = errData.error;
     } catch {
       const errText = await res.text().catch(() => '');
@@ -119,6 +121,8 @@ export const api = {
     apiFetch<T>(path, { method: 'POST', body: JSON.stringify(body ?? {}) }),
   patch: <T>(path: string, body?: any) =>
     apiFetch<T>(path, { method: 'PATCH', body: JSON.stringify(body ?? {}) }),
+  put: <T>(path: string, body?: any) =>
+    apiFetch<T>(path, { method: 'PUT', body: JSON.stringify(body ?? {}) }),
   del: <T>(path: string) => apiFetch<T>(path, { method: 'DELETE' }),
   upload: <T>(path: string, formData: FormData, method: 'POST' | 'PATCH' = 'POST') =>
     apiUpload<T>(path, method, formData),

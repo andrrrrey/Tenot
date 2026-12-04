@@ -289,6 +289,22 @@ NestJS строится из **модулей** — по одному на би�
   российский: в UI маска `+7 (XXX) XXX-XX-XX` (`PhoneInput` на сайте, `RuPhoneFormatter` в
   приложении), на бэкенде `normalizeRuPhone` в `UpdateProfileDto`.
 
+### Кабинеты юрлиц: компания и ИП
+- `User.accountType` (PERSON | COMPANY | ENTREPRENEUR) и модель `LegalProfile` (1:1). В ней
+  хранятся наименование, ИНН, КПП (только у компании), ОГРН/ОГРНИП, юр. адрес, банк, БИК,
+  р/с, к/с и email для счетов.
+- API: `GET`/`PUT`/`DELETE /users/me/legal`. Реквизиты сохраняются целиком одним PUT
+  (неполные реквизиты для счёта бесполезны). DELETE переводит аккаунт обратно на частное лицо.
+- Валидация с контрольными суммами (ИНН, ОГРН/ОГРНИП, р/с и к/с вместе с БИК) написана трижды:
+  `backend/api/src/users/legal/legal-validators.ts`, `frontend/lib/legal.ts`,
+  `mobile/lib/util/legal.dart`. Логика одна; меняйте все три копии синхронно. Код ошибки —
+  имя поля; тексты ошибок клиенты берут из своих словарей.
+- Публично (профиль продавца, объявление) отдаются только `accountType` и
+  `legalProfile.name` (`PUBLIC_LEGAL_SELECT`). Полные реквизиты видны владельцу и админке
+  (`GET /admin/users/:id/legal`).
+- Для будущего модуля счетов: `LegalService.getInvoicePayer(userId)` возвращает готовый блок
+  плательщика.
+
 ### Защита и производительность на уровне Nginx
 Конфиг `infra/nginx/conf.d/site.conf` показывает зрелый подход к проду:
 - **SSL** (Let's Encrypt), редирект HTTP → HTTPS;

@@ -1,7 +1,11 @@
 import { api } from '@/lib/api';
 import type { Listing } from './listings';
 
-export type AdminUser = { id: number; email: string | null; phone?: string | null; name?: string; role: 'USER' | 'ADMIN'; createdAt: string };
+export type AdminUser = {
+  id: number; email: string | null; phone?: string | null; name?: string; role: 'USER' | 'ADMIN'; createdAt: string;
+  accountType?: 'PERSON' | 'COMPANY' | 'ENTREPRENEUR';
+  legalProfile?: { name: string; inn: string } | null;
+};
 export type Stats = { users: number; listings: number; chats: number; messages: number; reviews: number; pendingReviews: number };
 
 export type AdminReview = {
@@ -21,6 +25,8 @@ export type AdminReview = {
 };
 
 export const adminGetUsers = () => api.get<AdminUser[]>('/admin/users');
+/** Полные реквизиты компании / ИП пользователя. */
+export const adminGetUserLegal = (id: number) => api.get<Record<string, string | null> | null>(`/admin/users/${id}/legal`);
 export const adminSetUserRole = (id: number, role: AdminUser['role']) =>
   api.patch<AdminUser>(`/admin/users/${id}/role`, { role });
 

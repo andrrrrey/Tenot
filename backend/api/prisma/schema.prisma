@@ -32,6 +32,13 @@ enum CityType {
   DISTRICT
 }
 
+// Тип аккаунта: частное лицо, компания (ООО и т.п.) или индивидуальный предприниматель
+enum AccountType {
+  PERSON
+  COMPANY
+  ENTREPRENEUR
+}
+
 enum CategoryFieldType {
   TEXT
   NUMBER
@@ -54,18 +61,21 @@ model City {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String?  @unique
-  password  String?
-  name      String?
-  phone     String?
+  id          Int         @id @default(autoincrement())
+  email       String?     @unique
+  password    String?
+  name        String?
+  phone       String?
   // Нормализованный подтверждённый номер (7XXXXXXXXXX) для входа по SMS-коду
-  authPhone String?  @unique
-  avatarUrl String?
-  role      Role     @default(USER)
+  authPhone   String?     @unique
+  avatarUrl   String?
+  role        Role        @default(USER)
   // Язык интерфейса (ru|en): пригодится для писем и push-уведомлений
-  locale    String   @default("ru")
-  createdAt DateTime @default(now())
+  locale      String      @default("ru")
+  accountType AccountType @default(PERSON)
+  createdAt   DateTime    @default(now())
+
+  legalProfile LegalProfile?
 
   cityId Int?
   city   City? @relation(fields: [cityId], references: [id])
@@ -81,6 +91,29 @@ model User {
 
   authoredReviews Review[] @relation("AuthoredReviews")
   receivedReviews Review[] @relation("ReceivedReviews")
+}
+
+// Реквизиты компании / ИП — для выставления счетов. Наружу (профиль, объявления) отдаётся только name.
+model LegalProfile {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @unique
+  // Наименование компании или ФИО ИП
+  name         String
+  inn          String
+  kpp          String?
+  // ОГРН (13 цифр) для компании, ОГРНИП (15 цифр) для ИП
+  ogrn         String
+  legalAddress String
+  bankName     String
+  bik          String
+  bankAccount  String
+  corrAccount  String
+  // Email для счетов и закрывающих документов
+  email        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model CarMake {
@@ -167,7 +200,7 @@ model Listing {
   userId     Int
   categoryId Int
   cityId     Int?
-  allCities  Boolean       @default(false)
+  allCities  Boolean @default(false)
   carMakeId  Int?
   carModelId Int?
   carYear    Int?
@@ -227,16 +260,16 @@ model ListingAttribute {
 }
 
 model ListingImage {
-  id        Int     @id @default(autoincrement())
-  url       String
-  type      String  @default("image")
-  isCover   Boolean @default(false)
-  order     Int     @default(0)
-  listingId Int
+  id             Int     @id @default(autoincrement())
+  url            String
+  type           String  @default("image")
+  isCover        Boolean @default(false)
+  order          Int     @default(0)
+  listingId      Int
   // Размытие госномеров (категория «Автомобили»): none — не требуется, done — обработано,
   // pending — ждёт фонового повтора, failed — попытки исчерпаны
-  plateBlur      String @default("none")
-  plateBlurTries Int    @default(0)
+  plateBlur      String  @default("none")
+  plateBlurTries Int     @default(0)
 
   listing Listing @relation(fields: [listingId], references: [id])
 }
