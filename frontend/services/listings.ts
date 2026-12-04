@@ -206,3 +206,28 @@ export const getCoverUrl = (images: ListingImage[]): string | null => {
   const firstImage = images.find((i) => i.type === 'image');
   return firstImage?.url ?? null;
 };
+
+// ── Машинный перевод (п. 2.9) ────────────────────────────────────────────────
+export type ListingTranslation = {
+  lang: 'en' | 'ru';
+  sourceLang: string | null;
+  title: string;
+  description: string;
+  cached: boolean;
+};
+
+export const getListingTranslation = (id: number, lang: 'en' | 'ru') =>
+  api.get<ListingTranslation>(`/listings/${id}/translation?lang=${lang}`);
+
+let translationStatus: Promise<boolean> | null = null;
+/** Настроен ли перевод на сервере (кэшируется на время жизни страницы). */
+export function isTranslationEnabled(): Promise<boolean> {
+  translationStatus ??= api
+    .get<{ enabled: boolean }>('/translation/status')
+    .then((r) => r.enabled)
+    .catch(() => {
+      translationStatus = null;
+      return false;
+    });
+  return translationStatus;
+}

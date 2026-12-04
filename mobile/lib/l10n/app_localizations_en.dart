@@ -877,6 +877,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get today => 'Today';
 
   @override
+  String get translateError => 'Translation failed. Please try again later.';
+
+  @override
+  String get translateLoading => 'Translating…';
+
+  @override
+  String get translateMachineNote => 'Machine translation';
+
+  @override
+  String get translateShowOriginal => 'Show original';
+
+  @override
+  String get translateToEnglish => 'Translate to English';
+
+  @override
+  String get translateToRussian => 'Translate to Russian';
+
+  @override
   String get tryChangeQuery => 'Try changing your query or filters';
 
   @override

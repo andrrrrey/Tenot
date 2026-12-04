@@ -876,6 +876,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get today => 'Сегодня';
 
   @override
+  String get translateError => 'Не удалось перевести. Попробуйте позже.';
+
+  @override
+  String get translateLoading => 'Переводим…';
+
+  @override
+  String get translateMachineNote => 'Машинный перевод';
+
+  @override
+  String get translateShowOriginal => 'Показать оригинал';
+
+  @override
+  String get translateToEnglish => 'Перевести на английский';
+
+  @override
+  String get translateToRussian => 'Перевести на русский';
+
+  @override
   String get tryChangeQuery => 'Попробуйте изменить запрос или фильтры';
 
   @override

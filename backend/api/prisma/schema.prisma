@@ -211,12 +211,13 @@ model Listing {
   carMake  CarMake?  @relation(fields: [carMakeId], references: [id])
   carModel CarModel? @relation(fields: [carModelId], references: [id])
 
-  images     ListingImage[]
-  chats      Chat[]
-  favorites  Favorite[]
-  reviews    Review[]
-  attributes ListingAttribute[]
-  media360   Listing360[]
+  images       ListingImage[]
+  chats        Chat[]
+  favorites    Favorite[]
+  reviews      Review[]
+  attributes   ListingAttribute[]
+  media360     Listing360[]
+  translations ListingTranslation[]
 
   // Выдача: активные опубликованные объявления, фильтр «только с 360°»
   @@index([status, isActive, has360])
@@ -348,4 +349,30 @@ model PhoneOtp {
   @@index([ip, createdAt])
   @@index([deviceId, createdAt])
   @@index([createdAt])
+}
+
+// Настройки, которые администратор меняет в админке (ключи внешних сервисов и т.п.).
+// Секретные значения хранятся зашифрованными (AES-256-GCM), см. src/settings/settings.crypto.ts
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+  updatedBy Int?
+}
+
+// Кэш машинного перевода объявления: пересчитывается, если изменились заголовок или описание
+model ListingTranslation {
+  id          Int      @id @default(autoincrement())
+  listingId   Int
+  lang        String
+  sourceHash  String
+  sourceLang  String?
+  title       String
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, lang])
 }

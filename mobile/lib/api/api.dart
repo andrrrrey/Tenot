@@ -252,6 +252,25 @@ class Api {
 
   Future<void> deleteListingMedia(int id, int mediaId) => delete('/listings/$id/media/$mediaId');
 
+  // ── Автоперевод объявлений (п. 2.9) ───────────────────────────────────
+  bool? _translationEnabled;
+
+  /// Включён ли переводчик на сервере (кэшируется на время жизни Api).
+  Future<bool> translationEnabled() async {
+    if (_translationEnabled != null) return _translationEnabled!;
+    try {
+      final r = await get('/translation/status');
+      _translationEnabled = r is Map && r['enabled'] == true;
+    } catch (_) {
+      return false;
+    }
+    return _translationEnabled!;
+  }
+
+  /// Машинный перевод заголовка и описания (кэшируется на бэкенде).
+  Future<ListingTranslation> listingTranslation(int id, String lang) async =>
+      ListingTranslation.fromJson(await get('/listings/$id/translation', {'lang': lang}));
+
   // ── 360° ────────────────────────────────────────────────────────────────
   /// Весь 360°-контент объявления: вращение и панорама салона (со статусом склейки).
   Future<Media360> media360(int id) async {

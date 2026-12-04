@@ -1700,6 +1700,42 @@ abstract class AppLocalizations {
   /// **'Сегодня'**
   String get today;
 
+  /// No description provided for @translateError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось перевести. Попробуйте позже.'**
+  String get translateError;
+
+  /// No description provided for @translateLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переводим…'**
+  String get translateLoading;
+
+  /// No description provided for @translateMachineNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Машинный перевод'**
+  String get translateMachineNote;
+
+  /// No description provided for @translateShowOriginal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать оригинал'**
+  String get translateShowOriginal;
+
+  /// No description provided for @translateToEnglish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перевести на английский'**
+  String get translateToEnglish;
+
+  /// No description provided for @translateToRussian.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перевести на русский'**
+  String get translateToRussian;
+
   /// No description provided for @tryChangeQuery.
   ///
   /// In ru, this message translates to:

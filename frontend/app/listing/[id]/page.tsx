@@ -21,6 +21,7 @@ import { ListingStats } from '@/components/ListingStats';
 import { useT } from '@/i18n/I18nProvider';
 import { categoryName, fieldLabel, formatDate, formatNumber, formatPhone, formatPrice, optionLabel } from '@/lib/format';
 import { AccountTypeBadge } from '@/components/LegalProfileForm';
+import { TranslateButton, useListingTranslation } from '@/components/ListingTranslation';
 
 // 360°-модули — отдельные чанки: грузятся, только когда блок приближается к экрану (п. 2.13)
 const Spin360Viewer = dynamic(() => import('@/components/Spin360Viewer').then((m) => m.Spin360Viewer), {
@@ -42,6 +43,7 @@ export default function ListingPage() {
   const [showPhone, setShowPhone] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const { t, locale } = useT();
+  const tr = useListingTranslation(listing);
 
   useEffect(() => {
     getListing(Number(id)).then((l) => {
@@ -189,7 +191,7 @@ export default function ListingPage() {
 
             {/* Title & meta */}
             <div style={{ marginTop: 20 }}>
-              <h1 className="h2" style={{ marginBottom: 6 }}>{listing.title}</h1>
+              <h1 className="h2" style={{ marginBottom: 6 }}>{tr.title}</h1>
 
               {(listing.category?.name || cityLabel) && (
                 <div
@@ -284,6 +286,9 @@ export default function ListingPage() {
               >
                 {t('listing.description')}
               </div>
+              <div style={{ marginBottom: 12 }}>
+                <TranslateButton tr={tr} />
+              </div>
               <p
                 style={{
                   margin: 0,
@@ -293,7 +298,7 @@ export default function ListingPage() {
                   color: 'var(--muted)',
                 }}
               >
-                {listing.description}
+                {tr.description}
               </p>
             </div>
 

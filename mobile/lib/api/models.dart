@@ -520,3 +520,22 @@ class Chat {
 
   int receiverId(int myId) => myId == initiatorId ? ownerId : initiatorId;
 }
+
+/// Машинный перевод объявления — ответ GET /listings/:id/translation.
+class ListingTranslation {
+  const ListingTranslation({required this.lang, required this.title, required this.description, this.sourceLang});
+  final String lang;
+  final String? sourceLang;
+  final String title;
+  final String description;
+
+  factory ListingTranslation.fromJson(dynamic j) {
+    final m = j is Map ? j : const {};
+    return ListingTranslation(
+      lang: '${m['lang'] ?? ''}',
+      sourceLang: m['sourceLang'] as String?,
+      title: '${m['title'] ?? ''}',
+      description: '${m['description'] ?? ''}',
+    );
+  }
+}

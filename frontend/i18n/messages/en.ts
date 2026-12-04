@@ -416,4 +416,10 @@ export const en: Messages = {
   "spin.label": "360° view",
   "spin.loading": "Loading 360°…",
   "spin.watch": "View 360°",
+  "translate.error": "Translation is unavailable right now, please try later",
+  "translate.loading": "Translating…",
+  "translate.machineNote": "Machine translation",
+  "translate.showOriginal": "Show original",
+  "translate.toEnglish": "Translate to English",
+  "translate.toRussian": "Translate to Russian",
 };

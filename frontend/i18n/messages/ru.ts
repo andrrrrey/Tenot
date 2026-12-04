@@ -416,6 +416,12 @@ export const ru = {
   "spin.label": "Обзор 360°",
   "spin.loading": "Загружаем 360°…",
   "spin.watch": "Смотреть 360°",
+  "translate.error": "Перевод сейчас недоступен, попробуйте позже",
+  "translate.loading": "Переводим…",
+  "translate.machineNote": "Машинный перевод",
+  "translate.showOriginal": "Показать оригинал",
+  "translate.toEnglish": "Перевести на английский",
+  "translate.toRussian": "Перевести на русский",
 } as const;
 
 export type MessageKey = keyof typeof ru;

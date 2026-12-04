@@ -64,3 +64,34 @@ export const adminApproveReview = (id: number) =>
 
 export const adminRejectReview = (id: number) =>
   api.patch<AdminReview>(`/admin/reviews/${id}/reject`);
+
+// ── Настройки и ключи внешних сервисов ──────────────────────────────────────
+export type AdminSetting = {
+  key: string;
+  group: string;
+  label: string;
+  hint: string | null;
+  secret: boolean;
+  type: 'text' | 'select';
+  options: { value: string; label: string }[] | null;
+  env: string | null;
+  /** Откуда взято текущее значение: админка, переменная окружения, значение по умолчанию. */
+  source: 'admin' | 'env' | 'default' | 'none';
+  isSet: boolean;
+  /** Для секретов — только маска. */
+  value: string | null;
+};
+export type AdminSettings = { groups: Record<string, string>; settings: AdminSetting[] };
+
+export const adminGetSettings = () => api.get<AdminSettings>('/admin/settings');
+export const adminUpdateSettings = (values: Record<string, string | null>) =>
+  api.put<AdminSettings>('/admin/settings', { values });
+export const adminTestTranslation = () =>
+  api.post<{ ok: boolean; text?: string; error?: string }>('/admin/settings/test-translation');
+
+export type CategoryTranslationJob = {
+  running: boolean; startedAt: string | null; finishedAt: string | null;
+  strings: number; categories: number; fields: number; error: string | null;
+};
+export const adminCategoryTranslationStatus = () => api.get<CategoryTranslationJob>('/admin/translation/categories');
+export const adminStartCategoryTranslation = () => api.post<CategoryTranslationJob>('/admin/translation/categories');

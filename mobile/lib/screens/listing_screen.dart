@@ -16,6 +16,7 @@ import 'capture360/spin_capture_screen.dart';
 import 'capture360/spin_review_screen.dart';
 import 'chat_thread_screen.dart';
 import '../l10n/l10n.dart';
+import '../widgets/listing_translation.dart';
 import '../widgets/phone_field.dart';
 import 'legal_profile_screen.dart';
 
@@ -437,9 +438,7 @@ class _ListingScreenState extends State<ListingScreen> {
           ],
           if (l.description.trim().isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text(context.l10n.description, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-            const SizedBox(height: 8),
-            Text(l.description, style: const TextStyle(fontSize: 14, height: 1.6)),
+            TranslatableDescription(listing: l),
           ],
           const Divider(height: 32),
           _stats(l),
