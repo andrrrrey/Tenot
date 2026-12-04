@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 // Модели данных — по frontend/services/*.ts.
 
 int _int(dynamic v) => v is int ? v : (v is num ? v.toInt() : int.tryParse('$v') ?? 0);
@@ -10,7 +11,8 @@ class IdName {
   const IdName(this.id, this.name);
 
   static IdName? fromJson(dynamic j) =>
-      j is Map<String, dynamic> ? IdName(_int(j['id']), '${j['name'] ?? ''}') : null;
+      // nameEn есть у категорий: показываем его в EN-интерфейсе
+      j is Map<String, dynamic> ? IdName(_int(j['id']), L10n.pick('${j['name'] ?? ''}', j['nameEn'] as String?)) : null;
 }
 
 class ListingImage {
@@ -81,7 +83,7 @@ class ListingUser {
         email = j['email'] as String?;
 
   String get displayName =>
-      (name != null && name!.trim().isNotEmpty) ? name! : (email?.split('@').first ?? 'Продавец');
+      (name != null && name!.trim().isNotEmpty) ? name! : (email?.split('@').first ?? L10n.current.seller);
 }
 
 class ListingAttribute {
@@ -99,23 +101,34 @@ class ListingAttribute {
     final field = j['field'] as Map<String, dynamic>? ?? const {};
     String? value;
     Object? raw;
-    if (j['textValue'] != null) raw = value = '${j['textValue']}';
+    final optsRu = (field['options'] as List? ?? []).map((e) => '$e').toList();
+    final optsEn = (field['optionsEn'] as List? ?? []).map((e) => '$e').toList();
+    // Значения хранятся по-русски; для EN показываем вариант с тем же индексом
+    String show(String v) {
+      if (!L10n.isEn) return v;
+      final i = optsRu.indexOf(v);
+      return i >= 0 && i < optsEn.length && optsEn[i].trim().isNotEmpty ? optsEn[i] : v;
+    }
+    if (j['textValue'] != null) {
+      raw = '${j['textValue']}';
+      value = show('${j['textValue']}');
+    }
     if (j['numberValue'] != null) {
       raw = j['numberValue'];
       value = '${j['numberValue']}';
     }
     if (j['booleanValue'] != null) {
       raw = j['booleanValue'] == true;
-      value = raw == true ? 'Да' : 'Нет';
+      value = raw == true ? L10n.current.yes : L10n.current.no;
     }
     if (j['jsonValue'] is List) {
       raw = (j['jsonValue'] as List).map((e) => '$e').toList();
-      value = (raw as List).join(', ');
+      value = (raw as List).map((e) => show('$e')).join(', ');
     }
     if (value == null || value.isEmpty) return null;
     return ListingAttribute(
       _int(j['categoryFieldId'] ?? field['id']),
-      '${field['label'] ?? ''}',
+      L10n.pick('${field['label'] ?? ''}', field['labelEn'] as String?),
       field['unit'] as String?,
       value,
       raw,
@@ -213,12 +226,13 @@ class Listing {
     return imgs.firstWhere((i) => i.isCover, orElse: () => imgs.first).url;
   }
 
-  String? get cityLabel => allCities ? 'Все города' : city?.name;
+  String? get cityLabel => allCities ? L10n.current.allCities : city?.name;
 }
 
 class Category {
   final int id;
-  final String name;
+  final String nameRu;
+  final String? nameEn;
   final String? imageUrl;
   final int? parentId;
   final bool hasCarFilter;
@@ -227,7 +241,8 @@ class Category {
 
   Category.fromJson(Map<String, dynamic> j)
       : id = _int(j['id']),
-        name = '${j['name'] ?? ''}',
+        nameRu = '${j['name'] ?? ''}',
+        nameEn = j['nameEn'] as String?,
         imageUrl = j['imageUrl'] as String?,
         parentId = _intN(j['parentId']),
         hasCarFilter = j['hasCarFilter'] == true,
@@ -236,6 +251,9 @@ class Category {
             .whereType<Map<String, dynamic>>()
             .map(Category.fromJson)
             .toList();
+
+  /// Название на языке интерфейса (EN — если заполнено в админке).
+  String get name => L10n.pick(nameRu, nameEn);
 
   /// Раздел «Транспорт» — доступна панорама салона (как isTransportCategory на сервере).
   bool get isTransport => isTransportTemplateKey(templateKey);
@@ -246,7 +264,9 @@ bool isTransportTemplateKey(String? k) => k != null && (k == 'root:TRANSPORT' ||
 
 class CategoryField {
   final int id;
-  final String label;
+  final String labelRu;
+  final String? labelEn;
+  final List<String> optionsEn;
   final String type; // TEXT | NUMBER | BOOLEAN | SELECT | MULTISELECT
   final String? unit;
   final List<String> options;
@@ -255,12 +275,22 @@ class CategoryField {
 
   CategoryField.fromJson(Map<String, dynamic> j)
       : id = _int(j['id']),
-        label = '${j['label'] ?? ''}',
+        labelRu = '${j['label'] ?? ''}',
+        labelEn = j['labelEn'] as String?,
+        optionsEn = (j['optionsEn'] as List? ?? []).map((e) => '$e').toList(),
         type = '${j['type'] ?? 'TEXT'}',
         unit = j['unit'] as String?,
         options = (j['options'] as List? ?? []).map((e) => '$e').toList(),
         required = j['required'] == true,
         showInForm = j['showInForm'] != false;
+
+  String get label => L10n.pick(labelRu, labelEn);
+
+  /// Подпись варианта (значение в БД остаётся русским).
+  String optionLabel(String value) {
+    final i = options.indexOf(value);
+    return i >= 0 && i < optionsEn.length ? L10n.pick(value, optionsEn[i]) : value;
+  }
 }
 
 class City {
@@ -269,9 +299,9 @@ class City {
   final String type;
   final String? regionName;
 
-  const City.all()
+  City.all()
       : id = 0,
-        name = 'Все города',
+        name = L10n.current.allCities,
         type = 'ALL',
         regionName = null;
 
@@ -297,7 +327,7 @@ class CarModel {
         yearTo = _intN(j['yearTo']);
 
   String get label {
-    final years = '$yearFrom–${yearTo ?? 'н.в.'}';
+    final years = '$yearFrom–${yearTo ?? L10n.current.yearsToPresent}';
     return generation != null && generation!.isNotEmpty ? '$name $generation ($years)' : '$name ($years)';
   }
 }
@@ -411,7 +441,7 @@ class ChatUser {
       ? ChatUser(_int(j['id']), name: j['name'] as String?, avatarUrl: j['avatarUrl'] as String?)
       : null;
 
-  String get displayName => (name != null && name!.trim().isNotEmpty) ? name! : 'Пользователь';
+  String get displayName => (name != null && name!.trim().isNotEmpty) ? name! : L10n.current.user;
 }
 
 class Message {

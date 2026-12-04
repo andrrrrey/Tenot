@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenot/screens/avatar_editor_screen.dart';
+import 'package:tenot/l10n/l10n.dart';
 
 /// Прямоугольное фото 300×200: левая половина красная, правая синяя.
 Future<File> _makeImage(Directory dir) async {
@@ -43,6 +44,10 @@ Future<void> _scenario(WidgetTester tester, {required int rotations, required bo
     String? result;
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+
         home: Builder(
           builder: (ctx) => Scaffold(
             body: Center(
@@ -59,6 +64,7 @@ Future<void> _scenario(WidgetTester tester, {required int rotations, required bo
         ),
       ),
     );
+    await tester.pump(); // загрузка локализаций
     await tester.tap(find.text('open'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400)); // анимация перехода

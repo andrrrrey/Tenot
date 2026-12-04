@@ -5,6 +5,7 @@ import '../../state/session.dart';
 import '../../widgets/common.dart';
 import '../../widgets/spin360_viewer.dart';
 import 'upload360.dart';
+import '../../l10n/l10n.dart';
 
 /// Итог экрана проверки: отправлено / принято (без отправки) / переснять / отмена (null).
 enum SpinReviewResult { uploaded, accepted, retake }
@@ -42,7 +43,7 @@ class _SpinReviewScreenState extends State<SpinReviewScreen> {
         if (mounted) setState(() => _sent = n);
       });
       if (!mounted) return;
-      showInfo(context, '360°-обзор добавлен');
+      showInfo(context, context.l10n.spinAdded);
       Navigator.of(context).pop(SpinReviewResult.uploaded);
     } catch (e) {
       if (!mounted) return;
@@ -57,33 +58,32 @@ class _SpinReviewScreenState extends State<SpinReviewScreen> {
     return PopScope(
       canPop: !_sending,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Проверьте 360°')),
+        appBar: AppBar(title: Text(context.l10n.check360)),
         body: ListView(
           padding: const EdgeInsets.all(14),
           children: [
             Spin360Viewer.local(localFrames: widget.frames),
             const SizedBox(height: 12),
             Text(
-              'Снято кадров: $total. Проведите по изображению, чтобы проверить вращение. '
-              'Если объект «прыгает» или уходит из кадра — лучше переснять.',
+              context.l10n.spinReviewHint(total),
               style: const TextStyle(fontSize: 13, height: 1.35),
             ),
             const SizedBox(height: 18),
             if (_sending) ...[
               LinearProgressIndicator(value: total == 0 ? null : _sent / total),
               const SizedBox(height: 8),
-              Text(_sent < total ? 'Загружаем $_sent из $total…' : 'Сохраняем…', textAlign: TextAlign.center),
+              Text(_sent < total ? context.l10n.uploadingProgress(_sent, total) : context.l10n.saving, textAlign: TextAlign.center),
             ] else ...[
               FilledButton.icon(
                 onPressed: _send,
                 icon: Icon(widget.listingId == null ? Icons.check : Icons.cloud_upload_outlined),
-                label: Text(widget.listingId == null ? 'Добавить в объявление' : 'Отправить'),
+                label: Text(widget.listingId == null ? context.l10n.addToListing : context.l10n.send),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).pop(SpinReviewResult.retake),
                 icon: const Icon(Icons.replay),
-                label: const Text('Переснять'),
+                label: Text(context.l10n.reshoot),
               ),
             ],
           ],

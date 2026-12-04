@@ -10,19 +10,23 @@ import '../screens/auth_screen.dart';
 import '../screens/listing_screen.dart';
 import '../state/session.dart';
 import '../theme.dart';
+import '../l10n/l10n.dart';
 
 String formatPrice(num value) {
   final s = value.round().toString();
   final buf = StringBuffer();
   for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buf.write('\u00A0'); // неразрывный пробел, как toLocaleString('ru-RU')
+    // Разделитель групп как toLocaleString: ru — неразрывный пробел, en — запятая; валюта всегда ₽
+    if (i > 0 && (s.length - i) % 3 == 0) buf.write(L10n.isEn ? ',' : '\u00A0');
     buf.write(s[i]);
   }
   return '$buf ₽';
 }
 
-const _months = ['янв.', 'февр.', 'мар.', 'апр.', 'мая', 'июн.', 'июл.', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'];
-String formatDate(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+String formatDate(DateTime d) {
+  final m = L10n.current.monthsShort.split('|')[d.month - 1];
+  return L10n.isEn ? '$m ${d.day}' : '${d.day} $m';
+}
 
 void showError(BuildContext context, Object e) {
   ScaffoldMessenger.of(context)
@@ -239,7 +243,7 @@ class ListingCard extends StatelessWidget {
                             color: const Color(0xE6111827),
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: Text(l.isDraft ? 'Черновик' : 'Снято',
+                          child: Text(l.isDraft ? context.l10n.draft : context.l10n.inactive,
                               style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
                         ),
                       ),
@@ -358,9 +362,9 @@ class ErrorBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) => EmptyState(
         icon: Icons.wifi_off_rounded,
-        title: 'Не удалось загрузить',
+        title: context.l10n.loadFailed,
         text: error is ApiException ? (error as ApiException).message : '$error',
-        action: OutlinedButton(onPressed: onRetry, child: const Text('Повторить')),
+        action: OutlinedButton(onPressed: onRetry, child: Text(context.l10n.retry)),
       );
 }
 
@@ -535,7 +539,7 @@ class _PickerSheetState<E> extends State<_PickerSheet<E>> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: TextField(
                   autofocus: widget.remoteSearch,
-                  decoration: const InputDecoration(hintText: 'Поиск...', prefixIcon: Icon(Icons.search, size: 20)),
+                  decoration: InputDecoration(hintText: context.l10n.searchHint, prefixIcon: const Icon(Icons.search, size: 20)),
                   onChanged: (v) {
                     setState(() => _q = v);
                     if (widget.remoteSearch) {
@@ -552,7 +556,7 @@ class _PickerSheetState<E> extends State<_PickerSheet<E>> {
                   : _error != null
                       ? Padding(padding: const EdgeInsets.all(16), child: ErrorBox(error: _error!, onRetry: _load))
                       : visible.isEmpty
-                          ? const Center(child: Text('Ничего не найдено', style: T.mutedText))
+                          ? Center(child: Text(context.l10n.nothingFound, style: T.mutedText))
                           : ListView.separated(
                               itemCount: visible.length,
                               separatorBuilder: (_, _) => const Divider(height: 1, indent: 16, endIndent: 16),

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../state/session.dart';
 import 'common.dart';
+import '../l10n/l10n.dart';
 
 /// Просмотр 360°-вращения по кадрам — как components/Spin360Viewer.tsx на сайте.
 ///
@@ -141,7 +142,7 @@ class _Spin360ViewerState extends State<Spin360Viewer> {
                           shape: const StadiumBorder(),
                         ),
                         icon: const Icon(Icons.threesixty_rounded, size: 20),
-                        label: const Text('Смотреть 360°', style: TextStyle(fontWeight: FontWeight.w700)),
+                        label: Text(context.l10n.view360, style: TextStyle(fontWeight: FontWeight.w700)),
                       ),
                     ),
                   ),
@@ -157,27 +158,27 @@ class _Spin360ViewerState extends State<Spin360Viewer> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      _frames.isEmpty ? 'Загружаем 360°…' : 'Загружаем 360°… $_loaded / ${_frames.length}',
+                      _frames.isEmpty ? context.l10n.loading360 : context.l10n.loading360Progress(_loaded, _frames.length),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                     ),
                   ]),
                 if (_phase == _Phase.error)
                   _Overlay(children: [
-                    const Text('Не удалось загрузить 360°',
+                    Text(context.l10n.load360Failed,
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
                     OutlinedButton(
                       onPressed: _start,
                       style: OutlinedButton.styleFrom(foregroundColor: Colors.white),
-                      child: const Text('Повторить'),
+                      child: Text(context.l10n.retry),
                     ),
                   ]),
                 if (ready && _hint)
-                  const Positioned(
+                  Positioned(
                     left: 0,
                     right: 0,
                     bottom: 12,
-                    child: Center(child: _Pill('⟵ Проведите, чтобы повернуть ⟶')),
+                    child: Center(child: _Pill(context.l10n.swipeToRotate)),
                   ),
               ],
             ),

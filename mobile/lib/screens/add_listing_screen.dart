@@ -16,6 +16,7 @@ import 'capture360/interior_review_screen.dart';
 import 'capture360/spin_capture_screen.dart';
 import 'capture360/spin_review_screen.dart';
 import 'capture360/upload360.dart';
+import '../l10n/l10n.dart';
 
 /// Создание/редактирование объявления — как app/add и app/edit.
 /// Возвращает `true` через Navigator.pop, если объявление сохранено.
@@ -120,24 +121,24 @@ class _AddListingScreenState extends State<AddListingScreen> {
   Future<void> _submit({bool draft = false}) async {
     if (_busy) return;
     if (!draft && !_canPublish) {
-      setState(() => _error = 'Заполните категорию, название (от 3 символов), описание (от 10 символов) и цену');
+      setState(() => _error = context.l10n.fillRequired);
       return;
     }
     if (draft && !_canDraft) {
-      setState(() => _error = 'Заполните хотя бы название, описание или цену');
+      setState(() => _error = context.l10n.fillSomething);
       return;
     }
     for (final f in _fields.where((f) => f.required)) {
       final v = _attrs['${f.id}'];
       if (!draft && (v == null || (v is String && v.isEmpty) || (v is List && v.isEmpty))) {
-        setState(() => _error = 'Заполните поле «${f.label}»');
+        setState(() => _error = context.l10n.fillField(f.label));
         return;
       }
     }
     setState(() {
       _busy = true;
       _error = null;
-      _progress = 'Сохраняем объявление...';
+      _progress = context.l10n.savingListing;
     });
     final publishing = !draft && (_e == null || _editingDraft);
     try {
@@ -159,34 +160,34 @@ class _AddListingScreenState extends State<AddListingScreen> {
       final hasCover = _coverUploaded || _existing.any((i) => i.isImage);
       final total = _newFiles.length;
       for (var i = 0; _newFiles.isNotEmpty; i++) {
-        setState(() => _progress = 'Загружаем фото ${i + 1} из $total...');
+        setState(() => _progress = context.l10n.uploadingPhoto(i + 1, total));
         await api.uploadListingMedia(id, _newFiles.first.path, cover: !hasCover && i == 0);
         _coverUploaded = true;
         setState(() => _newFiles.removeAt(0));
       }
       final spin = _spinFrames;
       if (spin != null) {
-        setState(() => _progress = 'Загружаем 360°-обзор...');
+        setState(() => _progress = context.l10n.uploadingSpin);
         await uploadSpin(api, id, spin, onProgress: (n) {
-          if (mounted) setState(() => _progress = 'Загружаем 360°-обзор: $n из ${spin.length}...');
+          if (mounted) setState(() => _progress = context.l10n.uploadingSpinProgress(n, spin.length));
         });
         setState(() => _spinFrames = null);
       }
       final interior = _interiorShots;
       if (interior != null) {
-        setState(() => _progress = 'Загружаем салон 360°...');
+        setState(() => _progress = context.l10n.uploadingInterior);
         await uploadInterior(api, id, interior, onProgress: (n) {
-          if (mounted) setState(() => _progress = 'Загружаем салон 360°: $n из ${interior.length}...');
+          if (mounted) setState(() => _progress = context.l10n.uploadingInteriorProgress(n, interior.length));
         });
         setState(() => _interiorShots = null);
       }
       if (!mounted) return;
       final msg = draft
-          ? 'Черновик сохранён'
+          ? context.l10n.draftSaved
           : publishing
-              ? 'Объявление опубликовано'
-              : 'Изменения сохранены';
-      showInfo(context, interior != null ? '$msg. Панорама салона склеивается — обычно 1–3 минуты' : msg);
+              ? context.l10n.listingPublished
+              : context.l10n.changesSaved;
+      showInfo(context, interior != null ? context.l10n.withInteriorStitching(msg) : msg);
       Navigator.of(context).pop(true);
     } catch (e) {
       setState(() => _error = e is ApiException ? e.message : '$e');
@@ -204,7 +205,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
     final picker = ImagePicker();
     final total = _existing.length + _newFiles.length;
     if (total >= 10) {
-      showInfo(context, 'Можно добавить не более 10 файлов');
+      showInfo(context, context.l10n.max10Files);
       return;
     }
     List<XFile> picked;
@@ -269,7 +270,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
   Widget build(BuildContext context) {
     final editing = _e != null;
     return Scaffold(
-      appBar: AppBar(title: Text(editing ? 'Редактирование' : 'Новое объявление')),
+      appBar: AppBar(title: Text(editing ? context.l10n.editing : context.l10n.newListing)),
       body: AbsorbPointer(
         absorbing: _busy,
         child: SafeArea(
@@ -277,12 +278,12 @@ class _AddListingScreenState extends State<AddListingScreen> {
           child: ListView(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 32),
           children: [
-            _section('Основное', [
+            _section(context.l10n.basics, [
               Labeled(
-                'Категория *',
+                context.l10n.categoryRequired,
                 SelectField(
                   value: _categoryName,
-                  hint: 'Выберите категорию',
+                  hint: context.l10n.chooseCategory,
                   onTap: () async {
                     final o = await pickCategory(context, api);
                     if (o == null) return;
@@ -301,26 +302,26 @@ class _AddListingScreenState extends State<AddListingScreen> {
                 ),
               ),
               Labeled(
-                'Название *',
+                context.l10n.titleRequired,
                 TextField(
                   controller: _title,
                   maxLength: 120,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(hintText: 'Например, iPhone 13 128 ГБ', counterText: ''),
+                  decoration: InputDecoration(hintText: context.l10n.titleHint, counterText: ''),
                 ),
               ),
               Labeled(
-                'Описание *',
+                context.l10n.descriptionRequired,
                 TextField(
                   controller: _description,
                   minLines: 5,
                   maxLines: 12,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(hintText: 'Состояние, комплектация, особенности'),
+                  decoration: InputDecoration(hintText: context.l10n.descriptionHint),
                 ),
               ),
               Labeled(
-                'Цена, ₽ *',
+                context.l10n.priceRequired,
                 TextField(
                   controller: _price,
                   keyboardType: TextInputType.number,
@@ -330,10 +331,10 @@ class _AddListingScreenState extends State<AddListingScreen> {
                 ),
               ),
               Labeled(
-                'Город',
+                context.l10n.city,
                 SelectField(
                   value: _cityName,
-                  hint: 'Выберите город',
+                  hint: context.l10n.chooseCity,
                   onTap: () async {
                     final c = await pickCity(context, api, allowAll: false);
                     if (c != null) {
@@ -347,7 +348,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
               ),
             ]),
             if (_hasCarFilter) _carSection(),
-            if (_fields.isNotEmpty) _section('Характеристики', [for (final f in _fields) _attrField(f)]),
+            if (_fields.isNotEmpty) _section(context.l10n.specs, [for (final f in _fields) _attrField(f)]),
             _photosSection(),
             _media360Section(),
             if (_error != null)
@@ -370,13 +371,13 @@ class _AddListingScreenState extends State<AddListingScreen> {
                       const SizedBox(width: 10),
                       Text(_progress ?? ''),
                     ])
-                  : Text(editing && !_editingDraft ? 'Сохранить изменения' : 'Опубликовать'),
+                  : Text(editing && !_editingDraft ? context.l10n.saveChanges : context.l10n.publish),
             ),
             if (!editing || _editingDraft) ...[
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: _busy ? null : () => _submit(draft: true),
-                child: const Text('Сохранить черновик'),
+                child: Text(context.l10n.saveDraft),
               ),
             ],
           ],
@@ -400,12 +401,12 @@ class _AddListingScreenState extends State<AddListingScreen> {
         ),
       );
 
-  Widget _carSection() => _section('Автомобиль', [
+  Widget _carSection() => _section(context.l10n.car, [
         Labeled(
-          'Марка',
+          context.l10n.carMake,
           SelectField(
             value: _carMakeName,
-            hint: 'Выберите марку',
+            hint: context.l10n.chooseMake,
             onTap: () async {
               final m = await pickCarMake(context, api);
               if (m == null) return;
@@ -424,10 +425,10 @@ class _AddListingScreenState extends State<AddListingScreen> {
         ),
         if (_carMakeId != null)
           Labeled(
-            'Модель',
+            context.l10n.carModel,
             SelectField(
               value: _carModelName,
-              hint: 'Выберите модель',
+              hint: context.l10n.chooseModel,
               onTap: () async {
                 final m = await pickCarModel(context, api, _carMakeId!);
                 if (m == null) return;
@@ -443,12 +444,12 @@ class _AddListingScreenState extends State<AddListingScreen> {
             ),
           ),
         Labeled(
-          'Год выпуска',
+          context.l10n.yearOfManufacture,
           TextField(
             controller: _carYear,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)],
-            decoration: const InputDecoration(hintText: 'Например, 2015'),
+            decoration: InputDecoration(hintText: context.l10n.yearHint),
           ),
         ),
       ]);
@@ -461,15 +462,18 @@ class _AddListingScreenState extends State<AddListingScreen> {
     switch (f.type) {
       case 'SELECT':
       case 'BOOLEAN':
+        // Значения остаются русскими (как в БД), подписи — на языке интерфейса
         final options = f.type == 'BOOLEAN' ? ['Да', 'Нет'] : f.options;
+        String optionText(String o) =>
+            f.type == 'BOOLEAN' ? (o == 'Да' ? context.l10n.yes : context.l10n.no) : f.optionLabel(o);
         final display = f.type == 'BOOLEAN' ? (value == null ? null : (value == true ? 'Да' : 'Нет')) : value as String?;
         return Labeled(
           label,
           DropdownButtonFormField<String>(
             initialValue: options.contains(display) ? display : null,
             isExpanded: true,
-            hint: const Text('Выберите значение', style: TextStyle(color: T.mutedLight, fontSize: 14)),
-            items: [for (final o in options) DropdownMenuItem(value: o, child: Text(o))],
+            hint: Text(context.l10n.chooseValue, style: const TextStyle(color: T.mutedLight, fontSize: 14)),
+            items: [for (final o in options) DropdownMenuItem(value: o, child: Text(optionText(o)))],
             onChanged: (v) => setState(() => _attrs[key] = f.type == 'BOOLEAN' ? v == 'Да' : v),
           ),
         );
@@ -480,7 +484,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final o in f.options)
               FilterChip(
-                label: Text(o),
+                label: Text(f.optionLabel(o)),
                 selected: selected.contains(o),
                 selectedColor: T.brandLight,
                 checkmarkColor: T.brand,
@@ -520,7 +524,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(color: T.brand, borderRadius: BorderRadius.circular(999)),
-                child: const Text('Обложка', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w600)),
+                child: Text(context.l10n.cover, style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w600)),
               ),
             ),
           Positioned(
@@ -540,7 +544,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
 
     final coverExisting = _existing.where((i) => i.isImage).firstOrNull;
     final cover = _existing.firstWhere((i) => i.isImage && i.isCover, orElse: () => coverExisting ?? _dummy);
-    return _section('Фото', [
+    return _section(context.l10n.photos, [
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final img in _existing)
           tile(
@@ -556,11 +560,11 @@ class _AddListingScreenState extends State<AddListingScreen> {
             cover: coverExisting == null && i == 0,
             onRemove: () => setState(() => _newFiles.removeAt(i)),
           ),
-        _addTile(Icons.add_photo_alternate_outlined, 'Галерея', () => _addPhotos(ImageSource.gallery)),
-        _addTile(Icons.photo_camera_outlined, 'Камера', () => _addPhotos(ImageSource.camera)),
+        _addTile(Icons.add_photo_alternate_outlined, context.l10n.gallery, () => _addPhotos(ImageSource.gallery)),
+        _addTile(Icons.photo_camera_outlined, context.l10n.camera, () => _addPhotos(ImageSource.camera)),
       ]),
       const SizedBox(height: 10),
-      Text('До 10 фото. Первое фото станет обложкой.', style: T.mutedText.copyWith(fontSize: 12)),
+      Text(context.l10n.photosHint, style: T.mutedText.copyWith(fontSize: 12)),
       const SizedBox(height: 12),
     ]);
   }
@@ -569,21 +573,21 @@ class _AddListingScreenState extends State<AddListingScreen> {
     final e = _e;
     final spinFrames = _spinFrames;
     final interiorShots = _interiorShots;
-    return _section('360°-обзор', [
+    return _section(context.l10n.spin360, [
       Text(
         _isTransport
-            ? 'Обойдите автомобиль по кругу с камерой и снимите салон изнутри — покупатели смогут осмотреть его со всех сторон.'
-            : 'Обойдите предмет по кругу с камерой — покупатели смогут покрутить его и осмотреть со всех сторон.',
+            ? context.l10n.spinHintCar
+            : context.l10n.spinHintItem,
         style: T.mutedText.copyWith(fontSize: 12.5, height: 1.35),
       ),
       const SizedBox(height: 12),
       _media360Row(
         icon: Icons.threesixty_rounded,
-        title: '360°-обзор',
+        title: context.l10n.spin360,
         status: spinFrames != null
-            ? 'Снято кадров: ${spinFrames.length} — загрузится при сохранении'
-            : (e?.has360 == true ? 'Уже есть в объявлении' : null),
-        actionLabel: spinFrames != null || e?.has360 == true ? 'Переснять' : 'Снять 360°-обзор',
+            ? context.l10n.spinFramesPending(spinFrames.length)
+            : (e?.has360 == true ? context.l10n.alreadyInListing : null),
+        actionLabel: spinFrames != null || e?.has360 == true ? context.l10n.reshoot : context.l10n.shootSpin,
         onAction: _captureSpin,
         onRemove: spinFrames == null ? null : () => setState(() => _spinFrames = null),
       ),
@@ -591,11 +595,11 @@ class _AddListingScreenState extends State<AddListingScreen> {
         const SizedBox(height: 10),
         _media360Row(
           icon: Icons.panorama_photosphere,
-          title: 'Салон 360°',
+          title: context.l10n.interior360,
           status: interiorShots != null
-              ? 'Снимков: ${interiorShots.length} — склеим после сохранения'
-              : (e?.hasInterior == true ? 'Уже есть в объявлении' : null),
-          actionLabel: interiorShots != null || e?.hasInterior == true ? 'Переснять' : 'Снять салон 360°',
+              ? context.l10n.interiorShotsPending(interiorShots.length)
+              : (e?.hasInterior == true ? context.l10n.alreadyInListing : null),
+          actionLabel: interiorShots != null || e?.hasInterior == true ? context.l10n.reshoot : context.l10n.shootInterior,
           onAction: _captureInterior,
           onRemove: interiorShots == null ? null : () => setState(() => _interiorShots = null),
         ),
@@ -644,7 +648,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
         if (onRemove != null)
           IconButton(
             onPressed: onRemove,
-            tooltip: 'Убрать',
+            tooltip: context.l10n.remove,
             visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.close, size: 18, color: T.muted),
           ),

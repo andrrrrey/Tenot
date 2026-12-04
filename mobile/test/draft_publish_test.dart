@@ -9,6 +9,7 @@ import 'package:tenot/api/api.dart';
 import 'package:tenot/api/models.dart';
 import 'package:tenot/screens/add_listing_screen.dart';
 import 'package:tenot/state/session.dart';
+import 'package:tenot/l10n/l10n.dart';
 
 class _MemoryStorage extends TokenStorage {
   String? token;
@@ -19,17 +20,17 @@ class _MemoryStorage extends TokenStorage {
 }
 
 Map<String, dynamic> _draft({String templateKey = 'transport:cars'}) => {
-      'id': 7,
-      'title': 'Черновик',
-      'description': ' ',
-      'price': 0,
-      'status': 'DRAFT',
-      'isActive': true,
-      'createdAt': '2026-11-18T10:00:00.000Z',
-      'category': {'id': 3, 'name': 'Автомобили', 'templateKey': templateKey},
-      'images': [],
-      'user': {'id': 9, 'name': 'Иван'},
-    };
+  'id': 7,
+  'title': 'Черновик',
+  'description': ' ',
+  'price': 0,
+  'status': 'DRAFT',
+  'isActive': true,
+  'createdAt': '2026-11-18T10:00:00.000Z',
+  'category': {'id': 3, 'name': 'Автомобили', 'templateKey': templateKey},
+  'images': [],
+  'user': {'id': 9, 'name': 'Иван'},
+};
 
 void main() {
   final requests = <http.Request>[];
@@ -43,12 +44,23 @@ void main() {
 
   Future<void> pumpForm(WidgetTester tester, Listing? editing) async {
     await tester.binding.setSurfaceSize(const Size(360, 3000));
-    final session = Session(Api(baseUrl: 'https://example.test', client: client), storage: _MemoryStorage());
+    final session = Session(
+      Api(baseUrl: 'https://example.test', client: client),
+      storage: _MemoryStorage(),
+    );
     await session.init();
-    await tester.pumpWidget(ChangeNotifierProvider.value(
-      value: session,
-      child: MaterialApp(home: AddListingScreen(editing: editing)),
-    ));
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: session,
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AddListingScreen(editing: editing),
+        ),
+      ),
+    );
+    await tester.pump(); // загрузка локализаций
     await tester.pumpAndSettle();
   }
 

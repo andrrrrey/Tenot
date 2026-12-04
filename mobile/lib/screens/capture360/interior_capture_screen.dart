@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'interior_plan.dart';
 import 'orientation_tracker.dart';
+import '../../l10n/l10n.dart';
 
 /// Снимок салона с углами камеры в момент съёмки.
 class InteriorShot {
@@ -105,10 +106,10 @@ class _InteriorCaptureScreenState extends State<InteriorCaptureScreen> with Widg
       });
     } on CameraException catch (e) {
       setState(() => _cameraError = e.code == 'CameraAccessDenied'
-          ? 'Нет доступа к камере. Разрешите его в настройках телефона.'
-          : 'Не удалось открыть камеру');
+          ? context.l10n.cameraDenied
+          : context.l10n.cameraOpenFailed);
     } catch (_) {
-      setState(() => _cameraError = 'Камера недоступна на этом устройстве');
+      setState(() => _cameraError = context.l10n.cameraUnavailable);
     }
   }
 
@@ -192,14 +193,14 @@ class _InteriorCaptureScreenState extends State<InteriorCaptureScreen> with Widg
   String get _tip {
     final pose = _pose;
     final i = _current;
-    if (i == null) return 'Готово';
-    if (pose.roll.abs() >= _maxRoll) return 'Не заваливайте телефон набок';
+    if (i == null) return context.l10n.done;
+    if (pose.roll.abs() >= _maxRoll) return context.l10n.dontTilt;
     if (isAimed(pose, _targets[i])) {
-      return _tracker.totalSpeed >= _stillSpeed ? 'Замрите на секунду' : 'Снимаем…';
+      return _tracker.totalSpeed >= _stillSpeed ? context.l10n.holdStill : context.l10n.shooting;
     }
-    if (_tracker.verticalSpeed > 0.8) return 'Медленнее';
+    if (_tracker.verticalSpeed > 0.8) return context.l10n.slower;
     final left = _targets.length - _shots.length;
-    return 'Наведите круг на белую точку · осталось $left';
+    return context.l10n.aimAtDot(left);
   }
 
   // ── UI ───────────────────────────────────────────────────────────────────
@@ -266,7 +267,7 @@ class _InteriorCaptureScreenState extends State<InteriorCaptureScreen> with Widg
                       FilledButton.tonalIcon(
                         onPressed: _retakeLast,
                         icon: const Icon(Icons.undo, size: 18),
-                        label: const Text('Переснять последний'),
+                        label: Text(context.l10n.reshootLast),
                       ),
                   ]),
                 ),
@@ -292,19 +293,17 @@ class _InteriorCaptureScreenState extends State<InteriorCaptureScreen> with Widg
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Салон 360°', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              Text(context.l10n.interior360, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
-              const Text(
-                'Сядьте в центр салона (например, между передними сиденьями) и не сдвигайтесь. '
-                'Поворачивайте только телефон, держа его вертикально, и наводите круг в центре экрана '
-                'на белые точки — снимки делаются сами. Начинайте, глядя вперёд, по ходу движения.',
-                style: TextStyle(fontSize: 13, height: 1.35),
+              Text(
+                context.l10n.interiorHint,
+                style: const TextStyle(fontSize: 13, height: 1.35),
               ),
               const SizedBox(height: 12),
               SegmentedButton<InteriorMode>(
-                segments: const [
-                  ButtonSegment(value: InteriorMode.quick, label: Text('Быстро · 12')),
-                  ButtonSegment(value: InteriorMode.full, label: Text('Полностью · 28')),
+                segments: [
+                  ButtonSegment(value: InteriorMode.quick, label: Text(context.l10n.interiorQuick)),
+                  ButtonSegment(value: InteriorMode.full, label: Text(context.l10n.interiorFull)),
                 ],
                 selected: {_mode},
                 onSelectionChanged: (s) => setState(() {
@@ -315,15 +314,15 @@ class _InteriorCaptureScreenState extends State<InteriorCaptureScreen> with Widg
               const SizedBox(height: 8),
               Text(
                 _mode == InteriorMode.quick
-                    ? 'Один круг по горизонту, около минуты. Потолок и пол будут затемнены.'
-                    : 'Три круга: по горизонту, вверх и вниз — видно и потолок, и пол. 2–3 минуты.',
+                    ? context.l10n.interiorQuickHint
+                    : context.l10n.interiorFullHint,
                 style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
               ),
               const SizedBox(height: 14),
               FilledButton.icon(
                 onPressed: _start,
                 icon: const Icon(Icons.fiber_manual_record),
-                label: const Text('Начать съёмку'),
+                label: Text(context.l10n.startShooting),
               ),
             ],
           ),

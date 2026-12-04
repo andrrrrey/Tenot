@@ -6,6 +6,7 @@ import 'package:http_parser/http_parser.dart';
 
 import '../config.dart';
 import 'models.dart';
+import '../l10n/l10n.dart';
 
 class ApiException implements Exception {
   final int status;
@@ -36,6 +37,9 @@ class Api {
   /// Постоянный идентификатор установки — backend учитывает его в лимитах SMS-кодов.
   String? deviceId;
 
+  /// Язык интерфейса (ru|en) — уходит в заголовке Accept-Language.
+  String locale = 'ru';
+
   /// Вызывается при 401 на запросе с токеном — токен протух, нужно разлогинить.
   void Function()? onUnauthorized;
 
@@ -49,6 +53,7 @@ class Api {
   Map<String, String> _headers({bool json = false}) => {
         'accept': 'application/json',
         'user-agent': appUserAgent,
+        'accept-language': locale,
         if (json) 'content-type': 'application/json',
         if (token != null) 'authorization': 'Bearer $token',
         'x-device-id': ?deviceId,
@@ -86,13 +91,13 @@ class Api {
       // Повторяем запрос по новому адресу (запрос пересобирается с актуальным baseUrl).
       if (_adoptRedirect(res)) res = await run().timeout(_timeout);
     } on SocketException {
-      throw ApiException(0, 'Нет соединения с сервером');
+      throw ApiException(0, L10n.current.errNoConnection);
     } on HttpException {
-      throw ApiException(0, 'Нет соединения с сервером');
+      throw ApiException(0, L10n.current.errNoConnection);
     } on http.ClientException {
-      throw ApiException(0, 'Нет соединения с сервером');
+      throw ApiException(0, L10n.current.errNoConnection);
     } on Exception {
-      throw ApiException(0, 'Сервер не отвечает');
+      throw ApiException(0, L10n.current.errServerNotResponding);
     }
     final body = utf8.decode(res.bodyBytes);
     dynamic data;
@@ -118,9 +123,9 @@ class Api {
       if (m is List && m.isNotEmpty) return m.join('\n');
       if (m is String && m.isNotEmpty) return m;
     }
-    if (status == 429) return 'Слишком много запросов, попробуйте чуть позже';
-    if (status >= 500) return 'Ошибка сервера ($status)';
-    return 'Ошибка запроса ($status)';
+    if (status == 429) return L10n.current.errTooManyRequests;
+    if (status >= 500) return L10n.current.errServer(status);
+    return L10n.current.errRequest(status);
   }
 
   Future<dynamic> get(String path, [Map<String, String>? query]) =>
@@ -190,11 +195,12 @@ class Api {
   // ── Users ───────────────────────────────────────────────────────────────
   Future<UserProfile> me() async => UserProfile.fromJson(await get('/users/me'));
 
-  Future<UserProfile> updateMe({String? name, String? phone, int? cityId}) async =>
+  Future<UserProfile> updateMe({String? name, String? phone, int? cityId, String? locale}) async =>
       UserProfile.fromJson(await patch('/users/me', {
         'name': ?name,
         'phone': ?phone,
         'cityId': ?cityId,
+        'locale': ?locale,
       }));
 
   Future<UserProfile> uploadAvatar(String filePath) async =>

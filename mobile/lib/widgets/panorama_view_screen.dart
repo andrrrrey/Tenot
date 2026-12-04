@@ -4,6 +4,7 @@ import 'package:panorama_viewer/panorama_viewer.dart';
 import 'package:provider/provider.dart';
 
 import '../state/session.dart';
+import '../l10n/l10n.dart';
 
 /// Полноэкранный просмотр панорамы салона 360°: пальцем или поворотом телефона.
 class PanoramaViewScreen extends StatefulWidget {
@@ -46,10 +47,10 @@ class _PanoramaViewScreenState extends State<PanoramaViewScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: const Text('Салон 360°'),
+        title: Text(context.l10n.interior360),
         actions: [
           IconButton(
-            tooltip: _sensors ? 'Управление пальцем' : 'Двигать телефоном',
+            tooltip: _sensors ? context.l10n.fingerControl : context.l10n.moveWithPhone,
             onPressed: () => setState(() => _sensors = !_sensors),
             icon: Icon(_sensors ? Icons.screen_rotation : Icons.touch_app_outlined),
           ),
@@ -58,9 +59,9 @@ class _PanoramaViewScreenState extends State<PanoramaViewScreen> {
       body: _error
           ? Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Text('Не удалось загрузить панораму', style: TextStyle(color: Colors.white)),
+                Text(context.l10n.panoramaLoadFailed, style: const TextStyle(color: Colors.white)),
                 const SizedBox(height: 8),
-                OutlinedButton(onPressed: _load, child: const Text('Повторить')),
+                OutlinedButton(onPressed: _load, child: Text(context.l10n.retry)),
               ]),
             )
           : url == null

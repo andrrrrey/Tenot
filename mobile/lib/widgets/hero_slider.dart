@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../api/models.dart';
 import '../theme.dart';
+import '../l10n/l10n.dart';
 
 /// Слайдер героя на главной: автопрокрутка, свайп, точки-индикаторы.
 /// Слайды лежат в одном Stack — высота равна самому высокому слайду и не прыгает.
@@ -147,7 +148,7 @@ class _HeroSliderState extends State<HeroSlider> {
 String? findTransportImage(List<Category>? cats) {
   if (cats == null) return null;
   for (final c in cats) {
-    if (c.name.toLowerCase().replaceAll('ё', 'е').trim() == 'транспорт' && (c.imageUrl ?? '').isNotEmpty) {
+    if (c.nameRu.toLowerCase().replaceAll('ё', 'е').trim() == 'транспорт' && (c.imageUrl ?? '').isNotEmpty) {
       return c.imageUrl;
     }
   }
@@ -234,7 +235,7 @@ class _Car360IllustrationState extends State<Car360Illustration> with SingleTick
   Widget build(BuildContext context) {
     final url = widget.carUrl;
     return Semantics(
-      label: 'Камера снимает автомобиль по кругу — панорама 360°',
+      label: L10n.current.heroCameraLabel,
       child: AspectRatio(
         aspectRatio: _w / _h,
         child: LayoutBuilder(builder: (context, box) {

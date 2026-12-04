@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../theme.dart';
+import '../l10n/l10n.dart';
 
 /// Выбирает фото из галереи и открывает редактор аватара.
 /// Возвращает путь к готовому квадратному PNG или null, если пользователь передумал.
@@ -207,7 +208,7 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen> {
       picture.dispose();
       final data = await rendered.toByteData(format: ui.ImageByteFormat.png);
       rendered.dispose();
-      if (data == null) throw Exception('Не удалось обработать фото');
+      if (data == null) throw Exception(L10n.current.photoProcessFailed);
 
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/avatar_${DateTime.now().millisecondsSinceEpoch}.png');
@@ -231,10 +232,10 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen> {
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
           elevation: 0,
-          title: const Text('Фото профиля', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
+          title: Text(context.l10n.profilePhoto, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
           leading: IconButton(
             icon: const Icon(Icons.close),
-            tooltip: 'Отмена',
+            tooltip: context.l10n.cancel,
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
@@ -248,10 +249,10 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen> {
 
   Widget _cropArea() {
     if (_error != null) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
-          child: Text('Не удалось открыть это изображение.\nВыберите другое фото.',
+          child: Text(context.l10n.imageOpenFailed,
               textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 15)),
         ),
       );
@@ -308,14 +309,14 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen> {
               icon: const Icon(Icons.rotate_right),
               color: Colors.white,
               disabledColor: Colors.white24,
-              tooltip: 'Повернуть',
+              tooltip: context.l10n.rotate,
             ),
             IconButton(
               onPressed: ready && _zoom > _minZoom ? () => _zoomTo(_zoom / 1.2) : null,
               icon: const Icon(Icons.remove),
               color: Colors.white,
               disabledColor: Colors.white24,
-              tooltip: 'Уменьшить',
+              tooltip: context.l10n.zoomOut,
             ),
             Expanded(
               child: Slider(
@@ -332,12 +333,12 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen> {
               icon: const Icon(Icons.add),
               color: Colors.white,
               disabledColor: Colors.white24,
-              tooltip: 'Увеличить',
+              tooltip: context.l10n.zoomIn,
             ),
           ]),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 12),
-            child: Text('Перемещайте, масштабируйте и поворачивайте фото',
+            child: Text(context.l10n.avatarHint,
                 style: TextStyle(color: Colors.white60, fontSize: 13)),
           ),
           Row(children: [
@@ -350,7 +351,7 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen> {
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(T.rSm)),
                 ),
-                child: const Text('Выбрать другое'),
+                child: Text(context.l10n.chooseAnother),
               ),
             ),
             const SizedBox(width: 12),
@@ -364,7 +365,7 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen> {
                 ),
                 child: _saving
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Сохранить'),
+                    : Text(context.l10n.save),
               ),
             ),
           ]),

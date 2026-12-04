@@ -9,6 +9,7 @@ import '../../widgets/common.dart';
 import 'interior_capture_screen.dart';
 import 'spin_review_screen.dart' show SpinReviewResult;
 import 'upload360.dart';
+import '../../l10n/l10n.dart';
 
 /// Проверка снимков салона и отправка на склейку.
 ///
@@ -77,7 +78,7 @@ class _InteriorReviewScreenState extends State<InteriorReviewScreen> {
           t.cancel();
           setState(() {
             _stage = _Stage.failed;
-            _error = interior?.error ?? 'Не удалось склеить панораму';
+            _error = interior?.error ?? context.l10n.stitchFailed;
           });
         } else if (!interior.isProcessing) {
           t.cancel();
@@ -96,12 +97,12 @@ class _InteriorReviewScreenState extends State<InteriorReviewScreen> {
     return PopScope(
       canPop: _stage != _Stage.uploading,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Салон 360°')),
+        appBar: AppBar(title: Text(context.l10n.interior360)),
         body: ListView(
           padding: const EdgeInsets.all(14),
           children: [
             if (_stage == _Stage.review || _stage == _Stage.uploading) ...[
-              Text('Снято: $total. Проверьте, что снимки резкие и без пальцев в кадре.',
+              Text(context.l10n.interiorReviewHint(total),
                   style: const TextStyle(fontSize: 13, height: 1.35)),
               const SizedBox(height: 10),
               GridView.count(
@@ -126,45 +127,45 @@ class _InteriorReviewScreenState extends State<InteriorReviewScreen> {
                   FilledButton.icon(
                     onPressed: _send,
                     icon: Icon(widget.listingId == null ? Icons.check : Icons.cloud_upload_outlined),
-                    label: Text(widget.listingId == null ? 'Добавить в объявление' : 'Отправить на склейку'),
+                    label: Text(widget.listingId == null ? context.l10n.addToListing : context.l10n.sendToStitch),
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: () => Navigator.of(context).pop(SpinReviewResult.retake),
                     icon: const Icon(Icons.replay),
-                    label: const Text('Переснять'),
+                    label: Text(context.l10n.reshoot),
                   ),
                 ]),
               _Stage.uploading => Column(children: [
                   LinearProgressIndicator(value: total == 0 ? null : _sent / total),
                   const SizedBox(height: 8),
-                  Text(_sent < total ? 'Загружаем $_sent из $total…' : 'Отправляем на склейку…'),
+                  Text(_sent < total ? context.l10n.uploadingProgress(_sent, total) : context.l10n.sendingToStitch),
                 ]),
               _Stage.stitching => _Status(
                   icon: const SizedBox(width: 36, height: 36, child: CircularProgressIndicator()),
-                  title: 'Склеиваем панораму',
-                  text: 'Обычно 1–3 минуты. Можно закрыть этот экран — панорама появится в объявлении сама.',
+                  title: context.l10n.stitchingTitle,
+                  text: context.l10n.stitchingText,
                   action: FilledButton(
                     onPressed: () => Navigator.of(context).pop(SpinReviewResult.uploaded),
-                    child: const Text('Закрыть'),
+                    child: Text(context.l10n.close),
                   ),
                 ),
               _Stage.done => _Status(
                   icon: const Icon(Icons.check_circle, color: Color(0xFF16A34A), size: 40),
-                  title: 'Панорама салона готова',
-                  text: 'Она уже видна в объявлении.',
+                  title: context.l10n.interiorReadyTitle,
+                  text: context.l10n.interiorReadyText,
                   action: FilledButton(
                     onPressed: () => Navigator.of(context).pop(SpinReviewResult.uploaded),
-                    child: const Text('К объявлению'),
+                    child: Text(context.l10n.toListing),
                   ),
                 ),
               _Stage.failed => _Status(
                   icon: const Icon(Icons.error_outline, color: Color(0xFFDC2626), size: 40),
-                  title: 'Не получилось склеить',
+                  title: context.l10n.stitchFailedTitle,
                   text: _error ?? '',
                   action: FilledButton(
                     onPressed: () => Navigator.of(context).pop(SpinReviewResult.retake),
-                    child: const Text('Переснять'),
+                    child: Text(context.l10n.reshoot),
                   ),
                 ),
             },
