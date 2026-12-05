@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Проверка</title>
+  <!--
+    Yandex SmartCaptcha для мобильного приложения TENOT (п. 2.15): страница открывается в WebView
+    (mobile/lib/widgets/captcha_screen.dart), токен уходит в приложение через JS-канал TenotCaptcha.
+    Параметры: ?sitekey=<ключ клиента>&hl=ru|en
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; background: #fff; font-family: system-ui, sans-serif; }
+    #captcha { padding: 8px 0; }
+  </style>
+</head>
+<body>
+  <div id="captcha"></div>
+  <script>
+    function onCaptchaLoad() {
+      var params = new URLSearchParams(location.search);
+      var sitekey = params.get('sitekey') || '';
+      var hl = params.get('hl') === 'en' ? 'en' : 'ru';
+      if (!window.smartCaptcha || !sitekey) return;
+      window.smartCaptcha.render('captcha', {
+        sitekey: sitekey,
+        hl: hl,
+        callback: function (token) {
+          if (window.TenotCaptcha) window.TenotCaptcha.postMessage(token);
+        }
+      });
+    }
+  </script>
+  <script src="https://smartcaptcha.yandexcloud.net/captcha.js?render=onload&onload=onCaptchaLoad" defer></script>
+</body>
+</html>

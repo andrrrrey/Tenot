@@ -558,5 +558,20 @@
   "youPrefix": "Вы: ",
   "yourListing": "Это ваше объявление",
   "zoomIn": "Увеличить",
-  "zoomOut": "Уменьшить"
+  "zoomOut": "Уменьшить",
+  "accountBlocked": "Ваш аккаунт заблокирован администрацией.",
+  "accountBlockedReason": "Ваш аккаунт заблокирован администрацией. Причина: {reason}",
+  "@accountBlockedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "verifiedSeller": "Проверенный продавец",
+  "captchaTitle": "Подтвердите, что вы не робот",
+  "captchaText": "С вашего адреса открыто слишком много объявлений. Пройдите проверку, чтобы продолжить.",
+  "captchaFakeButton": "Я не робот",
+  "captchaFailed": "Проверка не пройдена, попробуйте ещё раз",
+  "captchaLoadError": "Не удалось загрузить капчу. Проверьте соединение и попробуйте ещё раз."
 }

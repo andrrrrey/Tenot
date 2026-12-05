@@ -1112,4 +1112,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zoomOut => 'Zoom out';
+
+  @override
+  String get accountBlocked =>
+      'Your account has been blocked by the administration.';
+
+  @override
+  String accountBlockedReason(String reason) {
+    return 'Your account has been blocked by the administration. Reason: $reason';
+  }
+
+  @override
+  String get verifiedSeller => 'Verified seller';
+
+  @override
+  String get captchaTitle => 'Confirm you are not a robot';
+
+  @override
+  String get captchaText =>
+      'Too many listings have been opened from your address. Please pass the check to continue.';
+
+  @override
+  String get captchaFakeButton => 'I\'m not a robot';
+
+  @override
+  String get captchaFailed => 'Check failed, please try again';
+
+  @override
+  String get captchaLoadError =>
+      'Could not load the captcha. Check your connection and try again.';
 }

@@ -2125,6 +2125,54 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Уменьшить'**
   String get zoomOut;
+
+  /// No description provided for @accountBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш аккаунт заблокирован администрацией.'**
+  String get accountBlocked;
+
+  /// No description provided for @accountBlockedReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш аккаунт заблокирован администрацией. Причина: {reason}'**
+  String accountBlockedReason(String reason);
+
+  /// No description provided for @verifiedSeller.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверенный продавец'**
+  String get verifiedSeller;
+
+  /// No description provided for @captchaTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите, что вы не робот'**
+  String get captchaTitle;
+
+  /// No description provided for @captchaText.
+  ///
+  /// In ru, this message translates to:
+  /// **'С вашего адреса открыто слишком много объявлений. Пройдите проверку, чтобы продолжить.'**
+  String get captchaText;
+
+  /// No description provided for @captchaFakeButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я не робот'**
+  String get captchaFakeButton;
+
+  /// No description provided for @captchaFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка не пройдена, попробуйте ещё раз'**
+  String get captchaFailed;
+
+  /// No description provided for @captchaLoadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить капчу. Проверьте соединение и попробуйте ещё раз.'**
+  String get captchaLoadError;
 }
 
 class _AppLocalizationsDelegate

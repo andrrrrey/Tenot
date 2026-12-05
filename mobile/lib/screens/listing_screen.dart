@@ -497,6 +497,7 @@ class _ListingScreenState extends State<ListingScreen> {
                 Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Text(u?.displayName ?? context.l10n.seller, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
                   if (u != null) AccountTypeBadge(u.accountType),
+                  if (u != null && u.isVerifiedSeller) const VerifiedSellerBadge(),
                 ]),
                 const SizedBox(height: 2),
                 Text(isOwner ? context.l10n.yourListing : (u?.legalName ?? context.l10n.seller),

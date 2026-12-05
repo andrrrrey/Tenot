@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'api/api.dart';
+import 'app_keys.dart';
 import 'l10n/l10n.dart';
 import 'screens/add_listing_screen.dart';
 import 'screens/chats_screen.dart';
@@ -14,6 +15,7 @@ import 'state/chat_store.dart';
 import 'state/session.dart';
 import 'theme.dart';
 import 'widgets/bottom_nav.dart';
+import 'widgets/captcha_screen.dart';
 import 'widgets/common.dart';
 
 Future<void> main() async {
@@ -24,7 +26,9 @@ Future<void> main() async {
     statusBarBrightness: Brightness.light,
   ));
   final locale = LocaleController(initial: await LocaleController.loadSaved());
-  final session = Session(Api()..locale = locale.code)..init();
+  final api = Api()..locale = locale.code;
+  api.onCaptcha = (provider, siteKey) => showCaptcha(api, provider, siteKey);
+  final session = Session(api)..init();
   runApp(TenotApp(session: session, locale: locale));
 }
 
@@ -47,6 +51,8 @@ class TenotApp extends StatelessWidget {
           // и строки, взятые без BuildContext (L10n.current).
           key: ValueKey(lc.code),
           title: 'TENOT',
+          navigatorKey: appNavigatorKey,
+          scaffoldMessengerKey: appMessengerKey,
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
           locale: lc.locale,

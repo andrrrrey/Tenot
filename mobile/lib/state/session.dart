@@ -3,11 +3,13 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/api.dart';
 import '../api/models.dart';
+import '../app_keys.dart';
 
 /// Хранилище токена: Keychain/Keystore на телефонах,
 /// shared_preferences на macOS (без подписи приложения Keychain недоступен).
@@ -41,6 +43,17 @@ class TokenStorage {
 class Session extends ChangeNotifier {
   Session(this.api, {TokenStorage? storage}) : _storage = storage ?? TokenStorage() {
     api.onUnauthorized = () => logout();
+    api.onBlocked = _onBlocked;
+  }
+
+  /// Черный список (п. 2.14): выход из аккаунта и сообщение с причиной блокировки.
+  Future<void> _onBlocked(String? reason) async {
+    if (!isLoggedIn) return;
+    await logout();
+    appMessengerKey.currentState?.showSnackBar(SnackBar(
+      content: Text(Api.blockedMessage(reason)),
+      duration: const Duration(seconds: 8),
+    ));
   }
 
   final Api api;
