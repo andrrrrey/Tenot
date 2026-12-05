@@ -4,6 +4,7 @@ import { CreateListingDto, ListingAttributeInput } from './dto.create-listing';
 import { CategoriesService } from '../categories/categories.service';
 import { Media360Service } from './media360.service';
 import { PlateBlurService } from './plate-blur.service';
+import { WatermarkService } from './watermark.service';
 import { ListingSort, rankListings } from './listing-ranking';
 import { CategoryField, CategoryFieldType, Prisma } from '@prisma/client';
 import { unlinkSync } from 'fs';
@@ -30,6 +31,7 @@ export class ListingsService {
     private categories: CategoriesService,
     private media360: Media360Service,
     private plates: PlateBlurService,
+    private watermark: WatermarkService,
   ) {}
 
   async createByUserId(userId: number, dto: CreateListingDto) {
@@ -47,7 +49,7 @@ export class ListingsService {
           data: attributeData.map((item) => ({ ...item, listingId: listing.id })),
         });
       }
-      return tx.listing.findUnique({ where: { id: listing.id }, include: this.detailInclude() });
+      return tx.listing.findUnique({ where: { id: listing.id }, include: this.detailInclude(true) });
     });
   }
 
@@ -220,10 +222,14 @@ export class ListingsService {
     return rankListings(listings, filters.sort ?? 'relevance', { search: filters.search });
   }
 
-  findOne(id: number) {
+  async findOne(id: number, viewer?: { userId: number; role: string }) {
+    const owner = viewer
+      ? viewer.role === 'ADMIN' ||
+        (await this.prisma.listing.findUnique({ where: { id }, select: { userId: true } }))?.userId === viewer.userId
+      : false;
     return this.prisma.listing.findUnique({
       where: { id },
-      include: this.detailInclude(),
+      include: this.detailInclude(owner),
     });
   }
 
@@ -270,7 +276,7 @@ export class ListingsService {
       } else if (dto.categoryId && dto.categoryId !== listing.categoryId) {
         await tx.listingAttribute.deleteMany({ where: { listingId: id } });
       }
-      return tx.listing.findUnique({ where: { id }, include: this.detailInclude() });
+      return tx.listing.findUnique({ where: { id }, include: this.detailInclude(true) });
     }).then(async (updated) => {
       // Объявление перенесли в «Автомобили» — уже загруженные фото тоже размываем (в фоне).
       if (dto.categoryId && dto.categoryId !== listing.categoryId && (await this.plates.shouldBlur(dto.categoryId))) {
@@ -284,7 +290,7 @@ export class ListingsService {
     return this.prisma.listing.update({
       where: { id },
       data: { isActive },
-      include: this.detailInclude(),
+      include: this.detailInclude(true),
     });
   }
 
@@ -299,7 +305,7 @@ export class ListingsService {
   getMyListings(userId: number) {
     return this.prisma.listing.findMany({
       where: { userId },
-      include: this.detailInclude(),
+      include: this.detailInclude(true),
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -381,6 +387,17 @@ export class ListingsService {
     if (blurPlates) {
       for (const f of newImages) processed.set(f, await this.plates.processUpload(`/uploads/listings/${f.filename}`));
     }
+    // Водяной знак (п. 2.15) — после размытия номеров, в тот же файл: чистый оригинал не хранится.
+    // Видео обрабатывается в фоне (ffmpeg); пока не готово, покупатели его не видят.
+    const wmOpts = await this.watermark.options();
+    const watermarked = new Map<Express.Multer.File, { url: string; watermark: string }>();
+    for (const f of newImages) {
+      const url = processed.get(f)?.url ?? `/uploads/listings/${f.filename}`;
+      watermarked.set(f, wmOpts.enabled ? await this.watermark.processListingImage(url) : { url, watermark: 'none' });
+    }
+    for (const f of newVideos) {
+      watermarked.set(f, { url: `/uploads/listings/${f.filename}`, watermark: wmOpts.enabled ? 'pending' : 'none' });
+    }
 
     const createData = files.map((f, idx) => {
       const type = f.mimetype.startsWith('video/') ? 'video' : 'image';
@@ -392,8 +409,9 @@ export class ListingsService {
 
       return {
         listingId,
-        url: processed.get(f)?.url ?? `/uploads/listings/${f.filename}`,
+        url: watermarked.get(f)?.url ?? processed.get(f)?.url ?? `/uploads/listings/${f.filename}`,
         plateBlur: processed.get(f)?.plateBlur ?? 'none',
+        watermark: watermarked.get(f)?.watermark ?? 'none',
         type,
         isCover: isCover || false,
         order: nextOrder + idx,
@@ -414,6 +432,7 @@ export class ListingsService {
     const willHaveCover = hasCover || newCoverExists;
 
     await this.prisma.listingImage.createMany({ data: createData });
+    if (createData.some((d) => d.watermark === 'pending')) this.watermark.kickVideos();
 
     if (!willHaveCover && allImages.length > 0) {
       // Set first existing image as cover
@@ -615,9 +634,16 @@ export class ListingsService {
     return { ...base, textValue: String(rawValue) };
   }
 
-  private detailInclude(): Prisma.ListingInclude {
+  /**
+   * owner: показывать видео, которое ещё обрабатывается (водяной знак) — только владельцу/админу.
+   * Покупатели видят медиа только с нанесённым водяным знаком.
+   */
+  private detailInclude(owner = false): Prisma.ListingInclude {
     return {
-      images: { orderBy: [{ order: 'asc' }, { id: 'asc' }] },
+      images: {
+        ...(owner ? {} : { where: { NOT: { type: 'video', watermark: { in: ['pending', 'failed'] } } } }),
+        orderBy: [{ order: 'asc' }, { id: 'asc' }],
+      },
       category: true,
       city: true,
       carMake: { select: { id: true, name: true } },
@@ -626,7 +652,7 @@ export class ListingsService {
       user: {
         select: {
           id: true, email: true, name: true, phone: true, avatarUrl: true, cityId: true, city: true,
-          ...PUBLIC_LEGAL_SELECT,
+          isVerifiedSeller: true, ...PUBLIC_LEGAL_SELECT,
         },
       },
       _count: { select: { favorites: true } },

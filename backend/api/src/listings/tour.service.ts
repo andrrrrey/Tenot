@@ -7,6 +7,7 @@ import { removeMediaFolder, SPIN_ROOT_DIR } from './media360.paths';
 import { Media360Service } from './media360.service';
 import { PanoramaStitchService } from './panorama-stitch.service';
 import { isRealEstateCategory, refreshHasTour, StitchTarget } from './tour.util';
+import { WatermarkService } from './watermark.service';
 
 export const TOUR_MAX_PLANS = 5;
 export const TOUR_MAX_ROOMS = 30;
@@ -39,6 +40,7 @@ export class TourService {
     private prisma: PrismaService,
     private media360: Media360Service,
     private stitch: PanoramaStitchService,
+    private watermark: WatermarkService,
   ) {}
 
   /** Публично — только готовые комнаты; владельцу — все (со статусом склейки и ошибками). */
@@ -71,12 +73,13 @@ export class TourService {
     let info: sharp.OutputInfo;
     try {
       // Планы часто PNG с прозрачностью — подложка белая
-      info = await sharp(file.buffer)
+      const plan = await sharp(file.buffer)
         .rotate()
         .resize(PLAN_MAX_SIDE, PLAN_MAX_SIDE, { fit: 'inside', withoutEnlargement: true })
         .flatten({ background: '#ffffff' })
         .jpeg({ quality: 88 })
-        .toFile(join(dest, 'plan.jpg'));
+        .toBuffer();
+      info = await sharp(await this.watermark.applyToBuffer(plan)).toFile(join(dest, 'plan.jpg'));
     } catch {
       removeMediaFolder([`/uploads/listings/360/${folder}/plan.jpg`]);
       throw new BadRequestException('Не удалось прочитать изображение плана');
@@ -291,7 +294,7 @@ export class TourService {
     const url = `/uploads/listings/360/${folder}/pano.jpg`;
     try {
       const base = sharp(file.buffer).rotate().resize(width, height, { fit: 'fill' });
-      const buf = await base.jpeg({ quality: 85, progressive: true }).toBuffer();
+      const buf = await this.watermark.applyToBuffer(await base.jpeg({ quality: 85, progressive: true }).toBuffer());
       await sharp(buf).toFile(join(dest, 'pano.jpg'));
       await sharp(buf)
         .extract({ left: Math.round(width / 4), top: Math.round(height / 4), width: Math.round(width / 2), height: Math.round(height / 2) })

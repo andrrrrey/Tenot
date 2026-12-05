@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ReviewStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { ipMask, phoneKey } from '../moderation/moderation.util';
 
 const LISTING_INCLUDE = {
   category: { include: { parent: true } },
@@ -9,18 +10,96 @@ const LISTING_INCLUDE = {
   _count: { select: { favorites: true } },
 } as const;
 
+const ADMIN_USER_SELECT = {
+  id: true, email: true, phone: true, authPhone: true, name: true, role: true, createdAt: true,
+  accountType: true, legalProfile: { select: { name: true, inn: true } },
+  isBlocked: true, blockReason: true, blockedAt: true, blockedPhone: true, blockedIpMask: true,
+  isPartner: true, isVerifiedSeller: true,
+} as const;
+
 @Injectable()
 export class AdminService {
   constructor(private prisma: PrismaService) {}
 
-  getUsers() {
+  /** status: blocked — черный список, partners — белый список, verified — проверенные продавцы. */
+  getUsers(status?: string) {
+    const where =
+      status === 'blocked' ? { isBlocked: true }
+        : status === 'partners' ? { isPartner: true }
+          : status === 'verified' ? { isVerifiedSeller: true }
+            : {};
     return this.prisma.user.findMany({
-      select: {
-        id: true, email: true, phone: true, name: true, role: true, createdAt: true,
-        accountType: true, legalProfile: { select: { name: true, inn: true } },
-      },
+      where,
+      select: ADMIN_USER_SELECT,
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  // ── Черный и белый списки (п. 2.14) ───────────────────────────────────────
+
+  /**
+   * Блокировка: сохраняем ID, телефон и маску IP на момент блокировки,
+   * снимаем активные объявления с публикации (вернутся при разблокировке).
+   */
+  async blockUser(id: number, reason: string | undefined, actorId: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: { id: true, role: true, phone: true, authPhone: true, lastIp: true },
+    });
+    if (!user) throw new NotFoundException('Пользователь не найден');
+    if (user.id === actorId) throw new BadRequestException('Нельзя заблокировать самого себя');
+    if (user.role === 'ADMIN') throw new BadRequestException('Сначала снимите роль администратора');
+    const text = (reason ?? '').trim().slice(0, 500);
+    if (!text) throw new BadRequestException('Укажите причину блокировки');
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id },
+        data: {
+          isBlocked: true,
+          blockReason: text,
+          blockedAt: new Date(),
+          blockedPhone: phoneKey(user.authPhone ?? user.phone),
+          blockedIpMask: ipMask(user.lastIp),
+          isPartner: false,
+          isVerifiedSeller: false,
+        },
+      }),
+      this.prisma.listing.updateMany({
+        where: { userId: id, isActive: true },
+        data: { isActive: false, hiddenByBlock: true },
+      }),
+    ]);
+    return this.prisma.user.findUnique({ where: { id }, select: ADMIN_USER_SELECT });
+  }
+
+  async unblockUser(id: number) {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { id: true } });
+    if (!user) throw new NotFoundException('Пользователь не найден');
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id },
+        data: { isBlocked: false, blockReason: null, blockedAt: null, blockedPhone: null, blockedIpMask: null },
+      }),
+      this.prisma.listing.updateMany({
+        where: { userId: id, hiddenByBlock: true },
+        data: { isActive: true, hiddenByBlock: false },
+      }),
+    ]);
+    return this.prisma.user.findUnique({ where: { id }, select: ADMIN_USER_SELECT });
+  }
+
+  /** Белый список (партнёр) и статус «Проверенный продавец». */
+  async setUserFlags(id: number, flags: { isPartner?: unknown; isVerifiedSeller?: unknown }) {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { isBlocked: true } });
+    if (!user) throw new NotFoundException('Пользователь не найден');
+    const data: { isPartner?: boolean; isVerifiedSeller?: boolean } = {};
+    if (typeof flags.isPartner === 'boolean') data.isPartner = flags.isPartner;
+    if (typeof flags.isVerifiedSeller === 'boolean') data.isVerifiedSeller = flags.isVerifiedSeller;
+    if (user.isBlocked && (data.isPartner || data.isVerifiedSeller)) {
+      throw new BadRequestException('Пользователь заблокирован');
+    }
+    return this.prisma.user.update({ where: { id }, data, select: ADMIN_USER_SELECT });
   }
 
   /** Полные реквизиты пользователя — для админки и будущих счетов. */
@@ -81,7 +160,7 @@ export class AdminService {
   toggleListing(id: number, isActive: boolean) {
     return this.prisma.listing.update({
       where: { id },
-      data: { isActive },
+      data: { isActive, hiddenByBlock: false },
       include: LISTING_INCLUDE,
     });
   }

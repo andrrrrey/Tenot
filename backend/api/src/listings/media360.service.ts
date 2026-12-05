@@ -12,6 +12,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { removeMediaFolder, SPIN_ROOT_DIR } from './media360.paths';
 import { InteriorShot, PanoramaStitchService } from './panorama-stitch.service';
 import { PlateBlurService } from './plate-blur.service';
+import { WatermarkService } from './watermark.service';
 import { INTERIOR_TARGET, StitchTarget } from './tour.util';
 
 export { SPIN_ROOT_DIR } from './media360.paths';
@@ -67,6 +68,7 @@ export class Media360Service {
     private prisma: PrismaService,
     private stitch: PanoramaStitchService,
     private plates: PlateBlurService,
+    private watermark: WatermarkService,
   ) {}
 
   /** Проверка, что объявление существует и принадлежит пользователю. */
@@ -135,6 +137,8 @@ export class Media360Service {
     mkdirSync(dest, { recursive: true });
     const urls: string[] = [];
     let blurFailed = 0;
+    let wmFailed = 0;
+    const wmOpts = await this.watermark.options();
     for (let i = 0; i < count; i++) {
       const name = byIndex.get(i)!;
       let source = join(tmp, name);
@@ -145,10 +149,21 @@ export class Media360Service {
           blurFailed++;
         }
       }
-      renameSync(source, join(dest, name));
+      // Водяной знак ложится в одно и то же место каждого кадра — при вращении не «мерцает»
+      let written = false;
+      if (wmOpts.enabled) {
+        try {
+          await this.watermark.applyToFile(source, join(dest, name), wmOpts);
+          written = true;
+        } catch {
+          wmFailed++;
+        }
+      }
+      if (!written) renameSync(source, join(dest, name));
       urls.push(`/uploads/listings/360/${folder}/${name}`);
     }
     if (blurFailed) this.log.warn(`Listing ${listingId}: plate blur failed on ${blurFailed}/${count} spin frames`);
+    if (wmFailed) this.log.warn(`Listing ${listingId}: watermark failed on ${wmFailed}/${count} spin frames`);
     rmSync(tmp, { recursive: true, force: true });
 
     const previous = await this.prisma.listing360.findUnique({

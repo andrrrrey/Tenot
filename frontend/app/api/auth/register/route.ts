@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { decodeJwt } from '../_jwt';
+import { clientHeaders } from '../../_client-headers';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://api:3001';
 
@@ -7,7 +8,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const res = await fetch(`${BACKEND_URL}/auth/register`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...clientHeaders(req) },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(30_000),
   });

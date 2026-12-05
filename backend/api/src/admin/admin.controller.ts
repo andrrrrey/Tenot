@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Query, Req } from '@nestjs/common';
 import { ReviewStatus } from '@prisma/client';
 import { AdminService } from './admin.service';
 import { Roles } from '../auth/roles.decorator';
@@ -9,8 +9,23 @@ export class AdminController {
   constructor(private service: AdminService) {}
 
   @Get('users')
-  users() {
-    return this.service.getUsers();
+  users(@Query('status') status?: string) {
+    return this.service.getUsers(status);
+  }
+
+  @Patch('users/:id/block')
+  blockUser(@Param('id') id: string, @Body('reason') reason: string, @Req() req: any) {
+    return this.service.blockUser(+id, reason, req.user.userId);
+  }
+
+  @Patch('users/:id/unblock')
+  unblockUser(@Param('id') id: string) {
+    return this.service.unblockUser(+id);
+  }
+
+  @Patch('users/:id/flags')
+  setUserFlags(@Param('id') id: string, @Body() body: { isPartner?: boolean; isVerifiedSeller?: boolean }) {
+    return this.service.setUserFlags(+id, body ?? {});
   }
 
   @Get('users/:id/legal')

@@ -7,6 +7,7 @@ import sharp = require('sharp');
 import { PrismaService } from '../prisma/prisma.service';
 import { removeMediaFolder, SPIN_ROOT_DIR } from './media360.paths';
 import { INTERIOR_TARGET, refreshHasTour, sameTarget, StitchTarget } from './tour.util';
+import { WatermarkService } from './watermark.service';
 
 const run = promisify(execFile);
 
@@ -67,7 +68,7 @@ export class PanoramaStitchService implements OnModuleInit {
   /** Объявление, которое склеивается прямо сейчас. */
   private current: QueueJob | null = null;
 
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService, private watermark: WatermarkService) {}
 
   /** После рестарта: незавершённые склейки — снова в очередь (или в failed, если снимков уже нет). */
   async onModuleInit() {
@@ -230,12 +231,18 @@ export class PanoramaStitchService implements OnModuleInit {
     // 7. Результат обрезан по покрытой области; ставим его на полный холст 2:1 по смещению из TIFF.
     //    Непокрытые области (потолок/пол при «быстрой» съёмке) — тёмный фон.
     const offset = readTiffOffset(join(dir, 'pano.tif'));
-    const canvas = await sharp({
+    let canvas = await sharp({
       create: { width: PANO_W, height: PANO_H, channels: 3, background: '#111827' },
     })
       .composite([{ input: join(dir, 'pano.tif'), left: offset.x, top: offset.y }])
       .png()
       .toBuffer();
+    // Водяной знак на всю панораму (превью вырезается из неё же)
+    try {
+      canvas = await this.watermark.applyToBuffer(canvas);
+    } catch (e) {
+      this.log.warn(`Watermark failed for listing ${listingId} panorama: ${(e as Error).message}`);
+    }
     if (target.kind === 'room') return this.saveRoom(listingId, target.roomId, canvas);
     const folder = `${listingId}/${Date.now()}`;
     const dest = join(SPIN_ROOT_DIR, folder);

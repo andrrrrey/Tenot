@@ -74,6 +74,21 @@ model User {
   locale      String      @default("ru")
   accountType AccountType @default(PERSON)
   createdAt   DateTime    @default(now())
+  // IP последнего входа — сохраняется в карточку блокировки
+  lastIp      String?
+
+  // Черный список (п. 2.14): заблокированный аккаунт не может войти, его объявления скрыты.
+  // При блокировке сохраняются телефон и маска IP — с этого номера нельзя войти и зарегистрироваться заново.
+  isBlocked     Boolean   @default(false)
+  blockReason   String?
+  blockedAt     DateTime?
+  blockedPhone  String?
+  blockedIpMask String?
+
+  // Белый список — проверенный партнёр (не попадает под анти-парсинг лимиты)
+  isPartner        Boolean @default(false)
+  // Статус «Проверенный продавец» — значок у объявлений и в профиле
+  isVerifiedSeller Boolean @default(false)
 
   legalProfile LegalProfile?
 
@@ -91,6 +106,8 @@ model User {
 
   authoredReviews Review[] @relation("AuthoredReviews")
   receivedReviews Review[] @relation("ReceivedReviews")
+
+  @@index([blockedPhone])
 }
 
 // Реквизиты компании / ИП — для выставления счетов. Наружу (профиль, объявления) отдаётся только name.
@@ -197,6 +214,8 @@ model Listing {
   hasInterior Boolean       @default(false)
   hasTour     Boolean       @default(false)
   createdAt   DateTime      @default(now())
+  // Снято с публикации из-за блокировки владельца — вернётся при разблокировке
+  hiddenByBlock Boolean     @default(false)
 
   userId     Int
   categoryId Int
@@ -317,6 +336,10 @@ model ListingImage {
   // pending — ждёт фонового повтора, failed — попытки исчерпаны
   plateBlur      String  @default("none")
   plateBlurTries Int     @default(0)
+  // Водяной знак: done — нанесён; pending — видео ждёт обработки в фоне, failed — обработка не удалась
+  // (в обоих случаях видео покупателям не показывается); none — загружено до появления водяных знаков
+  // (обрабатывается скриптом scripts/watermark-existing.js)
+  watermark      String  @default("none")
 
   listing Listing @relation(fields: [listingId], references: [id])
 }

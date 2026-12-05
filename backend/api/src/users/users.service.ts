@@ -5,7 +5,7 @@ import { PUBLIC_LEGAL_SELECT } from './legal/legal.service';
 
 const PROFILE_SELECT = {
   id: true, email: true, name: true, phone: true, avatarUrl: true, role: true, locale: true,
-  createdAt: true, cityId: true, city: true, ...PUBLIC_LEGAL_SELECT,
+  createdAt: true, cityId: true, city: true, isVerifiedSeller: true, ...PUBLIC_LEGAL_SELECT,
 } as const;
 
 @Injectable()
@@ -47,10 +47,12 @@ export class UsersService {
       where: { id: userId },
       select: {
         id: true, name: true, phone: true, avatarUrl: true, createdAt: true, cityId: true, city: true,
-        ...PUBLIC_LEGAL_SELECT,
+        isVerifiedSeller: true, isBlocked: true, ...PUBLIC_LEGAL_SELECT,
       },
     });
-    if (!user) throw new NotFoundException('User not found');
-    return user;
+    // Профиль заблокированного пользователя не показываем
+    if (!user || user.isBlocked) throw new NotFoundException('User not found');
+    const { isBlocked: _blocked, ...profile } = user;
+    return profile;
   }
 }
