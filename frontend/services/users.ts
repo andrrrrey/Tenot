@@ -5,6 +5,8 @@ import type { AccountType, LegalInput, LegalProfile } from '@/lib/legal';
 export type PublicLegal = {
   accountType?: AccountType;
   legalProfile?: { name: string } | null;
+  /** «Проверенный продавец» (п. 2.14) */
+  isVerifiedSeller?: boolean;
 };
 
 export type UserProfile = {

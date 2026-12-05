@@ -21,6 +21,7 @@ import { ListingStats } from '@/components/ListingStats';
 import { useT } from '@/i18n/I18nProvider';
 import { categoryName, fieldLabel, formatDate, formatNumber, formatPhone, formatPrice, optionLabel } from '@/lib/format';
 import { AccountTypeBadge } from '@/components/LegalProfileForm';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { TranslateButton, useListingTranslation } from '@/components/ListingTranslation';
 import { RealEstateTour } from '@/components/RealEstateTour';
 
@@ -410,6 +411,7 @@ export default function ListingPage() {
                 <div style={{ fontWeight: 600, fontSize: 15, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                   {sellerName}
                   <AccountTypeBadge type={listing.user?.accountType} />
+                  <VerifiedBadge verified={listing.user?.isVerifiedSeller} />
                 </div>
                 <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
                   {listing.user?.legalProfile?.name || t('listing.seller')}

@@ -1,6 +1,17 @@
 import type { Messages } from "./ru";
 
 export const en: Messages = {
+  "api.accountBlocked": "Account blocked",
+  "auth.blocked": "Your account has been blocked by the administration.",
+  "auth.blockedReason": "Your account has been blocked by the administration. Reason: {reason}",
+  "seller.verified": "Verified seller",
+  "seller.verifiedHint": "This seller has been verified by Tenot",
+  "captcha.title": "Confirm you are not a robot",
+  "captcha.text": "Too many listings have been opened from your address. Please pass the check to continue.",
+  "captcha.cancel": "Cancel",
+  "captcha.fakeButton": "I'm not a robot",
+  "captcha.failed": "Check failed, please try again",
+  "captcha.loadError": "Could not load the captcha. Check your connection and try again.",
   "api.forbidden": "You don't have permission for this action",
   "api.unauthorized": "Authorization required",
   "api.unreachable": "Could not reach the API server",

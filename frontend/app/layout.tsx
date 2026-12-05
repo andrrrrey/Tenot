@@ -6,6 +6,7 @@ import { translate } from "@/i18n/translate";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AuthProvider } from "@/components/AuthProvider";
+import { CaptchaProvider } from "@/components/CaptchaProvider";
 import ChatWidget from "@/components/ChatWidget";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { MainContent } from "@/components/MainContent";
@@ -35,6 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
           <ChatWidget />
           <MobileBottomNav />
+          <CaptchaProvider />
         </AuthProvider>
         </I18nProvider>
       </body>

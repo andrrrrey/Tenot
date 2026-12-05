@@ -4,7 +4,7 @@ import { useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { setAuthErrorHandler, clearAuthErrorHandler, ApiError } from "@/lib/api";
-import { me } from "@/services/auth";
+import { logout as logoutRequest, me } from "@/services/auth";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const user = useStore((s) => s.user);
@@ -12,10 +12,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useStore((s) => s.logout);
   const router = useRouter();
 
+  /** Черный список (п. 2.14): выход из аккаунта и сообщение о блокировке на странице входа. */
+  const handleBlocked = useCallback(
+    (reason?: string | null) => {
+      logout();
+      void logoutRequest().catch(() => undefined);
+      const qs = new URLSearchParams({ error: "blocked" });
+      if (reason) qs.set("reason", reason);
+      router.push(`/login?${qs.toString()}`);
+    },
+    [logout, router]
+  );
+
   // Обработчик ошибок авторизации
   const handleAuthError = useCallback(
     (error: ApiError) => {
-      if (error.isUnauthorized) {
+      if (error.errorCode === "ACCOUNT_BLOCKED") {
+        handleBlocked(error.data?.reason);
+      } else if (error.isUnauthorized) {
         // A 401 only means "session expired" when the application actually
         // had an authenticated user. Anonymous visitors may legitimately hit
         // optional protected endpoints and must remain on the public page.
@@ -27,7 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         router.push("/?error=forbidden");
       }
     },
-    [user, logout, router]
+    [user, logout, router, handleBlocked]
   );
 
   // Устанавливаем глобальный обработчик ошибок
@@ -41,7 +55,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // через общий me(): запрос склеивается с useMe() в карточках
     me()
       .then((data) => {
-        if (data.user) {
+        if (data.blocked) {
+          setUser(null);
+          handleBlocked(data.blocked.reason);
+        } else if (data.user) {
           setUser({
             id: String(data.user.id),
             name: data.user.name || data.user.email || "",
@@ -55,6 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {
         // Не авторизован - это нормально
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setUser]);
 
   return <>{children}</>;

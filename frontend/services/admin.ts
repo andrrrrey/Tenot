@@ -2,10 +2,22 @@ import { api } from '@/lib/api';
 import type { Listing } from './listings';
 
 export type AdminUser = {
-  id: number; email: string | null; phone?: string | null; name?: string; role: 'USER' | 'ADMIN'; createdAt: string;
+  id: number; email: string | null; phone?: string | null; authPhone?: string | null; name?: string; role: 'USER' | 'ADMIN'; createdAt: string;
   accountType?: 'PERSON' | 'COMPANY' | 'ENTREPRENEUR';
   legalProfile?: { name: string; inn: string } | null;
+  // Черный список (п. 2.14): данные, сохранённые при блокировке
+  isBlocked?: boolean;
+  blockReason?: string | null;
+  blockedAt?: string | null;
+  blockedPhone?: string | null;
+  blockedIpMask?: string | null;
+  // Белый список и «Проверенный продавец»
+  isPartner?: boolean;
+  isVerifiedSeller?: boolean;
 };
+
+/** Фильтр списка: blocked — черный список, partners — белый список, verified — проверенные продавцы. */
+export type AdminUserStatus = '' | 'blocked' | 'partners' | 'verified';
 export type Stats = { users: number; listings: number; chats: number; messages: number; reviews: number; pendingReviews: number };
 
 export type AdminReview = {
@@ -24,7 +36,12 @@ export type AdminReview = {
   listing?: { id: number; title: string } | null;
 };
 
-export const adminGetUsers = () => api.get<AdminUser[]>('/admin/users');
+export const adminGetUsers = (status: AdminUserStatus = '') =>
+  api.get<AdminUser[]>(`/admin/users${status ? `?status=${status}` : ''}`);
+export const adminBlockUser = (id: number, reason: string) => api.patch<AdminUser>(`/admin/users/${id}/block`, { reason });
+export const adminUnblockUser = (id: number) => api.patch<AdminUser>(`/admin/users/${id}/unblock`);
+export const adminSetUserFlags = (id: number, flags: { isPartner?: boolean; isVerifiedSeller?: boolean }) =>
+  api.patch<AdminUser>(`/admin/users/${id}/flags`, flags);
 /** Полные реквизиты компании / ИП пользователя. */
 export const adminGetUserLegal = (id: number) => api.get<Record<string, string | null> | null>(`/admin/users/${id}/legal`);
 export const adminSetUserRole = (id: number, role: AdminUser['role']) =>
