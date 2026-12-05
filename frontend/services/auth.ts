@@ -24,9 +24,36 @@ export async function logout() {
   await fetch('/api/auth/logout', { method: 'POST' });
 }
 
-export async function me(): Promise<{ user: null | { id: number; role: string } }> {
-  const res = await fetch('/api/auth/me', { cache: 'no-store' });
-  return res.json();
+export type MeUser = {
+  id: number;
+  role: string;
+  name?: string | null;
+  email?: string | null;
+  avatarUrl?: string | null;
+};
+
+let meInFlight: Promise<{ user: null | MeUser }> | null = null;
+
+/**
+ * Текущий пользователь. Одновременные вызовы склеиваются в один запрос:
+ * useMe() есть в каждой карточке объявления, и без этого страница слала
+ * десяток одинаковых /api/auth/me разом — часть отсекал лимит nginx (503).
+ * Кэша между запросами нет: после входа/выхода следующий вызов спросит заново.
+ * При сбое (сеть, 5xx) промис отклоняется — «не знаем», а не «не авторизован».
+ */
+export function me(): Promise<{ user: null | MeUser }> {
+  if (!meInFlight) {
+    meInFlight = fetch('/api/auth/me', { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`auth/me: ${res.status}`);
+        const data = await res.json();
+        return { user: data?.user ?? null };
+      })
+      .finally(() => {
+        meInFlight = null;
+      });
+  }
+  return meInFlight;
 }
 
 /** Постоянный идентификатор браузера — для лимитов отправки кодов «с устройства». */

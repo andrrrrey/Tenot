@@ -4,6 +4,7 @@ import { useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { setAuthErrorHandler, clearAuthErrorHandler, ApiError } from "@/lib/api";
+import { me } from "@/services/auth";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const user = useStore((s) => s.user);
@@ -37,14 +38,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Загружаем пользователя при старте
   useEffect(() => {
-    fetch("/api/auth/me")
-      .then((res) => res.json())
+    // через общий me(): запрос склеивается с useMe() в карточках
+    me()
       .then((data) => {
         if (data.user) {
           setUser({
             id: String(data.user.id),
             name: data.user.name || data.user.email || "",
-            role: data.user.role,
+            role: data.user.role as "USER" | "ADMIN",
             avatarUrl: data.user.avatarUrl || null,
           });
         } else {

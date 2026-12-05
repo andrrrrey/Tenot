@@ -13,6 +13,9 @@ export function useMe() {
       .then((r) => {
         if (alive) setUser(r.user);
       })
+      .catch(() => {
+        // сбой запроса — оставляем user = null, как и раньше
+      })
       .finally(() => {
         if (alive) setLoading(false);
       });
