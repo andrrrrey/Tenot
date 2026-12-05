@@ -876,6 +876,106 @@ class AppLocalizationsRu extends AppLocalizations {
   String get today => 'Сегодня';
 
   @override
+  String get tourAddPlan => 'Добавить план';
+
+  @override
+  String get tourAddRoom => 'Добавить комнату';
+
+  @override
+  String get tourAfterSave =>
+      'Недвижимость: план и 360°-панорамы комнат добавляются после сохранения — кнопкой «План и 360° комнат» на странице объявления.';
+
+  @override
+  String get tourDeletePlan => 'Удалить план';
+
+  @override
+  String get tourDeletePlanQ =>
+      'Удалить план? Комнаты останутся, но точки на этом плане пропадут.';
+
+  @override
+  String get tourEdit => 'План и 360° комнат';
+
+  @override
+  String get tourEditIntro =>
+      'Загрузите план квартиры или дома и панорамы комнат: готовую сферическую панораму 2:1 (360°-камера, «Фотосфера») или снимите комнату прямо здесь. Затем поставьте комнаты на план.';
+
+  @override
+  String get tourHint => 'Нажмите на точку на плане, чтобы осмотреть комнату';
+
+  @override
+  String get tourNext => 'Следующая';
+
+  @override
+  String get tourNoRooms => 'Комнат пока нет';
+
+  @override
+  String get tourOnPlan => 'на плане';
+
+  @override
+  String tourPlanN(int n) {
+    return 'План $n';
+  }
+
+  @override
+  String get tourPlanTitle => 'Название плана';
+
+  @override
+  String get tourPrev => 'Предыдущая';
+
+  @override
+  String get tourRoomCaptureHint =>
+      'Встаньте в центр комнаты и не сдвигайтесь. Поворачивайте только телефон, держа его вертикально, и наводите круг в центре экрана на белые точки — снимки делаются сами.';
+
+  @override
+  String tourRoomDeleteQ(String name) {
+    return 'Удалить комнату «$name»?';
+  }
+
+  @override
+  String get tourRoomEmpty => 'Нет панорамы';
+
+  @override
+  String get tourRoomFailed => 'Ошибка склейки';
+
+  @override
+  String get tourRoomName => 'Название комнаты';
+
+  @override
+  String get tourRoomPanorama => 'Панорама комнаты';
+
+  @override
+  String get tourRoomPlace => 'Поставить на план';
+
+  @override
+  String tourRoomPlacing(String name) {
+    return 'Коснитесь плана, где находится «$name»';
+  }
+
+  @override
+  String get tourRoomProcessing => 'Склеивается…';
+
+  @override
+  String get tourRoomReady => 'Готово';
+
+  @override
+  String get tourRoomReadyTitle => 'Панорама комнаты готова';
+
+  @override
+  String get tourRoomRename => 'Переименовать';
+
+  @override
+  String get tourRoomShoot => 'Снять';
+
+  @override
+  String get tourRoomUnplace => 'Убрать с плана';
+
+  @override
+  String get tourRoomUpload => 'Загрузить панораму';
+
+  @override
+  String get tourTitle => 'План и 360° по комнатам';
+
+  @override
   String get translateError => 'Не удалось перевести. Попробуйте позже.';
 
   @override

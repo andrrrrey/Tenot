@@ -252,6 +252,34 @@ class Api {
 
   Future<void> deleteListingMedia(int id, int mediaId) => delete('/listings/$id/media/$mediaId');
 
+  // ── 360°-тур по недвижимости (п. 2.7) ──────────────────────────────────
+  Future<ListingTour> listingTour(int id) async => ListingTour.fromJson(await get('/listings/$id/tour'));
+
+  Future<TourPlan> uploadTourPlan(int id, String path, {String? title}) async => TourPlan.fromJson(
+      await upload('/listings/$id/tour/plans', 'file', [path], fields: {if (title != null && title.isNotEmpty) 'title': title}));
+
+  Future<void> updateTourPlan(int id, int planId, {String? title}) =>
+      patch('/listings/$id/tour/plans/$planId', {'title': title});
+
+  Future<void> deleteTourPlan(int id, int planId) => delete('/listings/$id/tour/plans/$planId');
+
+  /// Новая комната; [panoramaPath] — готовая панорама 2:1 (можно добавить позже или снять).
+  Future<TourRoom> createTourRoom(int id, String name, {String? panoramaPath}) async => TourRoom.fromJson(
+      await upload('/listings/$id/tour/rooms', 'panorama', [?panoramaPath], fields: {'name': name}));
+
+  /// Поля: name, planId (null — убрать с плана), x, y (0..1).
+  Future<TourRoom> updateTourRoom(int id, int roomId, Map<String, dynamic> data) async =>
+      TourRoom.fromJson(await patch('/listings/$id/tour/rooms/$roomId', data));
+
+  Future<TourRoom> setTourRoomPanorama(int id, int roomId, String path) async =>
+      TourRoom.fromJson(await upload('/listings/$id/tour/rooms/$roomId/panorama', 'panorama', [path]));
+
+  Future<void> deleteTourRoom(int id, int roomId) => delete('/listings/$id/tour/rooms/$roomId');
+
+  /// Склейка комнаты из снимков, загруженных через [uploadInteriorShots].
+  Future<void> commitTourRoom(int id, int roomId, String uploadId, List<Map<String, double>> shots) =>
+      post('/listings/$id/tour/rooms/$roomId/commit', {'uploadId': uploadId, 'shots': shots});
+
   // ── Автоперевод объявлений (п. 2.9) ───────────────────────────────────
   bool? _translationEnabled;
 

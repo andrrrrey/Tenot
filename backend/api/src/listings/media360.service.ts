@@ -12,6 +12,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { removeMediaFolder, SPIN_ROOT_DIR } from './media360.paths';
 import { InteriorShot, PanoramaStitchService } from './panorama-stitch.service';
 import { PlateBlurService } from './plate-blur.service';
+import { INTERIOR_TARGET, StitchTarget } from './tour.util';
 
 export { SPIN_ROOT_DIR } from './media360.paths';
 /**
@@ -210,6 +211,28 @@ export class Media360Service {
     if (!isTransportCategory(listing?.category?.templateKey)) {
       throw new BadRequestException('Панорама салона доступна только для объявлений из раздела «Транспорт»');
     }
+    const existing = await this.prisma.listing360.findUnique({
+      where: { listingId_kind: { listingId, kind: 'interior' } },
+    });
+    if (existing?.status === 'processing') {
+      throw new ConflictException('Панорама ещё склеивается, подождите пару минут');
+    }
+    const work = this.prepareStitchWork(listingId, uploadId, shots, hfov, INTERIOR_TARGET);
+
+    await this.prisma.listing360.upsert({
+      where: { listingId_kind: { listingId, kind: 'interior' } },
+      create: { listingId, kind: 'interior', frames: [], previewUrl: '', status: 'processing' },
+      update: { status: 'processing', error: null },
+    });
+    this.stitch.enqueue(listingId, work, INTERIOR_TARGET);
+    return { status: 'processing' };
+  }
+
+  /**
+   * Проверка углов снимков и перенос загруженной партии в рабочую папку склейки цели
+   * (салон или комната тура). Возвращает папку, которую надо поставить в очередь.
+   */
+  prepareStitchWork(listingId: number, uploadId: string, shots: unknown, hfov: unknown, target: StitchTarget) {
     if (!Array.isArray(shots) || shots.length < INTERIOR_MIN_SHOTS || shots.length > INTERIOR_MAX_SHOTS) {
       throw new BadRequestException(`Нужно от ${INTERIOR_MIN_SHOTS} до ${INTERIOR_MAX_SHOTS} снимков`);
     }
@@ -222,35 +245,21 @@ export class Media360Service {
     const fov = hfov === undefined || hfov === null ? undefined : Number(hfov);
     if (fov !== undefined && !(fov >= 20 && fov <= 140)) throw new BadRequestException('Некорректный hfov');
 
-    const existing = await this.prisma.listing360.findUnique({
-      where: { listingId_kind: { listingId, kind: 'interior' } },
-    });
-    if (existing?.status === 'processing') {
-      throw new ConflictException('Панорама ещё склеивается, подождите пару минут');
-    }
-
     const tmp = spinTmpDir(listingId, uploadId, 'interior');
     const byIndex = new Map(this.listFrames(tmp).map((f) => [f.index, f.name]));
     for (let i = 0; i < poses.length; i++) {
       if (!byIndex.has(i)) throw new BadRequestException(`Не хватает снимка №${i + 1}`);
     }
 
-    PanoramaStitchService.removeWorkDirs(listingId);
-    const work = PanoramaStitchService.newWorkDir(listingId);
+    PanoramaStitchService.removeWorkDirs(listingId, target);
+    const work = PanoramaStitchService.newWorkDir(listingId, target);
     for (let i = 0; i < poses.length; i++) {
       const name = byIndex.get(i)!;
       renameSync(join(tmp, name), join(work, name));
     }
     rmSync(tmp, { recursive: true, force: true });
-    writeFileSync(join(work, 'shots.json'), JSON.stringify({ shots: poses, hfov: fov }));
-
-    await this.prisma.listing360.upsert({
-      where: { listingId_kind: { listingId, kind: 'interior' } },
-      create: { listingId, kind: 'interior', frames: [], previewUrl: '', status: 'processing' },
-      update: { status: 'processing', error: null },
-    });
-    this.stitch.enqueue(listingId, work);
-    return { status: 'processing' };
+    writeFileSync(join(work, 'shots.json'), JSON.stringify({ shots: poses, hfov: fov, target }));
+    return work;
   }
 
   async deleteInterior(listingId: number, userId: number) {
@@ -264,7 +273,7 @@ export class Media360Service {
     ]);
     if (row) removeMediaFolder(row.frames);
     // Если склейка ещё идёт — её результат будет отброшен (строки уже нет), папку она удалит сама.
-    if (!this.stitch.isBusy(listingId)) PanoramaStitchService.removeWorkDirs(listingId);
+    if (!this.stitch.isBusy(listingId)) PanoramaStitchService.removeWorkDirs(listingId, INTERIOR_TARGET);
     return { deleted: true };
   }
 
@@ -285,6 +294,12 @@ export class Media360Service {
   async removeAllFiles(listingId: number) {
     const rows = await this.prisma.listing360.findMany({ where: { listingId } });
     rows.forEach((r) => removeMediaFolder(r.frames));
+    const [plans, rooms] = await Promise.all([
+      this.prisma.listingPlan.findMany({ where: { listingId }, select: { url: true } }),
+      this.prisma.listingRoom.findMany({ where: { listingId }, select: { panoramaUrl: true } }),
+    ]);
+    plans.forEach((p) => removeMediaFolder([p.url]));
+    rooms.forEach((r) => r.panoramaUrl && removeMediaFolder([r.panoramaUrl]));
     PanoramaStitchService.removeWorkDirs(listingId);
   }
 

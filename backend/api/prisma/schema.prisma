@@ -195,6 +195,7 @@ model Listing {
   viewsCount  Int           @default(0)
   has360      Boolean       @default(false)
   hasInterior Boolean       @default(false)
+  hasTour     Boolean       @default(false)
   createdAt   DateTime      @default(now())
 
   userId     Int
@@ -218,6 +219,8 @@ model Listing {
   attributes   ListingAttribute[]
   media360     Listing360[]
   translations ListingTranslation[]
+  tourPlans    ListingPlan[]
+  tourRooms    ListingRoom[]
 
   // Выдача: активные опубликованные объявления, фильтр «только с 360°»
   @@index([status, isActive, has360])
@@ -240,6 +243,49 @@ model Listing360 {
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@unique([listingId, kind])
+}
+
+/// План помещения (этаж) для 360°-тура по недвижимости.
+model ListingPlan {
+  id        Int      @id @default(autoincrement())
+  listingId Int
+  url       String
+  width     Int
+  height    Int
+  title     String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  listing Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  rooms   ListingRoom[]
+
+  @@index([listingId])
+}
+
+/// Точка тура: комната со сферической панорамой 2:1 и (необязательно) позицией на плане (x, y — доли 0..1).
+model ListingRoom {
+  id          Int      @id @default(autoincrement())
+  listingId   Int
+  planId      Int?
+  name        String
+  x           Float?
+  y           Float?
+  panoramaUrl String?
+  previewUrl  String?
+  width       Int?
+  height      Int?
+  /// upload — готовый файл; stitched — склеено на сервере из снимков приложения
+  source      String   @default("upload")
+  /// processing | ready | failed | empty (комната создана, панорамы ещё нет)
+  status      String   @default("empty")
+  error       String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  listing Listing      @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  plan    ListingPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  @@index([listingId])
 }
 
 model ListingAttribute {

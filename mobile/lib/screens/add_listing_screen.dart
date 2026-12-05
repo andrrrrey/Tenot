@@ -45,6 +45,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
   late String? _categoryName = _e?.category?.name;
   late bool _hasCarFilter = _e?.categoryHasCarFilter ?? false;
   late bool _isTransport = _e?.isTransport ?? false;
+  late bool _isRealEstate = _e?.isRealEstate ?? false;
   late int? _cityId = _e?.city?.id ?? context.read<Session>().user?.city?.id;
   late String? _cityName = _e?.city?.name ?? context.read<Session>().user?.city?.name;
   late int? _carMakeId = _e?.carMakeId;
@@ -292,6 +293,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
                       _categoryName = o.category.name;
                       _hasCarFilter = o.category.hasCarFilter;
                       _isTransport = o.category.isTransport;
+                      _isRealEstate = isRealEstateTemplateKey(o.category.templateKey);
                       if (!_isTransport) _interiorShots = null;
                       _fields = [];
                       _attrs.clear();
@@ -603,6 +605,10 @@ class _AddListingScreenState extends State<AddListingScreen> {
           onAction: _captureInterior,
           onRemove: interiorShots == null ? null : () => setState(() => _interiorShots = null),
         ),
+      ],
+      if (_isRealEstate) ...[
+        const SizedBox(height: 10),
+        Text(context.l10n.tourAfterSave, style: T.mutedText.copyWith(fontSize: 12.5)),
       ],
       const SizedBox(height: 12),
     ]);

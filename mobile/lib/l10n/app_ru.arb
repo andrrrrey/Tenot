@@ -413,6 +413,57 @@
   "to": "до",
   "toListing": "К объявлению",
   "today": "Сегодня",
+  "tourAddPlan": "Добавить план",
+  "tourAddRoom": "Добавить комнату",
+  "tourAfterSave": "Недвижимость: план и 360°-панорамы комнат добавляются после сохранения — кнопкой «План и 360° комнат» на странице объявления.",
+  "tourDeletePlan": "Удалить план",
+  "tourDeletePlanQ": "Удалить план? Комнаты останутся, но точки на этом плане пропадут.",
+  "tourEdit": "План и 360° комнат",
+  "tourEditIntro": "Загрузите план квартиры или дома и панорамы комнат: готовую сферическую панораму 2:1 (360°-камера, «Фотосфера») или снимите комнату прямо здесь. Затем поставьте комнаты на план.",
+  "tourHint": "Нажмите на точку на плане, чтобы осмотреть комнату",
+  "tourNext": "Следующая",
+  "tourNoRooms": "Комнат пока нет",
+  "tourOnPlan": "на плане",
+  "tourPlanN": "План {n}",
+  "@tourPlanN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tourPlanTitle": "Название плана",
+  "tourPrev": "Предыдущая",
+  "tourRoomCaptureHint": "Встаньте в центр комнаты и не сдвигайтесь. Поворачивайте только телефон, держа его вертикально, и наводите круг в центре экрана на белые точки — снимки делаются сами.",
+  "tourRoomDeleteQ": "Удалить комнату «{name}»?",
+  "@tourRoomDeleteQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tourRoomEmpty": "Нет панорамы",
+  "tourRoomFailed": "Ошибка склейки",
+  "tourRoomName": "Название комнаты",
+  "tourRoomPanorama": "Панорама комнаты",
+  "tourRoomPlace": "Поставить на план",
+  "tourRoomPlacing": "Коснитесь плана, где находится «{name}»",
+  "@tourRoomPlacing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tourRoomProcessing": "Склеивается…",
+  "tourRoomReady": "Готово",
+  "tourRoomReadyTitle": "Панорама комнаты готова",
+  "tourRoomRename": "Переименовать",
+  "tourRoomShoot": "Снять",
+  "tourRoomUnplace": "Убрать с плана",
+  "tourRoomUpload": "Загрузить панораму",
+  "tourTitle": "План и 360° по комнатам",
   "translateError": "Не удалось перевести. Попробуйте позже.",
   "translateLoading": "Переводим…",
   "translateMachineNote": "Машинный перевод",

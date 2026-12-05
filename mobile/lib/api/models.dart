@@ -170,6 +170,8 @@ class Listing {
   final String? preview360;
   /// Есть панорама салона 360°.
   final bool hasInterior;
+  /// Есть 360°-тур по комнатам (недвижимость).
+  final bool hasTour;
   /// Превью панорамы салона; сама панорама — через Api.media360.
   final String? previewInterior;
   /// Шаблон категории — по нему видно раздел «Транспорт» (там доступна съёмка салона).
@@ -207,6 +209,7 @@ class Listing {
         has360 = j['has360'] == true,
         preview360 = _preview(j['media360'], 'spin'),
         hasInterior = j['hasInterior'] == true,
+        hasTour = j['hasTour'] == true,
         previewInterior = _preview(j['media360'], 'interior'),
         categoryTemplateKey = j['category'] is Map ? j['category']['templateKey'] as String? : null;
 
@@ -222,6 +225,9 @@ class Listing {
 
   /// Раздел «Транспорт» — там доступна панорама салона (как isTransportCategory на сервере).
   bool get isTransport => isTransportTemplateKey(categoryTemplateKey);
+
+  /// Раздел «Недвижимость» — доступен 360°-тур (план + панорамы комнат).
+  bool get isRealEstate => isRealEstateTemplateKey(categoryTemplateKey);
 
   bool get isDraft => status == 'DRAFT';
 
@@ -267,6 +273,9 @@ class Category {
 
 /// Как isTransportCategory в backend/api/src/listings/media360.service.ts.
 bool isTransportTemplateKey(String? k) => k != null && (k == 'root:TRANSPORT' || k.startsWith('transport:'));
+
+/// Как isRealEstateCategory в backend/api/src/listings/tour.util.ts.
+bool isRealEstateTemplateKey(String? k) => k != null && (k == 'root:REAL_ESTATE' || k.startsWith('real_estate:'));
 
 class CategoryField {
   final int id;
@@ -536,6 +545,88 @@ class ListingTranslation {
       sourceLang: m['sourceLang'] as String?,
       title: '${m['title'] ?? ''}',
       description: '${m['description'] ?? ''}',
+    );
+  }
+}
+
+// ── 360°-тур по недвижимости ───────────────────────────────────────────────
+
+/// План помещения (этаж).
+class TourPlan {
+  const TourPlan({required this.id, required this.url, required this.width, required this.height, this.title});
+  final int id;
+  final String url;
+  final int width;
+  final int height;
+  final String? title;
+
+  double get aspect => height > 0 ? width / height : 1;
+
+  factory TourPlan.fromJson(Map<String, dynamic> j) => TourPlan(
+        id: _int(j['id']),
+        url: '${j['url'] ?? ''}',
+        width: _int(j['width']),
+        height: _int(j['height']),
+        title: j['title'] as String?,
+      );
+}
+
+/// Комната тура: панорама 2:1 и (необязательно) точка на плане (x, y — доли 0..1).
+class TourRoom {
+  const TourRoom({
+    required this.id,
+    required this.name,
+    this.planId,
+    this.x,
+    this.y,
+    this.panoramaUrl,
+    this.previewUrl,
+    this.status = 'empty',
+    this.error,
+  });
+  final int id;
+  final String name;
+  final int? planId;
+  final double? x;
+  final double? y;
+  final String? panoramaUrl;
+  final String? previewUrl;
+  /// empty | processing | ready | failed
+  final String status;
+  final String? error;
+
+  bool get isReady => status == 'ready' && panoramaUrl != null;
+  bool get isProcessing => status == 'processing';
+  bool get isFailed => status == 'failed';
+  bool get isPlaced => planId != null && x != null && y != null;
+
+  factory TourRoom.fromJson(Map<String, dynamic> j) => TourRoom(
+        id: _int(j['id']),
+        name: '${j['name'] ?? ''}',
+        planId: _intN(j['planId']),
+        x: (j['x'] as num?)?.toDouble(),
+        y: (j['y'] as num?)?.toDouble(),
+        panoramaUrl: j['panoramaUrl'] as String?,
+        previewUrl: j['previewUrl'] as String?,
+        status: '${j['status'] ?? 'empty'}',
+        error: j['error'] as String?,
+      );
+}
+
+class ListingTour {
+  const ListingTour({this.plans = const [], this.rooms = const [], this.editable = false});
+  final List<TourPlan> plans;
+  final List<TourRoom> rooms;
+  final bool editable;
+
+  List<TourRoom> get readyRooms => rooms.where((r) => r.isReady).toList();
+
+  factory ListingTour.fromJson(dynamic j) {
+    final m = j is Map<String, dynamic> ? j : const <String, dynamic>{};
+    return ListingTour(
+      plans: (m['plans'] as List? ?? []).whereType<Map<String, dynamic>>().map(TourPlan.fromJson).toList(),
+      rooms: (m['rooms'] as List? ?? []).whereType<Map<String, dynamic>>().map(TourRoom.fromJson).toList(),
+      editable: m['editable'] == true,
     );
   }
 }

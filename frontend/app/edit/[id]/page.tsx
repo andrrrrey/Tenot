@@ -18,7 +18,8 @@ import { CitySearchPopup } from "@/components/CitySearchPopup";
 import { MediaUpload, type ExistingMedia, type NewMediaFile } from "@/components/MediaUpload";
 import { CategorySelect } from "@/components/CategorySelect";
 import { DynamicAttributeFields } from "@/components/DynamicCategoryFields";
-import { categoryHasAutoProfile } from "@/lib/categoryTree";
+import { categoryHasAutoProfile, categoryHasRealEstateProfile } from "@/lib/categoryTree";
+import { TourEditor } from "@/components/TourEditor";
 import { useT } from "@/i18n/I18nProvider";
 
 export default function EditPage() {
@@ -133,6 +134,7 @@ export default function EditPage() {
   const selectedCategoryHasCarFilter = useMemo(() => {
     return !!categoryId && categoryHasAutoProfile(categories, Number(categoryId));
   }, [categoryId, categories]);
+  const isRealEstate = !!categoryId && categoryHasRealEstateProfile(categories, Number(categoryId));
 
   const canSave = useMemo(() => {
     return (
@@ -572,10 +574,24 @@ export default function EditPage() {
               }}
               newCoverIndex={newCoverIndex}
             />
-            <div className="app-only-hint">
-              {t("form.appOnly360")}
-            </div>
+            {!isRealEstate && (
+              <div className="app-only-hint">
+                {t("form.appOnly360")}
+              </div>
+            )}
           </div>
+
+          {isRealEstate && listingLoaded && (
+            <>
+              <hr style={{ margin: 0 }} />
+              <div>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
+                  {t("tour.edit.title")}
+                </label>
+                <TourEditor listingId={Number(id)} />
+              </div>
+            </>
+          )}
 
           <hr style={{ margin: 0 }} />
 

@@ -21,7 +21,10 @@ class InteriorShot {
 ///
 /// Возвращает через `Navigator.pop` снимки в порядке съёмки или `null`.
 class InteriorCaptureScreen extends StatefulWidget {
-  const InteriorCaptureScreen({super.key});
+  const InteriorCaptureScreen({super.key, this.roomName});
+
+  /// Съёмка комнаты 360°-тура (недвижимость) — другие заголовок и подсказка.
+  final String? roomName;
 
   @override
   State<InteriorCaptureScreen> createState() => _InteriorCaptureScreenState();
@@ -293,10 +296,11 @@ class _InteriorCaptureScreenState extends State<InteriorCaptureScreen> with Widg
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(context.l10n.interior360, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              Text(widget.roomName ?? context.l10n.interior360,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
               Text(
-                context.l10n.interiorHint,
+                widget.roomName != null ? context.l10n.tourRoomCaptureHint : context.l10n.interiorHint,
                 style: const TextStyle(fontSize: 13, height: 1.35),
               ),
               const SizedBox(height: 12),

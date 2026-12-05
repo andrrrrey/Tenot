@@ -36,6 +36,8 @@ export type Listing = {
   has360?: boolean;
   /** Есть панорама салона 360°. */
   hasInterior?: boolean;
+  /** Есть 360°-тур по комнатам (недвижимость). */
+  hasTour?: boolean;
   /** Сводка 360° (только превью; кадры и панорама — через getListing360). */
   media360?: { kind: 'spin' | 'interior'; previewUrl: string; status?: string }[];
 };
@@ -231,3 +233,51 @@ export function isTranslationEnabled(): Promise<boolean> {
     });
   return translationStatus;
 }
+
+// ── 360°-тур по недвижимости: планы и комнаты-панорамы ─────────────────────
+export type TourPlan = { id: number; url: string; width: number; height: number; title: string | null; order: number };
+export type TourRoom = {
+  id: number;
+  planId: number | null;
+  name: string;
+  /** Точка на плане — доли ширины/высоты 0..1. */
+  x: number | null;
+  y: number | null;
+  panoramaUrl: string | null;
+  previewUrl: string | null;
+  source: 'upload' | 'stitched';
+  status: 'empty' | 'processing' | 'ready' | 'failed';
+  error: string | null;
+  order: number;
+};
+export type ListingTour = { plans: TourPlan[]; rooms: TourRoom[]; editable: boolean };
+
+export const getListingTour = (id: number) => api.get<ListingTour>(`/listings/${id}/tour`);
+
+export const uploadTourPlan = (id: number, file: File, title?: string) => {
+  const fd = new FormData();
+  fd.append('file', file);
+  if (title) fd.append('title', title);
+  return api.upload<TourPlan>(`/listings/${id}/tour/plans`, fd);
+};
+export const updateTourPlan = (id: number, planId: number, data: { title?: string | null; order?: number }) =>
+  api.patch<TourPlan>(`/listings/${id}/tour/plans/${planId}`, data);
+export const deleteTourPlan = (id: number, planId: number) => api.del(`/listings/${id}/tour/plans/${planId}`);
+
+export const createTourRoom = (id: number, name: string, panorama?: File | null) => {
+  const fd = new FormData();
+  fd.append('name', name);
+  if (panorama) fd.append('panorama', panorama);
+  return api.upload<TourRoom>(`/listings/${id}/tour/rooms`, fd);
+};
+export const updateTourRoom = (
+  id: number,
+  roomId: number,
+  data: { name?: string; planId?: number | null; x?: number | null; y?: number | null; order?: number },
+) => api.patch<TourRoom>(`/listings/${id}/tour/rooms/${roomId}`, data);
+export const setTourRoomPanorama = (id: number, roomId: number, panorama: File) => {
+  const fd = new FormData();
+  fd.append('panorama', panorama);
+  return api.upload<TourRoom>(`/listings/${id}/tour/rooms/${roomId}/panorama`, fd);
+};
+export const deleteTourRoom = (id: number, roomId: number) => api.del(`/listings/${id}/tour/rooms/${roomId}`);

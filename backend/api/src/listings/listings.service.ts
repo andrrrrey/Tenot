@@ -189,7 +189,7 @@ export class ListingsService {
       andConditions.push({ OR: [{ cityId: cityFilter }, { allCities: true }] });
     }
     if (filters.only360) {
-      andConditions.push({ OR: [{ has360: true }, { hasInterior: true }] });
+      andConditions.push({ OR: [{ has360: true }, { hasInterior: true }, { hasTour: true }] });
     }
     const listings = await this.prisma.listing.findMany({
       where: {

@@ -18,6 +18,13 @@ export function findCategory(categories: Category[], id: number): Category | nul
   return null;
 }
 
+/** Недвижимость: план и 360°-панорамы комнат. */
+export function categoryHasRealEstateProfile(categories: Category[], id: number) {
+  const category = findCategory(categories, id);
+  const key = category?.templateKey ?? '';
+  return category?.filterProfile === 'REAL_ESTATE' || key === 'root:REAL_ESTATE' || key.startsWith('real_estate:');
+}
+
 export function categoryHasAutoProfile(categories: Category[], id: number) {
   const category = findCategory(categories, id);
   return category?.filterProfile === 'AUTO' || !!category?.hasCarFilter;

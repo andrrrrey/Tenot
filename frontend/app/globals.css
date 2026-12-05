@@ -1027,3 +1027,38 @@ hr {
     transition: none;
   }
 }
+
+/* ── 360°-тур по недвижимости ─────────────────────────────────────────── */
+.tour-plan { user-select: none; }
+.tour-dot {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 26px; height: 26px; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 3px solid #fff; background: var(--brand); box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+.tour-dot::after {
+  content: ""; position: absolute; inset: -7px; border-radius: 50%;
+  border: 2px solid var(--brand); opacity: .45; animation: tour-pulse 1.8s ease-out infinite;
+}
+.tour-dot span {
+  position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px);
+  background: rgba(17, 24, 39, .85); color: #fff; font-size: 11.5px; font-weight: 600;
+  padding: 2px 7px; border-radius: 6px; white-space: nowrap; pointer-events: none;
+}
+.tour-dot.active { background: #f59e0b; }
+@keyframes tour-pulse { from { transform: scale(.7); opacity: .6; } to { transform: scale(1.4); opacity: 0; } }
+.tour-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.tour-thumb {
+  flex: 0 0 160px; border: 1px solid var(--line, #e5e7eb); border-radius: 10px; padding: 0;
+  background: #fff; overflow: hidden; cursor: pointer; text-align: left;
+}
+.tour-thumb img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+.tour-thumb span { display: block; padding: 6px 8px; font-size: 13px; font-weight: 600; }
+.tour-modal {
+  position: fixed; inset: 0; z-index: 2000; background: #0b1120; /* выше плавающего чата (1000–1001) */
+  display: flex; flex-direction: column;
+}
+.tour-modal-bar, .tour-modal-rooms {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fff;
+}
+.tour-modal-body { flex: 1; position: relative; min-height: 0; }
+.tour-modal-body .pano360-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

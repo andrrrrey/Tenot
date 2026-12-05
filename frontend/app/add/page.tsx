@@ -11,7 +11,7 @@ import { MediaUpload, type NewMediaFile } from "@/components/MediaUpload";
 import { IconPlus, IconCheck } from "@/components/Icons";
 import { CategorySelect } from "@/components/CategorySelect";
 import { DynamicAttributeFields } from "@/components/DynamicCategoryFields";
-import { categoryHasAutoProfile } from "@/lib/categoryTree";
+import { categoryHasAutoProfile, categoryHasRealEstateProfile } from "@/lib/categoryTree";
 import { useT } from "@/i18n/I18nProvider";
 import { formatPrice } from "@/lib/format";
 
@@ -72,6 +72,7 @@ export default function AddPage() {
   const selectedCategoryHasCarFilter = useMemo(() => {
     return !!categoryId && categoryHasAutoProfile(categories, Number(categoryId));
   }, [categoryId, categories]);
+  const isRealEstate = !!categoryId && categoryHasRealEstateProfile(categories, Number(categoryId));
 
   // Reset car fields when switching to non-car category
   useEffect(() => {
@@ -413,7 +414,7 @@ export default function AddPage() {
               newCoverIndex={newCoverIndex}
             />
             <div className="app-only-hint">
-              {t("form.appOnly360")}
+              {isRealEstate ? t("tour.edit.afterPublish") : t("form.appOnly360")}
             </div>
           </div>
 

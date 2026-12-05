@@ -877,6 +877,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get today => 'Today';
 
   @override
+  String get tourAddPlan => 'Add plan';
+
+  @override
+  String get tourAddRoom => 'Add room';
+
+  @override
+  String get tourAfterSave =>
+      'Real estate: add a floor plan and 360° room panoramas after saving — via “Floor plan & 360° rooms” on the listing page.';
+
+  @override
+  String get tourDeletePlan => 'Delete plan';
+
+  @override
+  String get tourDeletePlanQ =>
+      'Delete the plan? Rooms stay, but their points on this plan are removed.';
+
+  @override
+  String get tourEdit => 'Floor plan & 360° rooms';
+
+  @override
+  String get tourEditIntro =>
+      'Upload a floor plan and room panoramas: a ready 2:1 spherical panorama (360° camera, Photo Sphere) or shoot the room right here. Then place the rooms on the plan.';
+
+  @override
+  String get tourHint => 'Tap a point on the plan to look around the room';
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourNoRooms => 'No rooms yet';
+
+  @override
+  String get tourOnPlan => 'on plan';
+
+  @override
+  String tourPlanN(int n) {
+    return 'Plan $n';
+  }
+
+  @override
+  String get tourPlanTitle => 'Plan name';
+
+  @override
+  String get tourPrev => 'Previous';
+
+  @override
+  String get tourRoomCaptureHint =>
+      'Stand in the middle of the room and do not move. Turn only the phone, holding it upright, and aim the circle in the center at the white dots — shots are taken automatically.';
+
+  @override
+  String tourRoomDeleteQ(String name) {
+    return 'Delete room “$name”?';
+  }
+
+  @override
+  String get tourRoomEmpty => 'No panorama';
+
+  @override
+  String get tourRoomFailed => 'Stitching failed';
+
+  @override
+  String get tourRoomName => 'Room name';
+
+  @override
+  String get tourRoomPanorama => 'Room panorama';
+
+  @override
+  String get tourRoomPlace => 'Place on plan';
+
+  @override
+  String tourRoomPlacing(String name) {
+    return 'Tap the plan where “$name” is';
+  }
+
+  @override
+  String get tourRoomProcessing => 'Stitching…';
+
+  @override
+  String get tourRoomReady => 'Ready';
+
+  @override
+  String get tourRoomReadyTitle => 'Room panorama is ready';
+
+  @override
+  String get tourRoomRename => 'Rename';
+
+  @override
+  String get tourRoomShoot => 'Shoot';
+
+  @override
+  String get tourRoomUnplace => 'Remove from plan';
+
+  @override
+  String get tourRoomUpload => 'Upload panorama';
+
+  @override
+  String get tourTitle => 'Floor plan & 360° rooms';
+
+  @override
   String get translateError => 'Translation failed. Please try again later.';
 
   @override

@@ -17,6 +17,8 @@ import 'capture360/spin_review_screen.dart';
 import 'chat_thread_screen.dart';
 import '../l10n/l10n.dart';
 import '../widgets/listing_translation.dart';
+import '../widgets/realty_tour_card.dart';
+import 'tour_editor_screen.dart';
 import '../widgets/phone_field.dart';
 import 'legal_profile_screen.dart';
 
@@ -40,6 +42,8 @@ class _ListingScreenState extends State<ListingScreen> {
   /// Статус панорамы салона (склеивается / ошибка) — только для владельца.
   Interior360? _interior;
   bool _publishing = false;
+  /// Меняется после правки тура — карточка тура перечитывает данные.
+  int _tourVersion = 0;
 
   @override
   void initState() {
@@ -280,6 +284,10 @@ class _ListingScreenState extends State<ListingScreen> {
                       if (l.hasInterior && l.previewInterior != null) ...[
                         const SizedBox(height: 14),
                         _interiorCard(l),
+                      ],
+                      if (l.hasTour) ...[
+                        const SizedBox(height: 14),
+                        RealtyTourCard(key: ValueKey('tour-${l.id}-$_tourVersion'), listingId: l.id),
                       ],
                       const SizedBox(height: 14),
                       _main(l),
@@ -529,6 +537,22 @@ class _ListingScreenState extends State<ListingScreen> {
                 onPressed: () => _delete360(l),
                 child: Text(context.l10n.deleteSpin),
               ),
+            if (l.isRealEstate) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('edit-tour'),
+                onPressed: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => TourEditorScreen(listingId: l.id)),
+                  );
+                  if (!mounted) return;
+                  setState(() => _tourVersion++);
+                  _load();
+                },
+                icon: const Icon(Icons.panorama_photosphere, size: 18),
+                label: Text(context.l10n.tourEdit),
+              ),
+            ],
             if (l.isTransport) ...[
               if (_interior?.isProcessing == true)
                 _StatusNote(icon: Icons.hourglass_top, text: context.l10n.interiorStitching),

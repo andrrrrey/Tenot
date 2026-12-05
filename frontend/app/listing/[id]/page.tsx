@@ -22,6 +22,7 @@ import { useT } from '@/i18n/I18nProvider';
 import { categoryName, fieldLabel, formatDate, formatNumber, formatPhone, formatPrice, optionLabel } from '@/lib/format';
 import { AccountTypeBadge } from '@/components/LegalProfileForm';
 import { TranslateButton, useListingTranslation } from '@/components/ListingTranslation';
+import { RealEstateTour } from '@/components/RealEstateTour';
 
 // 360°-модули — отдельные чанки: грузятся, только когда блок приближается к экрану (п. 2.13)
 const Spin360Viewer = dynamic(() => import('@/components/Spin360Viewer').then((m) => m.Spin360Viewer), {
@@ -185,6 +186,15 @@ export default function ListingPage() {
               <div style={{ marginTop: 16 }}>
                 <LazyMount placeholder={<div className="pano360" />}>
                   <Panorama360 listingId={listing.id} previewUrl={interiorPreview} />
+                </LazyMount>
+              </div>
+            )}
+
+            {/* 360°-тур по недвижимости: план с точками комнат и панорамы */}
+            {listing.hasTour && (
+              <div style={{ marginTop: 16 }}>
+                <LazyMount placeholder={<div style={{ minHeight: 160 }} />}>
+                  <RealEstateTour listingId={listing.id} />
                 </LazyMount>
               </div>
             )}

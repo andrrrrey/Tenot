@@ -1700,6 +1700,186 @@ abstract class AppLocalizations {
   /// **'Сегодня'**
   String get today;
 
+  /// No description provided for @tourAddPlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить план'**
+  String get tourAddPlan;
+
+  /// No description provided for @tourAddRoom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить комнату'**
+  String get tourAddRoom;
+
+  /// No description provided for @tourAfterSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недвижимость: план и 360°-панорамы комнат добавляются после сохранения — кнопкой «План и 360° комнат» на странице объявления.'**
+  String get tourAfterSave;
+
+  /// No description provided for @tourDeletePlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить план'**
+  String get tourDeletePlan;
+
+  /// No description provided for @tourDeletePlanQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить план? Комнаты останутся, но точки на этом плане пропадут.'**
+  String get tourDeletePlanQ;
+
+  /// No description provided for @tourEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'План и 360° комнат'**
+  String get tourEdit;
+
+  /// No description provided for @tourEditIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузите план квартиры или дома и панорамы комнат: готовую сферическую панораму 2:1 (360°-камера, «Фотосфера») или снимите комнату прямо здесь. Затем поставьте комнаты на план.'**
+  String get tourEditIntro;
+
+  /// No description provided for @tourHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите на точку на плане, чтобы осмотреть комнату'**
+  String get tourHint;
+
+  /// No description provided for @tourNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующая'**
+  String get tourNext;
+
+  /// No description provided for @tourNoRooms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комнат пока нет'**
+  String get tourNoRooms;
+
+  /// No description provided for @tourOnPlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'на плане'**
+  String get tourOnPlan;
+
+  /// No description provided for @tourPlanN.
+  ///
+  /// In ru, this message translates to:
+  /// **'План {n}'**
+  String tourPlanN(int n);
+
+  /// No description provided for @tourPlanTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название плана'**
+  String get tourPlanTitle;
+
+  /// No description provided for @tourPrev.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущая'**
+  String get tourPrev;
+
+  /// No description provided for @tourRoomCaptureHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Встаньте в центр комнаты и не сдвигайтесь. Поворачивайте только телефон, держа его вертикально, и наводите круг в центре экрана на белые точки — снимки делаются сами.'**
+  String get tourRoomCaptureHint;
+
+  /// No description provided for @tourRoomDeleteQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить комнату «{name}»?'**
+  String tourRoomDeleteQ(String name);
+
+  /// No description provided for @tourRoomEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет панорамы'**
+  String get tourRoomEmpty;
+
+  /// No description provided for @tourRoomFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка склейки'**
+  String get tourRoomFailed;
+
+  /// No description provided for @tourRoomName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название комнаты'**
+  String get tourRoomName;
+
+  /// No description provided for @tourRoomPanorama.
+  ///
+  /// In ru, this message translates to:
+  /// **'Панорама комнаты'**
+  String get tourRoomPanorama;
+
+  /// No description provided for @tourRoomPlace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поставить на план'**
+  String get tourRoomPlace;
+
+  /// No description provided for @tourRoomPlacing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Коснитесь плана, где находится «{name}»'**
+  String tourRoomPlacing(String name);
+
+  /// No description provided for @tourRoomProcessing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Склеивается…'**
+  String get tourRoomProcessing;
+
+  /// No description provided for @tourRoomReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get tourRoomReady;
+
+  /// No description provided for @tourRoomReadyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Панорама комнаты готова'**
+  String get tourRoomReadyTitle;
+
+  /// No description provided for @tourRoomRename.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать'**
+  String get tourRoomRename;
+
+  /// No description provided for @tourRoomShoot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снять'**
+  String get tourRoomShoot;
+
+  /// No description provided for @tourRoomUnplace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать с плана'**
+  String get tourRoomUnplace;
+
+  /// No description provided for @tourRoomUpload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить панораму'**
+  String get tourRoomUpload;
+
+  /// No description provided for @tourTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'План и 360° по комнатам'**
+  String get tourTitle;
+
   /// No description provided for @translateError.
   ///
   /// In ru, this message translates to:

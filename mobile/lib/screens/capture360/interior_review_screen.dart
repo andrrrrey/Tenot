@@ -17,8 +17,11 @@ import '../../l10n/l10n.dart';
 /// Без [listingId] (объявление ещё не создано) снимки не отправляются — возвращается
 /// [SpinReviewResult.accepted], а загрузку делает форма объявления после сохранения.
 class InteriorReviewScreen extends StatefulWidget {
-  const InteriorReviewScreen({super.key, this.listingId, required this.shots});
+  const InteriorReviewScreen({super.key, this.listingId, required this.shots, this.roomId});
   final int? listingId;
+
+  /// Комната 360°-тура (недвижимость): склейка идёт в неё, а не в панораму салона.
+  final int? roomId;
   final List<InteriorShot> shots;
 
   @override
@@ -54,9 +57,16 @@ class _InteriorReviewScreenState extends State<InteriorReviewScreen> {
       _sent = 0;
     });
     try {
-      await uploadInterior(api, listingId, widget.shots, onProgress: (n) {
+      void progress(int n) {
         if (mounted) setState(() => _sent = n);
-      });
+      }
+
+      final roomId = widget.roomId;
+      if (roomId != null) {
+        await uploadRoom(api, listingId, roomId, widget.shots, onProgress: progress);
+      } else {
+        await uploadInterior(api, listingId, widget.shots, onProgress: progress);
+      }
       if (!mounted) return;
       setState(() => _stage = _Stage.stitching);
       _startPolling();
@@ -72,15 +82,23 @@ class _InteriorReviewScreenState extends State<InteriorReviewScreen> {
     final api = context.read<Session>().api;
     _poll = Timer.periodic(_pollEvery, (t) async {
       try {
-        final interior = (await api.media360(widget.listingId!)).interior;
+        final ({bool processing, bool failed, String? error})? st;
+        if (widget.roomId != null) {
+          final rooms = (await api.listingTour(widget.listingId!)).rooms;
+          final room = rooms.where((r) => r.id == widget.roomId).firstOrNull;
+          st = room == null ? null : (processing: room.isProcessing, failed: room.isFailed, error: room.error);
+        } else {
+          final interior = (await api.media360(widget.listingId!)).interior;
+          st = interior == null ? null : (processing: interior.isProcessing, failed: interior.isFailed, error: interior.error);
+        }
         if (!mounted) return;
-        if (interior == null || interior.isFailed) {
+        if (st == null || st.failed) {
           t.cancel();
           setState(() {
             _stage = _Stage.failed;
-            _error = interior?.error ?? context.l10n.stitchFailed;
+            _error = st?.error ?? context.l10n.stitchFailed;
           });
-        } else if (!interior.isProcessing) {
+        } else if (!st.processing) {
           t.cancel();
           setState(() => _stage = _Stage.done);
         }
@@ -97,7 +115,7 @@ class _InteriorReviewScreenState extends State<InteriorReviewScreen> {
     return PopScope(
       canPop: _stage != _Stage.uploading,
       child: Scaffold(
-        appBar: AppBar(title: Text(context.l10n.interior360)),
+        appBar: AppBar(title: Text(widget.roomId != null ? context.l10n.tourRoomPanorama : context.l10n.interior360)),
         body: ListView(
           padding: const EdgeInsets.all(14),
           children: [
@@ -152,7 +170,7 @@ class _InteriorReviewScreenState extends State<InteriorReviewScreen> {
                 ),
               _Stage.done => _Status(
                   icon: const Icon(Icons.check_circle, color: Color(0xFF16A34A), size: 40),
-                  title: context.l10n.interiorReadyTitle,
+                  title: widget.roomId != null ? context.l10n.tourRoomReadyTitle : context.l10n.interiorReadyTitle,
                   text: context.l10n.interiorReadyText,
                   action: FilledButton(
                     onPressed: () => Navigator.of(context).pop(SpinReviewResult.uploaded),

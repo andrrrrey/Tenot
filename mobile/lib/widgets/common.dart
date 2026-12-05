@@ -219,7 +219,7 @@ class ListingCard extends StatelessWidget {
                   children: [
                     NetImage(l.coverUrl),
                     Positioned(top: 8, right: 8, child: FavButton(listingId: l.id, size: 32)),
-                    if (l.has360 || l.hasInterior)
+                    if (l.has360 || l.hasInterior || l.hasTour)
                       Positioned(
                         left: 8,
                         bottom: 8,
