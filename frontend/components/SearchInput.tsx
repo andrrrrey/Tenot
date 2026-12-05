@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSearchSuggestions } from "@/services/listings";
+import { useT } from "@/i18n/I18nProvider";
 
 const HISTORY_KEY = "search_history";
 const MAX_HISTORY = 10;
@@ -47,7 +48,8 @@ type Props = {
   inputStyle?: React.CSSProperties;
 };
 
-export function SearchInput({ value, onChange, onSubmit, placeholder = "Поиск...", style, inputStyle }: Props) {
+export function SearchInput({ value, onChange, onSubmit, placeholder, style, inputStyle }: Props) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
   const [apiSuggestions, setApiSuggestions] = useState<string[]>([]);
@@ -153,12 +155,12 @@ export function SearchInput({ value, onChange, onSubmit, placeholder = "Поис
         >
           {!value.trim() && (
             <div style={{ padding: "8px 12px 4px", fontSize: 11, fontWeight: 600, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              Недавние поиски
+              {t("search.recent")}
             </div>
           )}
           {value.trim() && items.some((i) => i.kind === "listing") && items.some((i) => i.kind === "history") && (
             <div style={{ padding: "6px 12px 2px", fontSize: 11, fontWeight: 600, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              История
+              {t("search.history")}
             </div>
           )}
           {items.map((item, idx) => {
@@ -168,7 +170,7 @@ export function SearchInput({ value, onChange, onSubmit, placeholder = "Поис
               <div key={`${item.kind}-${item.text}`}>
                 {showDivider && (
                   <div style={{ padding: "6px 12px 2px", fontSize: 11, fontWeight: 600, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.05em", borderTop: "1px solid var(--line-solid)", marginTop: 4 }}>
-                    Варианты
+                    {t("search.suggestions")}
                   </div>
                 )}
                 <div

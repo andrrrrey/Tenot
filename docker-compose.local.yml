@@ -21,6 +21,12 @@ services:
     environment:
       DATABASE_URL: postgresql://tenot:tenot@db:5432/tenot
       JWT_SECRET: ${JWT_SECRET:-dev_secret}
+      # Ключи внешних сервисов (Yandex Cloud и др.) задаются в админке: «Настройки и ключи».
+      # Переменные ниже — необязательный запасной вариант, если в админке значение не задано.
+      SETTINGS_ENCRYPTION_KEY: ${SETTINGS_ENCRYPTION_KEY:-}
+      TRANSLATE_PROVIDER: ${TRANSLATE_PROVIDER:-}
+      YANDEX_TRANSLATE_API_KEY: ${YANDEX_TRANSLATE_API_KEY:-}
+      YANDEX_FOLDER_ID: ${YANDEX_FOLDER_ID:-}
       # Тестовый вход по телефону: код всегда 1234, SMS не отправляются
       SMS_PROVIDER: console
       OTP_TEST_CODE: ${OTP_TEST_CODE:-1234}

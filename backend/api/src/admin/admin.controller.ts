@@ -13,6 +13,11 @@ export class AdminController {
     return this.service.getUsers();
   }
 
+  @Get('users/:id/legal')
+  userLegal(@Param('id') id: string) {
+    return this.service.getUserLegal(+id);
+  }
+
   @Patch('users/:id/role')
   setRole(@Param('id') id: string, @Body('role') role: 'USER' | 'ADMIN') {
     return this.service.setUserRole(+id, role);

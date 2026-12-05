@@ -9,6 +9,7 @@ import '../state/session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/pickers.dart';
+import '../l10n/l10n.dart';
 
 /// Поиск и фильтры — как app/search/SearchClient.tsx.
 class SearchScreen extends StatefulWidget {
@@ -110,7 +111,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       _f.search = v;
                       _load();
                     },
-                    decoration: const InputDecoration(hintText: 'Поиск...', prefixIcon: Icon(Icons.search, size: 20)),
+                    decoration: InputDecoration(hintText: context.l10n.searchHint, prefixIcon: const Icon(Icons.search, size: 20)),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -178,14 +179,14 @@ class _SearchScreenState extends State<SearchScreen> {
     }
     if (_f.cityName != null) add(_f.cityName!, () => _f..cityId = null..cityName = null);
     if (_f.minPrice != null || _f.maxPrice != null) {
-      add('${_f.minPrice != null ? 'от ${_f.minPrice} ' : ''}${_f.maxPrice != null ? 'до ${_f.maxPrice} ' : ''}₽',
+      add('${_f.minPrice != null ? '${context.l10n.priceFrom('${_f.minPrice}')} ' : ''}${_f.maxPrice != null ? '${context.l10n.priceTo('${_f.maxPrice}')} ' : ''}₽',
           () => _f..minPrice = null..maxPrice = null);
     }
     if (_f.carMakeName != null) {
       add('${_f.carMakeName}${_f.carModelName != null ? ' ${_f.carModelName}' : ''}',
           () => _f..carMakeId = null..carMakeName = null..carModelId = null..carModelName = null);
     }
-    final total = _items == null ? '' : 'Найдено: ${_items!.length}';
+    final total = _items == null ? '' : context.l10n.foundCount(_items!.length);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -213,8 +214,8 @@ class _SearchScreenState extends State<SearchScreen> {
         pad(SliverToBoxAdapter(
           child: EmptyState(
             icon: Icons.search_off_rounded,
-            title: 'Ничего не найдено',
-            text: 'Попробуйте изменить запрос или фильтры',
+            title: context.l10n.nothingFound,
+            text: context.l10n.tryChangeQuery,
             action: _correction == null
                 ? null
                 : TextButton(
@@ -223,7 +224,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       _f.search = _correction!;
                       _load();
                     },
-                    child: Text('Возможно, вы имели в виду: «$_correction»'),
+                    child: Text(context.l10n.didYouMean(_correction!)),
                   ),
           ),
         ))
@@ -264,18 +265,18 @@ class _FiltersSheetState extends State<FiltersSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(children: [
-                const Expanded(child: Text('Фильтры', style: T.h2)),
+                Expanded(child: Text(context.l10n.filters, style: T.h2)),
                 TextButton(
                   onPressed: () => Navigator.pop(context, ListingFilter()),
-                  child: const Text('Сбросить'),
+                  child: Text(context.l10n.reset),
                 ),
               ]),
               const SizedBox(height: 8),
               Labeled(
-                'Категория',
+                context.l10n.category,
                 SelectField(
                   value: f.categoryName,
-                  hint: 'Все категории',
+                  hint: context.l10n.allCategories,
                   onTap: () async {
                     final o = await pickCategory(context, api);
                     if (o == null) return;
@@ -300,10 +301,10 @@ class _FiltersSheetState extends State<FiltersSheet> {
                 ),
               ),
               Labeled(
-                'Город',
+                context.l10n.city,
                 SelectField(
                   value: f.cityName,
-                  hint: 'Все города',
+                  hint: context.l10n.allCities,
                   onTap: () async {
                     final c = await pickCity(context, api);
                     if (c == null) return;
@@ -318,14 +319,14 @@ class _FiltersSheetState extends State<FiltersSheet> {
                 ),
               ),
               Labeled(
-                'Цена, ₽',
+                context.l10n.priceRub,
                 Row(children: [
                   Expanded(
                     child: TextField(
                       controller: _min,
                       keyboardType: TextInputType.number,
                       inputFormatters: digits,
-                      decoration: const InputDecoration(hintText: 'от'),
+                      decoration: InputDecoration(hintText: context.l10n.from),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -334,17 +335,17 @@ class _FiltersSheetState extends State<FiltersSheet> {
                       controller: _max,
                       keyboardType: TextInputType.number,
                       inputFormatters: digits,
-                      decoration: const InputDecoration(hintText: 'до'),
+                      decoration: InputDecoration(hintText: context.l10n.to),
                     ),
                   ),
                 ]),
               ),
               if (f.categoryHasCarFilter || f.carMakeId != null) ...[
                 Labeled(
-                  'Марка автомобиля',
+                  context.l10n.carMakeFull,
                   SelectField(
                     value: f.carMakeName,
-                    hint: 'Любая марка',
+                    hint: context.l10n.anyMake,
                     onTap: () async {
                       final m = await pickCarMake(context, api);
                       if (m == null) return;
@@ -363,10 +364,10 @@ class _FiltersSheetState extends State<FiltersSheet> {
                 ),
                 if (f.carMakeId != null)
                   Labeled(
-                    'Модель',
+                    context.l10n.carModel,
                     SelectField(
                       value: f.carModelName,
-                      hint: 'Любая модель',
+                      hint: context.l10n.anyModel,
                       onTap: () async {
                         final m = await pickCarModel(context, api, f.carMakeId!);
                         if (m == null) return;
@@ -380,14 +381,14 @@ class _FiltersSheetState extends State<FiltersSheet> {
                     ),
                   ),
                 Labeled(
-                  'Год выпуска',
+                  context.l10n.yearOfManufacture,
                   Row(children: [
                     Expanded(
                       child: TextField(
                         controller: _yFrom,
                         keyboardType: TextInputType.number,
                         inputFormatters: digits,
-                        decoration: const InputDecoration(hintText: 'с'),
+                        decoration: InputDecoration(hintText: context.l10n.yearFrom),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -396,7 +397,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
                         controller: _yTo,
                         keyboardType: TextInputType.number,
                         inputFormatters: digits,
-                        decoration: const InputDecoration(hintText: 'по'),
+                        decoration: InputDecoration(hintText: context.l10n.yearTo),
                       ),
                     ),
                   ]),
@@ -412,7 +413,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
                     ..carYearTo = _int(_yTo);
                   Navigator.pop(context, f);
                 },
-                child: const Text('Показать объявления'),
+                child: Text(context.l10n.showListings),
               ),
             ],
           ),

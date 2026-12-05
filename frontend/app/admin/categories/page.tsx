@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRequireRole } from '@/hooks/useRequireRole';
 import {
   createCategory, createCategoryField, deleteCategory, deleteCategoryField,
-  getCategories, getCategoryFields, syncCategoryTemplates, updateCategoryField,
+  getCategories, getCategoryFields, syncCategoryTemplates, updateCategoryField, updateCategoryNameEn,
   updateCategoryImage, type Category, type CategoryField,
 } from '@/services/categories';
 import { findCategory, flattenCategories } from '@/lib/categoryTree';
@@ -25,11 +25,12 @@ function branchSize(category: Category): number {
 }
 
 function CategoryRow({
-  category, depth, expanded, searching, onToggle, onFields, onImage, onDelete,
+  category, depth, expanded, searching, onToggle, onFields, onImage, onDelete, onNameEn,
 }: {
   category: Category; depth: number; expanded: Set<number>; searching: boolean;
   onToggle: (id: number) => void; onFields: (id: number) => void;
   onImage: (category: Category, file?: File) => void; onDelete: (category: Category) => void;
+  onNameEn: (category: Category) => void;
 }) {
   const hasChildren = !!category.children?.length;
   const open = searching || expanded.has(category.id);
@@ -42,6 +43,7 @@ function CategoryRow({
         </button>
         <div className="category-tree-name">
           <span>{category.name}</span>
+          {category.nameEn && <span className="muted" style={{ fontSize: 12 }}>EN: {category.nameEn}</span>}
           <span className={`category-kind-badge ${category.templateKey ? 'system' : 'custom'}`}>
             {category.hasCarFilter || category.filterProfile === 'AUTO'
               ? 'Авто'
@@ -51,6 +53,7 @@ function CategoryRow({
         </div>
         <div className="category-tree-actions">
           <button className="btn" onClick={() => onFields(category.id)}>Поля</button>
+          <button className="btn" title="Название для английской версии сайта" onClick={() => onNameEn(category)}>EN</button>
           <label className="btn">Фото<input hidden type="file" accept="image/*"
             onChange={(event) => onImage(category, event.target.files?.[0])} /></label>
           <button className="btn category-delete" onClick={() => onDelete(category)}>Удалить</button>
@@ -58,7 +61,8 @@ function CategoryRow({
       </div>
       {open && category.children?.map((child) => (
         <CategoryRow key={child.id} category={child} depth={depth + 1} expanded={expanded}
-          searching={searching} onToggle={onToggle} onFields={onFields} onImage={onImage} onDelete={onDelete} />
+          searching={searching} onToggle={onToggle} onFields={onFields} onImage={onImage} onDelete={onDelete}
+          onNameEn={onNameEn} />
       ))}
     </>
   );
@@ -128,6 +132,14 @@ export default function AdminCategories() {
     catch (value) { showError(value); }
   };
 
+  const changeNameEn = async (category: Category) => {
+    const value = prompt(`Название «${category.name}» на английском (пусто — убрать):`, category.nameEn || '');
+    if (value === null) return;
+    setError('');
+    try { await updateCategoryNameEn(category.id, value.trim()); await reload(); }
+    catch (value) { showError(value); }
+  };
+
   const remove = async (category: Category) => {
     const size = branchSize(category);
     const system = !!category.templateKey;
@@ -167,6 +179,15 @@ export default function AdminCategories() {
         value={(field.options || []).join(', ')} onChange={(e) => changeLocalField(field.id, {
           options: e.target.value.split(',').map((value) => value.trim()).filter(Boolean),
         })} />
+      <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <input className="input" style={{ flex: 1, minWidth: 180 }} placeholder="Название (EN)"
+          value={field.labelEn || ''} onChange={(e) => changeLocalField(field.id, { labelEn: e.target.value })} />
+        <input className="input" style={{ flex: 2, minWidth: 220 }} disabled={!['SELECT', 'MULTISELECT'].includes(field.type)}
+          placeholder="Варианты (EN) через запятую — в том же порядке"
+          value={(field.optionsEn || []).join(', ')} onChange={(e) => changeLocalField(field.id, {
+            optionsEn: e.target.value.split(',').map((value) => value.trim()).filter(Boolean),
+          })} />
+      </div>
       <div className="category-field-flags">
         <label><input type="checkbox" checked={field.required} onChange={(e) => changeLocalField(field.id, { required: e.target.checked })} /> Обязательное</label>
         <label><input type="checkbox" checked={field.showInForm} onChange={(e) => changeLocalField(field.id, { showInForm: e.target.checked })} /> В объявлении</label>
@@ -233,7 +254,7 @@ export default function AdminCategories() {
         <div style={{ marginTop: 12 }}>
           {visibleItems.map((category) => <CategoryRow key={category.id} category={category} depth={0} expanded={expanded}
             searching={!!query.trim()} onToggle={(id) => setExpanded((current) => { const next = new Set(current); next.has(id) ? next.delete(id) : next.add(id); return next; })}
-            onFields={loadFields} onImage={changeImage} onDelete={remove} />)}
+            onFields={loadFields} onImage={changeImage} onDelete={remove} onNameEn={changeNameEn} />)}
           {!visibleItems.length && <div className="muted" style={{ padding: 18, textAlign: 'center' }}>Категории не найдены</div>}
         </div>
       </div>

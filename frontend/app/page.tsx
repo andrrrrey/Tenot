@@ -4,8 +4,13 @@ import { FreshList } from "@/components/FreshList";
 import { RecommendedList } from "@/components/RecommendedList";
 import { HeroSlider } from "@/components/HeroSlider";
 import { Hero360Slide } from "@/components/Hero360Slide";
+import { getServerLocale } from "@/i18n/server";
+import { translate } from "@/i18n/translate";
+import type { MessageKey } from "@/i18n/messages";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const locale = await getServerLocale();
+  const t = (key: MessageKey) => translate(locale, key);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
 
@@ -14,14 +19,14 @@ export default function HomePage() {
         <div className="grid" style={{ alignItems: "center", position: "relative" }}>
           <div className="hero-main" style={{ gridColumn: "span 7" }}>
             <div className="badge" style={{ marginBottom: 16 }}>
-              объявления без лишнего
+              {t("home.badge")}
             </div>
             <h1 className="h1">
-              Найди или продай<br />
-              <span style={{ color: "var(--brand)" }}>быстро</span> и просто
+              {t("home.titleA")}<br />
+              <span style={{ color: "var(--brand)" }}>{t("home.titleFast")}</span> {t("home.titleB")}
             </h1>
             <p className="muted" style={{ marginTop: 14, marginBottom: 0, fontSize: 15, lineHeight: 1.7, maxWidth: 480 }}>
-              Размести объявление за минуту или найди нужное — без перегруза и лишних шагов.
+              {t("home.lead")}
             </p>
           </div>
 
@@ -36,12 +41,12 @@ export default function HomePage() {
               boxShadow: "var(--shadow-sm)",
             }}
           >
-            <div className="h2" style={{ marginBottom: 16 }}>Как это работает</div>
+            <div className="h2" style={{ marginBottom: 16 }}>{t("home.how")}</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {[
-                { num: "1", text: "Выбираешь категорию и город" },
-                { num: "2", text: "Добавляешь фото и цену" },
-                { num: "3", text: "Публикуешь — покупатели видят сразу" },
+                { num: "1", text: t("home.step1") },
+                { num: "2", text: t("home.step2") },
+                { num: "3", text: t("home.step3") },
               ].map((step) => (
                 <div key={step.num} style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
                   <div
@@ -71,7 +76,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <Hero360Slide />
+        <Hero360Slide locale={locale} />
       </HeroSlider>
 
       {/* Categories section */}
@@ -84,10 +89,10 @@ export default function HomePage() {
             marginBottom: 16,
           }}
         >
-          <h2 className="h2">Категории</h2>
+          <h2 className="h2">{t("home.categories")}</h2>
           {/* На мобильном категории — горизонтальная лента, поэтому даём переход ко всем */}
           <Link className="cats-all-link" href="/categories" style={{ color: "var(--brand)", fontWeight: 600, fontSize: 14 }}>
-            Все категории
+            {t("home.allCategories")}
           </Link>
           <style>{`
             .cats-all-link { display: none; }
@@ -100,12 +105,12 @@ export default function HomePage() {
       {/* Fresh listings section */}
       <section>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <h2 className="h2">Свежие объявления</h2>
+          <h2 className="h2">{t("home.fresh")}</h2>
         </div>
         <FreshList />
         <div style={{ textAlign: "center", marginTop: 20 }}>
           <Link className="btn" href="/search" style={{ fontSize: 14, padding: "12px 28px" }}>
-            Посмотреть все объявления
+            {t("home.seeAll")}
           </Link>
         </div>
       </section>

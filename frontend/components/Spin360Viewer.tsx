@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getListing360 } from "@/services/listings";
+import { useT } from "@/i18n/I18nProvider";
 
 type Props = {
   listingId: number;
@@ -20,6 +21,7 @@ const FULL_TURN_SHARE = 1;
  */
 export function Spin360Viewer({ listingId, previewUrl }: Props) {
   const [phase, setPhase] = useState<Phase>("idle");
+  const { t } = useT();
   const [frames, setFrames] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(0);
   const [index, setIndex] = useState(0);
@@ -110,7 +112,7 @@ export function Spin360Viewer({ listingId, previewUrl }: Props) {
       className="spin360"
       tabIndex={phase === "ready" ? 0 : -1}
       role={phase === "ready" ? "slider" : undefined}
-      aria-label="Обзор 360°"
+      aria-label={t("spin.label")}
       aria-valuemin={phase === "ready" ? 1 : undefined}
       aria-valuemax={phase === "ready" ? total : undefined}
       aria-valuenow={phase === "ready" ? index + 1 : undefined}
@@ -124,7 +126,7 @@ export function Spin360Viewer({ listingId, previewUrl }: Props) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
-        alt="Обзор 360°"
+        alt={t("spin.label")}
         draggable={false}
         className="spin360-img"
         loading={phase === "idle" ? "lazy" : undefined}
@@ -139,7 +141,7 @@ export function Spin360Viewer({ listingId, previewUrl }: Props) {
             <path d="M21 12a9 9 0 1 1-3-6.7" />
             <polyline points="21 3 21 9 15 9" />
           </svg>
-          Смотреть 360°
+          {t("spin.watch")}
         </button>
       )}
 
@@ -148,22 +150,22 @@ export function Spin360Viewer({ listingId, previewUrl }: Props) {
           <div className="spin360-progress">
             <div style={{ width: `${total ? (loaded / total) * 100 : 5}%` }} />
           </div>
-          <span>Загружаем 360°… {total ? `${loaded} / ${total}` : ""}</span>
+          <span>{t("spin.loading")} {total ? `${loaded} / ${total}` : ""}</span>
         </div>
       )}
 
       {phase === "error" && (
         <div className="spin360-overlay">
-          <span>Не удалось загрузить 360°</span>
+          <span>{t("spin.failed")}</span>
           <button type="button" className="btn" onClick={start}>
-            Повторить
+            {t("common.retry")}
           </button>
         </div>
       )}
 
       {phase === "ready" && hint && (
         <div className="spin360-hint" aria-hidden>
-          ⟵ Потяните, чтобы повернуть ⟶
+          {t("spin.hint")}
         </div>
       )}
     </div>

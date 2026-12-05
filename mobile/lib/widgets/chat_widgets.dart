@@ -9,6 +9,7 @@ import '../config.dart';
 import '../state/session.dart';
 import '../theme.dart';
 import 'common.dart';
+import '../l10n/l10n.dart';
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
@@ -21,19 +22,18 @@ String formatChatTime(DateTime d) {
   return today ? formatClock(d) : formatDate(d);
 }
 
-const _monthsGenitive = [
-  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
-];
 
 bool isSameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
 /// Заголовок дня в переписке: «Сегодня», «Вчера», «18 ноября», «18 ноября 2025».
 String formatChatDay(DateTime d, {DateTime? now}) {
   final n = now ?? DateTime.now();
-  if (isSameDay(d, n)) return 'Сегодня';
-  if (isSameDay(d, DateTime(n.year, n.month, n.day - 1))) return 'Вчера';
-  final base = '${d.day} ${_monthsGenitive[d.month - 1]}';
+  final t = L10n.current;
+  if (isSameDay(d, n)) return t.today;
+  if (isSameDay(d, DateTime(n.year, n.month, n.day - 1))) return t.yesterday;
+  final m = t.monthsGenitive.split('|')[d.month - 1];
+  if (L10n.isEn) return d.year == n.year ? '$m ${d.day}' : '$m ${d.day}, ${d.year}';
+  final base = '${d.day} $m';
   return d.year == n.year ? base : '$base ${d.year}';
 }
 
@@ -245,7 +245,7 @@ class _VoicePlayerState extends State<VoicePlayer> {
         unawaited(p.play());
       }
     } catch (e) {
-      if (mounted) showInfo(context, 'Не удалось воспроизвести голосовое сообщение');
+      if (mounted) showInfo(context, context.l10n.voicePlayFailed);
       await _disposePlayer();
       setState(() => _playing = false);
     } finally {

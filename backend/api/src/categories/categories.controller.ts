@@ -91,10 +91,11 @@ export class CategoriesController {
   update(
     @Param('id') id: string,
     @UploadedFile() file: Express.Multer.File,
-    @Body() body: { name?: string; hasCarFilter?: string; filterProfile?: string },
+    @Body() body: { name?: string; nameEn?: string; hasCarFilter?: string; filterProfile?: string },
   ) {
-    const data: { name?: string; imageUrl?: string; hasCarFilter?: boolean; filterProfile?: string } = {};
+    const data: { name?: string; nameEn?: string | null; imageUrl?: string; hasCarFilter?: boolean; filterProfile?: string } = {};
     if (body.name) data.name = body.name;
+    if (body.nameEn !== undefined) data.nameEn = body.nameEn || null;
     if (file) data.imageUrl = `/uploads/categories/${file.filename}`;
     if (body.hasCarFilter !== undefined) data.hasCarFilter = body.hasCarFilter === 'true';
     if (body.filterProfile !== undefined) data.filterProfile = body.filterProfile;

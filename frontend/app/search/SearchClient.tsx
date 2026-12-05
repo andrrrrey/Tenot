@@ -14,10 +14,12 @@ import { useMe } from "@/hooks/useMe";
 import { CategorySelect } from "@/components/CategorySelect";
 import { DynamicCatalogFilters } from "@/components/DynamicCategoryFields";
 import { categoryHasAutoProfile } from "@/lib/categoryTree";
+import { useT } from "@/i18n/I18nProvider";
 
 function TypoSuggestion({ query, onSelect }: { query: string; onSelect: (v: string) => void }) {
   const [correction, setCorrection] = useState<string | null>(null);
   const [checked, setChecked] = useState("");
+  const { t } = useT();
 
   useEffect(() => {
     if (!query.trim() || query === checked) return;
@@ -31,7 +33,7 @@ function TypoSuggestion({ query, onSelect }: { query: string; onSelect: (v: stri
   if (!correction) return null;
   return (
     <div style={{ marginTop: 14, fontSize: 13 }}>
-      Возможно, вы имели в виду:{" "}
+      {t("search.didYouMean")}{" "}
       <button
         className="btn ghost"
         onClick={() => onSelect(correction)}
@@ -46,6 +48,7 @@ function TypoSuggestion({ query, onSelect }: { query: string; onSelect: (v: stri
 export default function SearchClient() {
   const searchParams = useSearchParams();
   const { user } = useMe();
+  const { t, tp } = useT();
   const [listings, setListings] = useState<Listing[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
@@ -171,7 +174,7 @@ export default function SearchClient() {
       getListings(params)
         .then(setListings)
         .catch((e) => {
-          setError(e.message || "Ошибка загрузки объявлений");
+          setError(e.message || t("search.loadError"));
           setListings([]);
         })
         .finally(() => setLoading(false));
@@ -224,40 +227,40 @@ export default function SearchClient() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <div className="h2">Фильтры</div>
+          <div className="h2">{t("search.filters")}</div>
           <button
             className="btn search-filters-toggle"
             onClick={() => setFiltersOpen(v => !v)}
             style={{ display: "none", fontSize: 13, padding: "6px 12px" }}
           >
-            {filtersOpen ? "Скрыть ▲" : "Показать ▼"}
+            {filtersOpen ? t("search.hide") : t("search.show")}
           </button>
         </div>
 
         <div className={`search-filters-body${filtersOpen ? " open" : ""}`} style={{ flexDirection: "column", gap: 14 }}>
           <div>
-            <div className="field-label">Поиск</div>
+            <div className="field-label">{t("search.query")}</div>
             <SearchInput
               value={q}
               onChange={setQ}
               onSubmit={(v) => saveSearchTerm(v)}
-              placeholder="Название товара..."
+              placeholder={t("search.queryPlaceholder")}
             />
           </div>
 
           <div>
-            <div className="field-label">Город</div>
+            <div className="field-label">{t("search.city")}</div>
             <CitySearchPopup
               value={cityId}
               selectedName={cityName}
               onChange={(id, name) => { setCityId(id); setCityName(name); }}
-              placeholder="Все города"
+              placeholder={t("common.allCities")}
             />
           </div>
 
           <div>
-            <div className="field-label">Категория</div>
-            <CategorySelect categories={categories} value={categoryId} emptyLabel="Все категории"
+            <div className="field-label">{t("search.category")}</div>
+            <CategorySelect categories={categories} value={categoryId} emptyLabel={t("search.allCategories")}
               onChange={(value) => { setCategoryId(value); setAttributeFilters({}); }} />
           </div>
 
@@ -276,16 +279,16 @@ export default function SearchClient() {
                 }}
               >
                 <div style={{ fontSize: 12, fontWeight: 700, color: "var(--brand)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                  Параметры авто
+                  {t("search.carParams")}
                 </div>
 
                 <div>
-                  <div className="field-label">Марка</div>
+                  <div className="field-label">{t("search.make")}</div>
                   <select
                     value={carMakeId}
                     onChange={(e) => setCarMakeId(e.target.value)}
                   >
-                    <option value="">Все марки</option>
+                    <option value="">{t("search.allMakes")}</option>
                     {carMakes.map((m) => (
                       <option key={m.id} value={m.id}>{m.name}</option>
                     ))}
@@ -293,13 +296,13 @@ export default function SearchClient() {
                 </div>
 
                 <div>
-                  <div className="field-label">Модель</div>
+                  <div className="field-label">{t("search.model")}</div>
                   <select
                     value={carModelId}
                     onChange={(e) => setCarModelId(e.target.value)}
                     disabled={!carMakeId}
                   >
-                    <option value="">Все модели</option>
+                    <option value="">{t("search.allModels")}</option>
                     {carModels.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.name}{m.generation ? ` (${m.generation})` : ""}
@@ -309,11 +312,11 @@ export default function SearchClient() {
                 </div>
 
                 <div>
-                  <div className="field-label">Год выпуска</div>
+                  <div className="field-label">{t("search.year")}</div>
                   <div style={{ display: "flex", gap: 8 }}>
                     <input
                       className="input"
-                      placeholder="от"
+                      placeholder={t("common.from")}
                       type="number"
                       min={1900}
                       max={new Date().getFullYear()}
@@ -322,7 +325,7 @@ export default function SearchClient() {
                     />
                     <input
                       className="input"
-                      placeholder="до"
+                      placeholder={t("common.to")}
                       type="number"
                       min={1900}
                       max={new Date().getFullYear()}
@@ -336,18 +339,18 @@ export default function SearchClient() {
           )}
 
           <div>
-            <div className="field-label">Цена</div>
+            <div className="field-label">{t("search.price")}</div>
             <div style={{ display: "flex", gap: 8 }}>
               <input
                 className="input"
-                placeholder="от"
+                placeholder={t("common.from")}
                 type="number"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
               />
               <input
                 className="input"
-                placeholder="до"
+                placeholder={t("common.to")}
                 type="number"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
@@ -356,12 +359,12 @@ export default function SearchClient() {
           </div>
 
           <div>
-            <div className="field-label">Сортировка</div>
+            <div className="field-label">{t("search.sort")}</div>
             <select value={sort} onChange={(e) => setSort(e.target.value as ListingSort)}>
-              <option value="relevance">По релевантности</option>
-              <option value="cheap">Сначала дешевле</option>
-              <option value="expensive">Сначала дороже</option>
-              <option value="new">По дате</option>
+              <option value="relevance">{t("search.sort.relevance")}</option>
+              <option value="cheap">{t("search.sort.cheap")}</option>
+              <option value="expensive">{t("search.sort.expensive")}</option>
+              <option value="new">{t("search.sort.new")}</option>
             </select>
           </div>
 
@@ -372,7 +375,7 @@ export default function SearchClient() {
               onChange={(e) => setOnly360(e.target.checked)}
               style={{ width: "auto" }}
             />
-            <span>Только с обзором 360°</span>
+            <span>{t("search.only360")}</span>
           </label>
         </div>
       </aside>
@@ -389,7 +392,7 @@ export default function SearchClient() {
             marginBottom: 16,
           }}
         >
-          <div className="h2">Результаты</div>
+          <div className="h2">{t("search.results")}</div>
           <div
             style={{
               fontSize: 13,
@@ -402,7 +405,7 @@ export default function SearchClient() {
               boxShadow: "var(--shadow-xs)",
             }}
           >
-            {loading ? "Загрузка..." : `${sortedListings.length} объявл.`}
+            {loading ? t("common.loading") : tp("search.count", sortedListings.length)}
           </div>
         </div>
 
@@ -459,8 +462,8 @@ export default function SearchClient() {
                     <path d="M20 20l-3.5-3.5" />
                   </svg>
                 </div>
-                <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 6 }}>Ничего не найдено</div>
-                <div style={{ fontSize: 14 }}>Попробуйте изменить фильтры</div>
+                <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 6 }}>{t("common.nothingFound")}</div>
+                <div style={{ fontSize: 14 }}>{t("search.tryChange")}</div>
                 <TypoSuggestion query={q} onSelect={setQ} />
               </div>
             )}

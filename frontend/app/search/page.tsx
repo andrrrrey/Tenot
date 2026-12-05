@@ -5,7 +5,7 @@ import SearchClient from "./SearchClient";
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="card">Загрузка...</div>}>
+    <Suspense fallback={<div className="card">…</div>}>
       <SearchClient />
     </Suspense>
   );

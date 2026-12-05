@@ -9,6 +9,7 @@ import '../widgets/hero_slider.dart';
 import '../widgets/pickers.dart';
 import 'categories_screen.dart';
 import 'search_screen.dart';
+import '../l10n/l10n.dart';
 
 /// Главная — как app/page.tsx в мобильной вёрстке: шапка с поиском, hero, категории, свежие.
 class HomeScreen extends StatefulWidget {
@@ -99,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _pickCity,
                       icon: const Icon(Icons.place_outlined, size: 16),
-                      label: Text(_cityName ?? 'Все города', maxLines: 1, overflow: TextOverflow.ellipsis),
+                      label: Text(_cityName ?? context.l10n.allCities, maxLines: 1, overflow: TextOverflow.ellipsis),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         alignment: Alignment.centerLeft,
@@ -114,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       textInputAction: TextInputAction.search,
                       onSubmitted: (_) => _search(),
                       decoration: InputDecoration(
-                        hintText: 'Поиск...',
+                        hintText: context.l10n.searchHint,
                         suffixIcon: Padding(
                           padding: const EdgeInsets.all(6),
                           child: Material(
@@ -148,19 +149,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.fromLTRB(14, 28, 14, 0),
                   sliver: SliverToBoxAdapter(
                     child: SectionTitle(
-                      'Категории',
+                      context.l10n.categories,
                       trailing: GestureDetector(
                         onTap: _openAllCategories,
-                        child: const Text('Все категории',
+                        child: Text(context.l10n.allCategories,
                             style: TextStyle(color: T.brand, fontWeight: FontWeight.w600, fontSize: 14)),
                       ),
                     ),
                   ),
                 ),
                 SliverToBoxAdapter(child: _categoriesRow()),
-                const SliverPadding(
+                SliverPadding(
                   padding: EdgeInsets.fromLTRB(14, 28, 14, 0),
-                  sliver: SliverToBoxAdapter(child: SectionTitle('Свежие объявления')),
+                  sliver: SliverToBoxAdapter(child: SectionTitle(context.l10n.freshListings)),
                 ),
                 if (_error != null)
                   SliverPadding(
@@ -176,10 +177,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   )
                 else if (_fresh!.isEmpty)
-                  const SliverPadding(
+                  SliverPadding(
                     padding: EdgeInsets.symmetric(horizontal: 14),
                     sliver: SliverToBoxAdapter(
-                      child: EmptyState(icon: Icons.inbox_outlined, title: 'Пока нет объявлений'),
+                      child: EmptyState(icon: Icons.inbox_outlined, title: context.l10n.noListingsYet),
                     ),
                   )
                 else
@@ -194,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: OutlinedButton(
                         onPressed: _search,
                         style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 28)),
-                        child: const Text('Посмотреть все объявления'),
+                        child: Text(context.l10n.viewAllListings),
                       ),
                     ),
                   ),
@@ -238,19 +239,19 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Badge2('объявления без лишнего'),
+        Badge2(context.l10n.heroBadge),
         const SizedBox(height: 14),
-        const Text.rich(
+        Text.rich(
           TextSpan(children: [
-            TextSpan(text: 'Найди или продай\n'),
-            TextSpan(text: 'быстро', style: TextStyle(color: T.brand)),
-            TextSpan(text: ' и просто'),
+            TextSpan(text: context.l10n.heroTitle1),
+            TextSpan(text: context.l10n.heroTitle2, style: const TextStyle(color: T.brand)),
+            TextSpan(text: context.l10n.heroTitle3),
           ]),
           style: T.h1,
         ),
         const SizedBox(height: 12),
         Text(
-          'Размести объявление за минуту или найди нужное — без перегруза и лишних шагов.',
+          context.l10n.heroText,
           style: T.mutedText.copyWith(fontSize: 14, height: 1.6),
         ),
       ],
@@ -259,10 +260,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Второй слайд: реклама объявлений с панорамой 360°.
   Widget _hero360Slide() {
-    const benefits = [
-      'Продаются быстрее — авто видно со всех сторон',
-      'Снять — пара минут прямо в приложении',
-    ];
+    final benefits = [context.l10n.hero360Benefit1, context.l10n.hero360Benefit2];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -277,10 +275,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 4),
         Text.rich(
-          const TextSpan(children: [
-            TextSpan(text: 'Объявления с '),
-            TextSpan(text: '360°', style: TextStyle(color: T.brand)),
-            TextSpan(text: '\nпродаются быстрее'),
+          TextSpan(children: [
+            TextSpan(text: context.l10n.hero360Title1),
+            const TextSpan(text: '360°', style: TextStyle(color: T.brand)),
+            TextSpan(text: context.l10n.hero360Title2),
           ]),
           style: T.h1.copyWith(fontSize: 22),
         ),

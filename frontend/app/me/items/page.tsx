@@ -5,12 +5,15 @@ import Link from "next/link";
 import { useRequireRole } from "@/hooks/useRequireRole";
 import { getMyListings, toggleListing, deleteListing, getCoverUrl, type Listing } from "@/services/listings";
 import { ListingStats } from "@/components/ListingStats";
+import { useT } from "@/i18n/I18nProvider";
+import { formatPrice, formatTime } from "@/lib/format";
 
 export default function MyItemsPage() {
   const { user, loading: authLoading } = useRequireRole(["USER", "ADMIN"]);
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { t, locale } = useT();
 
   useEffect(() => {
     if (!user) return;
@@ -26,14 +29,13 @@ export default function MyItemsPage() {
         );
       })
       .catch((e) => {
-        setError(e.message || "Ошибка загрузки объявлений");
+        setError(e.message || t("items.loadError"));
       })
       .finally(() => setLoading(false));
   }, [user]);
 
   const handleToggle = async (id: number, currentActive: boolean) => {
-    const action = currentActive ? "скрыть" : "показать";
-    if (!confirm(`Вы уверены, что хотите ${action} объявление?`)) return;
+    if (!confirm(currentActive ? t("items.confirmHide") : t("items.confirmShow"))) return;
 
     try {
       const updated = await toggleListing(id, !currentActive);
@@ -41,31 +43,31 @@ export default function MyItemsPage() {
         prev.map((l) => (l.id === id ? { ...l, isActive: updated.isActive } : l))
       );
     } catch (e: any) {
-      alert(e.message || "Ошибка при изменении статуса");
+      alert(e.message || t("items.statusError"));
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Вы уверены, что хотите удалить это объявление? Это действие необратимо.")) return;
+    if (!confirm(t("items.confirmDelete"))) return;
 
     try {
       await deleteListing(id);
       setListings((prev) => prev.filter((l) => l.id !== id));
     } catch (e: any) {
-      alert(e.message || "Ошибка при удалении объявления");
+      alert(e.message || t("items.deleteError"));
     }
   };
 
   if (authLoading) {
-    return <div className="card">Загрузка...</div>;
+    return <div className="card">{t("common.loading")}</div>;
   }
 
   return (
     <div>
       <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
-        <h1 className="h2">Мои объявления</h1>
+        <h1 className="h2">{t("me.myListings")}</h1>
         <Link className="btn primary" href="/add">
-          Разместить
+          {t("header.post")}
         </Link>
       </div>
 
@@ -78,7 +80,7 @@ export default function MyItemsPage() {
       <div className="my-items-grid" style={{ marginTop: 12 }}>
         {loading ? (
           <div className="card" style={{ gridColumn: "1 / -1" }}>
-            Загрузка объявлений...
+            {t("items.loading")}
           </div>
         ) : (
           <>
@@ -115,10 +117,10 @@ export default function MyItemsPage() {
                     {listing.title}
                   </div>
                   <div style={{ marginTop: 8, fontWeight: 800 }}>
-                    {listing.price.toLocaleString("ru-RU")} ₽
+                    {formatPrice(listing.price, locale)}
                   </div>
                   <div className="muted" style={{ marginTop: 4, fontSize: 12 }}>
-                    {new Date(listing.createdAt).toLocaleString("ru-RU")}
+                    {formatTime(listing.createdAt, locale)}
                   </div>
                   <ListingStats listing={listing} style={{ marginTop: 6 }} />
                 </Link>
@@ -136,7 +138,7 @@ export default function MyItemsPage() {
                       fontSize: 12,
                     }}
                   >
-                    Скрыто
+                    {t("items.hidden")}
                   </div>
                 )}
 
@@ -146,14 +148,14 @@ export default function MyItemsPage() {
                     href={`/edit/${listing.id}`}
                     style={{ flex: "1 1 100%", textAlign: "center", textDecoration: "none" }}
                   >
-                    Редактировать
+                    {t("common.edit")}
                   </Link>
                   <button
                     className="btn"
                     style={{ flex: 1 }}
                     onClick={() => handleToggle(listing.id, listing.isActive)}
                   >
-                    {listing.isActive ? "Скрыть" : "Показать"}
+                    {listing.isActive ? t("items.hide") : t("items.show")}
                   </button>
                   <button
                     className="btn"
@@ -164,7 +166,7 @@ export default function MyItemsPage() {
                     }}
                     onClick={() => handleDelete(listing.id)}
                   >
-                    Удалить
+                    {t("common.delete")}
                   </button>
                 </div>
               </div>
@@ -173,9 +175,9 @@ export default function MyItemsPage() {
 
             {listings.length === 0 && (
               <div className="card" style={{ gridColumn: "1 / -1" }}>
-                Пока нет объявлений.{" "}
+                {t("items.empty")}{" "}
                 <Link href="/add" style={{ color: "var(--brand)", fontWeight: 700 }}>
-                  Разместить
+                  {t("header.post")}
                 </Link>
               </div>
             )}

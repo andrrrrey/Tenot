@@ -5,6 +5,7 @@ import '../state/chat_store.dart';
 import '../state/session.dart';
 import '../theme.dart';
 import 'common.dart';
+import '../l10n/l10n.dart';
 
 /// Нижняя навигация — копия components/MobileBottomNav.tsx.
 class BottomNav extends StatelessWidget {
@@ -28,8 +29,8 @@ class BottomNav extends StatelessWidget {
           height: 74,
           child: Row(
             children: [
-              _tab(0, Icons.home_outlined, Icons.home_rounded, 'Главная'),
-              _tab(1, Icons.favorite_border, Icons.favorite, 'Избранное'),
+              _tab(0, Icons.home_outlined, Icons.home_rounded, L10n.current.navHome),
+              _tab(1, Icons.favorite_border, Icons.favorite, L10n.current.navFavorites),
               Expanded(
                 child: InkWell(
                   onTap: () => onTap(2),
@@ -48,13 +49,13 @@ class BottomNav extends StatelessWidget {
                         child: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
                       ),
                       const SizedBox(height: 4),
-                      const Text('Добавить',
+                      Text(L10n.current.navAdd,
                           style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: T.brand, height: 1)),
                     ],
                   ),
                 ),
               ),
-              _tab(3, Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'Чаты', badge: unread),
+              _tab(3, Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, L10n.current.navChats, badge: unread),
               _profileTab(user?.avatarUrl, user != null),
             ],
           ),
@@ -148,7 +149,7 @@ class BottomNav extends StatelessWidget {
                     size: 21, color: active ? Colors.white : T.muted),
               ),
             const SizedBox(height: 4),
-            _label(loggedIn ? 'Профиль' : 'Войти', active),
+            _label(loggedIn ? L10n.current.navProfile : L10n.current.navLogin, active),
           ],
         ),
       ),

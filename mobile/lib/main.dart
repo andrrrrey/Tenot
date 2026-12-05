@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'api/api.dart';
+import 'l10n/l10n.dart';
 import 'screens/add_listing_screen.dart';
 import 'screens/chats_screen.dart';
 import 'screens/favorites_screen.dart';
@@ -14,35 +16,60 @@ import 'theme.dart';
 import 'widgets/bottom_nav.dart';
 import 'widgets/common.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
     statusBarBrightness: Brightness.light,
   ));
-  final session = Session(Api())..init();
-  runApp(TenotApp(session: session));
+  final locale = LocaleController(initial: await LocaleController.loadSaved());
+  final session = Session(Api()..locale = locale.code)..init();
+  runApp(TenotApp(session: session, locale: locale));
 }
 
 class TenotApp extends StatelessWidget {
-  const TenotApp({super.key, required this.session});
+  const TenotApp({super.key, required this.session, LocaleController? locale}) : _locale = locale;
   final Session session;
+  final LocaleController? _locale;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: session),
+        ChangeNotifierProvider<LocaleController>(create: (_) => _bindLocale(_locale ?? LocaleController())),
         ChangeNotifierProvider(create: (_) => ChatStore(session)),
       ],
-      child: MaterialApp(
-        title: 'TENOT',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        home: const _Root(),
+      child: Consumer<LocaleController>(
+        builder: (context, lc, _) => MaterialApp(
+          // Новый ключ при смене языка — перестраиваем всё дерево, чтобы обновились
+          // и строки, взятые без BuildContext (L10n.current).
+          key: ValueKey(lc.code),
+          title: 'TENOT',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          locale: lc.locale,
+          supportedLocales: supportedAppLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const _Root(),
+        ),
       ),
     );
+  }
+
+  LocaleController _bindLocale(LocaleController lc) {
+    lc.onChanged = (code) {
+      session.api.locale = code;
+      // Сохраняем язык в профиле (для push-уведомлений); гостю это не нужно.
+      if (session.isLoggedIn) session.api.updateMe(locale: code).ignore();
+    };
+    return lc;
   }
 }
 

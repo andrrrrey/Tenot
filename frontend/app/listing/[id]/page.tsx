@@ -18,6 +18,11 @@ import {
 } from '@/components/Icons';
 import { openChatForListing } from '@/components/ChatWidget';
 import { ListingStats } from '@/components/ListingStats';
+import { useT } from '@/i18n/I18nProvider';
+import { categoryName, fieldLabel, formatDate, formatNumber, formatPhone, formatPrice, optionLabel } from '@/lib/format';
+import { AccountTypeBadge } from '@/components/LegalProfileForm';
+import { TranslateButton, useListingTranslation } from '@/components/ListingTranslation';
+import { RealEstateTour } from '@/components/RealEstateTour';
 
 // 360°-модули — отдельные чанки: грузятся, только когда блок приближается к экрану (п. 2.13)
 const Spin360Viewer = dynamic(() => import('@/components/Spin360Viewer').then((m) => m.Spin360Viewer), {
@@ -38,6 +43,8 @@ export default function ListingPage() {
   const [favCount, setFavCount] = useState(0);
   const [showPhone, setShowPhone] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const { t, locale } = useT();
+  const tr = useListingTranslation(listing);
 
   useEffect(() => {
     getListing(Number(id)).then((l) => {
@@ -59,19 +66,19 @@ export default function ListingPage() {
   if (!listing) {
     return (
       <div className="card" style={{ textAlign: "center", padding: 48 }}>
-        <div className="muted">Загрузка...</div>
+        <div className="muted">{t("common.loading")}</div>
       </div>
     );
   }
 
   const listingOwnerId = listing.user?.id;
-  const cityLabel = listing.allCities ? 'Все города' : listing.city?.name;
+  const cityLabel = listing.allCities ? t('common.allCities') : listing.city?.name;
   const spinPreview = listing.has360 ? listing.media360?.find((m) => m.kind === 'spin')?.previewUrl : undefined;
   const interiorPreview = listing.hasInterior
     ? listing.media360?.find((m) => m.kind === 'interior')?.previewUrl
     : undefined;
-  const sellerName = listing.user?.name || 'Продавец';
-  const sellerPhone = listing.user?.phone;
+  const sellerName = listing.user?.name || t('listing.seller');
+  const sellerPhone = listing.user?.phone ? formatPhone(listing.user.phone) : undefined;
   const sellerInitials = sellerName
     .split(' ')
     .map((w) => w[0])
@@ -105,10 +112,10 @@ export default function ListingPage() {
   };
 
   const attributeValue = (attribute: NonNullable<Listing['attributes']>[number]) => {
-    if (attribute.numberValue !== null && attribute.numberValue !== undefined) return attribute.numberValue.toLocaleString('ru-RU');
-    if (attribute.booleanValue !== null && attribute.booleanValue !== undefined) return attribute.booleanValue ? 'Да' : 'Нет';
-    if (attribute.textValue) return attribute.textValue;
-    if (attribute.jsonValue?.length) return attribute.jsonValue.join(', ');
+    if (attribute.numberValue !== null && attribute.numberValue !== undefined) return formatNumber(attribute.numberValue, locale);
+    if (attribute.booleanValue !== null && attribute.booleanValue !== undefined) return attribute.booleanValue ? t('common.yes') : t('common.no');
+    if (attribute.textValue) return optionLabel(attribute.field, attribute.textValue, locale);
+    if (attribute.jsonValue?.length) return attribute.jsonValue.map((v) => optionLabel(attribute.field, v, locale)).join(', ');
     return '—';
   };
 
@@ -155,7 +162,7 @@ export default function ListingPage() {
         }}
       >
         <IconArrowLeft size={15} strokeWidth={2} />
-        Назад
+        {t('common.back')}
       </button>
 
       <div className="grid">
@@ -183,9 +190,18 @@ export default function ListingPage() {
               </div>
             )}
 
+            {/* 360°-тур по недвижимости: план с точками комнат и панорамы */}
+            {listing.hasTour && (
+              <div style={{ marginTop: 16 }}>
+                <LazyMount placeholder={<div style={{ minHeight: 160 }} />}>
+                  <RealEstateTour listingId={listing.id} />
+                </LazyMount>
+              </div>
+            )}
+
             {/* Title & meta */}
             <div style={{ marginTop: 20 }}>
-              <h1 className="h2" style={{ marginBottom: 6 }}>{listing.title}</h1>
+              <h1 className="h2" style={{ marginBottom: 6 }}>{tr.title}</h1>
 
               {(listing.category?.name || cityLabel) && (
                 <div
@@ -226,7 +242,7 @@ export default function ListingPage() {
                         borderRadius: 999,
                       }}
                     >
-                      {listing.category.name}
+                      {categoryName(listing.category, locale)}
                     </span>
                   )}
                 </div>
@@ -244,7 +260,7 @@ export default function ListingPage() {
                 letterSpacing: '-0.03em',
               }}
             >
-              {listing.price.toLocaleString('ru-RU')} ₽
+              {formatPrice(listing.price, locale)}
             </div>
 
             {/* Favorite */}
@@ -261,7 +277,7 @@ export default function ListingPage() {
                   }}
                 >
                   <IconHeart size={16} filled={fav} color={fav ? '#ef4444' : 'currentColor'} strokeWidth={2} />
-                  {fav ? 'Убрать из избранного' : 'В избранное'}
+                  {fav ? t('card.removeFav') : t('card.addFav')}
                 </button>
               </div>
             )}
@@ -278,7 +294,10 @@ export default function ListingPage() {
                   color: 'var(--text)',
                 }}
               >
-                Описание
+                {t('listing.description')}
+              </div>
+              <div style={{ marginBottom: 12 }}>
+                <TranslateButton tr={tr} />
               </div>
               <p
                 style={{
@@ -289,17 +308,17 @@ export default function ListingPage() {
                   color: 'var(--muted)',
                 }}
               >
-                {listing.description}
+                {tr.description}
               </p>
             </div>
 
             {!!listing.attributes?.length && (
               <div style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--line-solid)' }}>
-                <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Характеристики</div>
+                <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>{t('fields.title')}</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10 }}>
                   {listing.attributes.map((attribute) => (
                     <div key={attribute.id} style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--soft-solid)' }}>
-                      <div className="muted" style={{ fontSize: 11 }}>{attribute.field.label}</div>
+                      <div className="muted" style={{ fontSize: 11 }}>{fieldLabel(attribute.field, locale)}</div>
                       <div style={{ marginTop: 3, fontWeight: 600, fontSize: 14 }}>
                         {attributeValue(attribute)}{attribute.field.unit ? ` ${attribute.field.unit}` : ''}
                       </div>
@@ -324,12 +343,8 @@ export default function ListingPage() {
               }}
             >
               <span>
-                Опубликовано:{' '}
-                {new Date(listing.createdAt).toLocaleDateString('ru-RU', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
+                {t('listing.published')}{' '}
+                {formatDate(listing.createdAt, { year: 'numeric', month: 'long', day: 'numeric' }, locale)}
               </span>
               <ListingStats listing={listing} favoritesCount={favCount} />
             </div>
@@ -349,7 +364,7 @@ export default function ListingPage() {
               gap: 16,
             }}
           >
-            <div style={{ fontWeight: 700, fontSize: 15 }}>Продавец</div>
+            <div style={{ fontWeight: 700, fontSize: 15 }}>{t('listing.seller')}</div>
 
             {/* Avatar + name — clickable link to public profile */}
             <Link
@@ -392,8 +407,13 @@ export default function ListingPage() {
                 </div>
               )}
               <div>
-                <div style={{ fontWeight: 600, fontSize: 15 }}>{sellerName}</div>
-                <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>Продавец</div>
+                <div style={{ fontWeight: 600, fontSize: 15, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  {sellerName}
+                  <AccountTypeBadge type={listing.user?.accountType} />
+                </div>
+                <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
+                  {listing.user?.legalProfile?.name || t('listing.seller')}
+                </div>
               </div>
             </Link>
 
@@ -421,7 +441,7 @@ export default function ListingPage() {
                       {sellerPhone.slice(6)}
                     </span>
                   </span>
-                  &nbsp;Показать
+                  &nbsp;{t('listing.show')}
                 </button>
               )
             )}
@@ -434,7 +454,7 @@ export default function ListingPage() {
                 style={{ gap: 8 }}
               >
                 <IconMessage size={16} strokeWidth={1.8} />
-                Написать в чат
+                {t('listing.writeChat')}
               </button>
             )}
 
@@ -443,19 +463,19 @@ export default function ListingPage() {
                 className="btn primary"
                 disabled={publishing}
                 onClick={async () => {
-                  if (!confirm('Опубликовать этот черновик?')) return;
+                  if (!confirm(t('listing.confirmPublishDraft'))) return;
                   setPublishing(true);
                   try {
                     const updated = await updateListing(listing.id, { status: 'PUBLISHED' });
                     setListing((prev) => (prev ? { ...prev, ...updated } : prev));
                   } catch (e: any) {
-                    alert(e?.message || 'Ошибка при публикации');
+                    alert(e?.message || t('listing.publishError'));
                   } finally {
                     setPublishing(false);
                   }
                 }}
               >
-                {publishing ? 'Публикация...' : 'Опубликовать черновик'}
+                {publishing ? t('listing.publishing') : t('listing.publishDraft')}
               </button>
             )}
 
@@ -465,7 +485,7 @@ export default function ListingPage() {
                 href={`/edit/${listing.id}`}
                 style={{ gap: 8, justifyContent: 'center' }}
               >
-                Редактировать объявление
+                {t('listing.editListing')}
               </Link>
             )}
           </div>
@@ -482,7 +502,7 @@ export default function ListingPage() {
               style={{ flex: 1, textDecoration: 'none', gap: 8, justifyContent: 'center' }}
             >
               <IconPhone size={16} strokeWidth={1.8} />
-              Позвонить
+              {t('listing.call')}
             </a>
           )}
           <button
@@ -491,7 +511,7 @@ export default function ListingPage() {
             style={{ flex: 1, gap: 8 }}
           >
             <IconMessage size={16} strokeWidth={1.8} />
-            Написать
+            {t('listing.write')}
           </button>
         </div>
       )}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tenot/widgets/hero_slider.dart';
+import 'package:tenot/l10n/l10n.dart';
 
 double _opacityOf(WidgetTester tester, String text) {
   final fade = tester.widget<FadeTransition>(
@@ -15,6 +16,10 @@ void main() {
   testWidgets('после свайпа виден только новый слайд', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
+        locale: Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+
         home: Scaffold(
           body: Padding(
             padding: EdgeInsets.all(16),
@@ -28,6 +33,7 @@ void main() {
         ),
       ),
     );
+    await tester.pump(); // загрузка локализаций
 
     expect(_opacityOf(tester, 'Первый слайд'), 1);
     expect(_opacityOf(tester, 'Второй слайд'), 0);

@@ -15,6 +15,12 @@ import 'capture360/interior_review_screen.dart';
 import 'capture360/spin_capture_screen.dart';
 import 'capture360/spin_review_screen.dart';
 import 'chat_thread_screen.dart';
+import '../l10n/l10n.dart';
+import '../widgets/listing_translation.dart';
+import '../widgets/realty_tour_card.dart';
+import 'tour_editor_screen.dart';
+import '../widgets/phone_field.dart';
+import 'legal_profile_screen.dart';
 
 /// Карточка объявления — как app/listing/[id]/page.tsx (мобильная вёрстка).
 class ListingScreen extends StatefulWidget {
@@ -36,6 +42,8 @@ class _ListingScreenState extends State<ListingScreen> {
   /// Статус панорамы салона (склеивается / ошибка) — только для владельца.
   Interior360? _interior;
   bool _publishing = false;
+  /// Меняется после правки тура — карточка тура перечитывает данные.
+  int _tourVersion = 0;
 
   @override
   void initState() {
@@ -82,18 +90,18 @@ class _ListingScreenState extends State<ListingScreen> {
     try {
       await context.read<Session>().api.updateListing(l.id, {'status': 'PUBLISHED'});
       if (!mounted) return;
-      showInfo(context, 'Объявление опубликовано');
+      showInfo(context, context.l10n.listingPublished);
       await _load();
     } on ApiException catch (e) {
       if (!mounted) return;
       final edit = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Не удалось опубликовать'),
+          title: Text(context.l10n.publishFailed),
           content: Text(e.message),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Закрыть')),
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Дописать')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.close)),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.finishEditing)),
           ],
         ),
       );
@@ -157,7 +165,7 @@ class _ListingScreenState extends State<ListingScreen> {
             ),
             child: Stack(fit: StackFit.expand, children: [
               NetImage(l.previewInterior),
-              const Center(
+              Center(
                 child: DecoratedBox(
                   decoration: ShapeDecoration(color: Colors.white, shape: StadiumBorder()),
                   child: Padding(
@@ -165,7 +173,7 @@ class _ListingScreenState extends State<ListingScreen> {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.panorama_photosphere, size: 20),
                       SizedBox(width: 8),
-                      Text('Осмотреть салон 360°', style: TextStyle(fontWeight: FontWeight.w700)),
+                      Text(context.l10n.view360Interior, style: const TextStyle(fontWeight: FontWeight.w700)),
                     ]),
                   ),
                 ),
@@ -200,10 +208,10 @@ class _ListingScreenState extends State<ListingScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Удалить панораму салона?'),
+        title: Text(context.l10n.deleteInteriorQ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Удалить')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.delete)),
         ],
       ),
     );
@@ -211,7 +219,7 @@ class _ListingScreenState extends State<ListingScreen> {
     try {
       await context.read<Session>().api.deleteInterior(l.id);
       if (mounted) {
-        showInfo(context, 'Панорама салона удалена');
+        showInfo(context, context.l10n.interiorDeleted);
         _interior = null;
         _load();
       }
@@ -224,10 +232,10 @@ class _ListingScreenState extends State<ListingScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Удалить 360°-обзор?'),
+        title: Text(context.l10n.deleteSpinQ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Удалить')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.delete)),
         ],
       ),
     );
@@ -235,7 +243,7 @@ class _ListingScreenState extends State<ListingScreen> {
     try {
       await context.read<Session>().api.deleteSpin(l.id);
       if (mounted) {
-        showInfo(context, '360°-обзор удалён');
+        showInfo(context, context.l10n.spinDeleted);
         _load();
       }
     } catch (e) {
@@ -245,7 +253,7 @@ class _ListingScreenState extends State<ListingScreen> {
 
   Future<void> _open(Uri uri) async {
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
-      showInfo(context, 'Не удалось открыть ссылку');
+      showInfo(context, context.l10n.linkOpenFailed);
     }
   }
 
@@ -276,6 +284,10 @@ class _ListingScreenState extends State<ListingScreen> {
                       if (l.hasInterior && l.previewInterior != null) ...[
                         const SizedBox(height: 14),
                         _interiorCard(l),
+                      ],
+                      if (l.hasTour) ...[
+                        const SizedBox(height: 14),
+                        RealtyTourCard(key: ValueKey('tour-${l.id}-$_tourVersion'), listingId: l.id),
                       ],
                       const SizedBox(height: 14),
                       _main(l),
@@ -315,10 +327,10 @@ class _ListingScreenState extends State<ListingScreen> {
                         child: Container(
                           color: const Color(0xFF111827),
                           alignment: Alignment.center,
-                          child: const Column(mainAxisSize: MainAxisSize.min, children: [
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
                             Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 56),
                             SizedBox(height: 8),
-                            Text('Видео', style: TextStyle(color: Colors.white70)),
+                            Text(context.l10n.video, style: const TextStyle(color: Colors.white70)),
                           ]),
                         ),
                       );
@@ -372,12 +384,12 @@ class _ListingScreenState extends State<ListingScreen> {
     final car = [
       if (l.carMake != null) l.carMake!.name,
       if (l.carModel != null) l.carModel!.name,
-      if (l.carYear != null) '${l.carYear} г.',
+      if (l.carYear != null) context.l10n.yearShort(l.carYear!),
     ].join(' ');
     final kv = [
-      if (l.category != null) ('Категория', l.category!.name),
-      if (l.cityLabel != null) ('Город', l.cityLabel!),
-      if (car.isNotEmpty) ('Автомобиль', car),
+      if (l.category != null) (context.l10n.category, l.category!.name),
+      if (l.cityLabel != null) (context.l10n.city, l.cityLabel!),
+      if (car.isNotEmpty) (context.l10n.car, car),
       for (final a in l.attributes) (a.label, a.unit != null ? '${a.value} ${a.unit}' : a.value),
     ];
     return Container(
@@ -387,7 +399,7 @@ class _ListingScreenState extends State<ListingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (l.isDraft || !l.isActive) ...[
-            Badge2(l.isDraft ? 'Черновик' : 'Снято с публикации', color: T.muted),
+            Badge2(l.isDraft ? context.l10n.draft : context.l10n.unpublished, color: T.muted),
             const SizedBox(height: 10),
           ],
           Text(formatPrice(l.price),
@@ -406,7 +418,7 @@ class _ListingScreenState extends State<ListingScreen> {
           ]),
           if (kv.isNotEmpty) ...[
             const SizedBox(height: 16),
-            const Text('Характеристики', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            Text(context.l10n.specs, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             const SizedBox(height: 10),
             LayoutBuilder(
               builder: (_, c) => Wrap(
@@ -434,9 +446,7 @@ class _ListingScreenState extends State<ListingScreen> {
           ],
           if (l.description.trim().isNotEmpty) ...[
             const SizedBox(height: 16),
-            const Text('Описание', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-            const SizedBox(height: 8),
-            Text(l.description, style: const TextStyle(fontSize: 14, height: 1.6)),
+            TranslatableDescription(listing: l),
           ],
           const Divider(height: 32),
           _stats(l),
@@ -465,7 +475,7 @@ class _ListingScreenState extends State<ListingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Продавец', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+          Text(context.l10n.seller, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           const SizedBox(height: 12),
           Row(children: [
             Container(
@@ -484,19 +494,23 @@ class _ListingScreenState extends State<ListingScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(u?.displayName ?? 'Продавец', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Text(u?.displayName ?? context.l10n.seller, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                  if (u != null) AccountTypeBadge(u.accountType),
+                ]),
                 const SizedBox(height: 2),
-                Text(isOwner ? 'Это ваше объявление' : 'Продавец', style: T.mutedText.copyWith(fontSize: 12)),
+                Text(isOwner ? context.l10n.yourListing : (u?.legalName ?? context.l10n.seller),
+                    style: T.mutedText.copyWith(fontSize: 12)),
               ]),
             ),
           ]),
           const SizedBox(height: 14),
           if (isOwner && l.isDraft) ...[
-            const _StatusNote(icon: Icons.edit_note, text: 'Это черновик — покупатели его пока не видят'),
+            _StatusNote(icon: Icons.edit_note, text: context.l10n.draftNote),
             FilledButton.icon(
               onPressed: _publishing ? null : () => _publish(l),
               icon: const Icon(Icons.publish_rounded, size: 18),
-              label: Text(_publishing ? 'Публикуем…' : 'Опубликовать'),
+              label: Text(_publishing ? context.l10n.publishing : context.l10n.publish),
             ),
             const SizedBox(height: 8),
           ],
@@ -509,38 +523,54 @@ class _ListingScreenState extends State<ListingScreen> {
                 if (changed == true) _load();
               },
               icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('Редактировать'),
+              label: Text(context.l10n.edit),
             ),
           if (isOwner) ...[
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => _capture360(l),
               icon: const Icon(Icons.threesixty_rounded, size: 18),
-              label: Text(l.has360 ? 'Переснять 360°-обзор' : 'Снять 360°-обзор'),
+              label: Text(l.has360 ? context.l10n.reshootSpin : context.l10n.shootSpin),
             ),
             if (l.has360)
               TextButton(
                 onPressed: () => _delete360(l),
-                child: const Text('Удалить 360°-обзор'),
+                child: Text(context.l10n.deleteSpin),
               ),
+            if (l.isRealEstate) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('edit-tour'),
+                onPressed: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => TourEditorScreen(listingId: l.id)),
+                  );
+                  if (!mounted) return;
+                  setState(() => _tourVersion++);
+                  _load();
+                },
+                icon: const Icon(Icons.panorama_photosphere, size: 18),
+                label: Text(context.l10n.tourEdit),
+              ),
+            ],
             if (l.isTransport) ...[
               if (_interior?.isProcessing == true)
-                const _StatusNote(icon: Icons.hourglass_top, text: 'Панорама салона склеивается — обычно 1–3 минуты'),
+                _StatusNote(icon: Icons.hourglass_top, text: context.l10n.interiorStitching),
               if (_interior?.isFailed == true)
                 _StatusNote(
                   icon: Icons.error_outline,
-                  text: _interior!.error ?? 'Не удалось склеить панораму — переснимите салон',
+                  text: _interior!.error ?? context.l10n.interiorStitchFailed,
                   error: true,
                 ),
               OutlinedButton.icon(
                 onPressed: _interior?.isProcessing == true ? null : () => _captureInterior(l),
                 icon: const Icon(Icons.panorama_photosphere, size: 18),
-                label: Text(l.hasInterior ? 'Переснять салон 360°' : 'Снять салон 360°'),
+                label: Text(l.hasInterior ? context.l10n.reshootInterior : context.l10n.shootInterior),
               ),
               if (l.hasInterior || _interior != null)
                 TextButton(
                   onPressed: () => _deleteInterior(l),
-                  child: const Text('Удалить панораму салона'),
+                  child: Text(context.l10n.deleteInterior),
                 ),
             ],
           ] else ...[
@@ -554,13 +584,13 @@ class _ListingScreenState extends State<ListingScreen> {
                   }
                 },
                 icon: const Icon(Icons.call_outlined, size: 18),
-                label: Text(_phoneShown ? 'Позвонить $phone' : 'Показать телефон'),
+                label: Text(_phoneShown ? context.l10n.callPhone(formatPhone(phone)) : context.l10n.showPhone),
               ),
             const SizedBox(height: 8),
             FilledButton.icon(
               onPressed: u == null ? null : () => _openChat(l, u),
               icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
-              label: const Text('Написать в чат'),
+              label: Text(context.l10n.writeToChat),
             ),
           ],
         ],

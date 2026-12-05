@@ -5,6 +5,7 @@ import '../api/models.dart';
 import '../state/session.dart';
 import '../widgets/common.dart';
 import 'auth_screen.dart';
+import '../l10n/l10n.dart';
 
 /// Избранное — как app/me/fav.
 class FavoritesScreen extends StatefulWidget {
@@ -36,7 +37,7 @@ class FavoritesScreenState extends State<FavoritesScreen> {
     // Убираем из списка то, что сняли с избранного прямо на карточке.
     final items = _items?.where((l) => session.isFavorite(l.id)).toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Избранное')),
+      appBar: AppBar(title: Text(context.l10n.navFavorites)),
       body: !session.isLoggedIn
           ? ListView(padding: const EdgeInsets.all(14), children: [AuthForm(onDone: reload)])
           : RefreshIndicator(
@@ -49,11 +50,11 @@ class FavoritesScreenState extends State<FavoritesScreen> {
                       : items == null
                           ? SliverToBoxAdapter(child: _Loader(onInit: reload))
                           : items.isEmpty
-                              ? const SliverToBoxAdapter(
+                              ? SliverToBoxAdapter(
                                   child: EmptyState(
                                     icon: Icons.favorite_border,
-                                    title: 'В избранном пока пусто',
-                                    text: 'Нажмите на сердечко в объявлении, чтобы сохранить его здесь',
+                                    title: context.l10n.favoritesEmptyTitle,
+                                    text: context.l10n.favoritesEmptyText,
                                   ),
                                 )
                               : ListingGrid(items: items),

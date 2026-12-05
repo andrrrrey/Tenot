@@ -7,12 +7,14 @@ import { getFavorites } from "@/services/favorites";
 import { ListingCard } from "@/components/ListingCard";
 import { useMe } from "@/hooks/useMe";
 import { getSearchHistory } from "@/components/SearchInput";
+import { useT } from "@/i18n/I18nProvider";
 
 const PAGE_SIZE = 8;
 
 export function RecommendedList() {
   const { user } = useMe();
   const [listings, setListings] = useState<Listing[]>([]);
+  const { t } = useT();
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -80,7 +82,7 @@ export function RecommendedList() {
   return (
     <section>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-        <h2 className="h2">Рекомендуемое</h2>
+        <h2 className="h2">{t("home.recommended")}</h2>
       </div>
 
       {loading ? (
@@ -115,7 +117,7 @@ export function RecommendedList() {
           {listings.length < allListings.length && (
             <div style={{ textAlign: "center", marginTop: 20 }}>
               <button className="btn" onClick={handleShowMore} style={{ fontSize: 14, padding: "12px 28px" }}>
-                Посмотреть ещё
+                {t("home.more")}
               </button>
             </div>
           )}

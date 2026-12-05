@@ -5,6 +5,7 @@ import '../api/models.dart';
 import '../state/session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../l10n/l10n.dart';
 
 /// Все категории плитками — как страница /categories на сайте.
 class CategoriesScreen extends StatefulWidget {
@@ -40,7 +41,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   Widget build(BuildContext context) {
     final items = _items;
     return Scaffold(
-      appBar: AppBar(title: const Text('Все категории')),
+      appBar: AppBar(title: Text(context.l10n.allCategories)),
       body: _error != null
           ? Padding(padding: const EdgeInsets.all(14), child: ErrorBox(error: _error!, onRetry: _load))
           : RefreshIndicator(

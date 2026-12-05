@@ -1,0 +1,562 @@
+{
+  "@@locale": "ru",
+  "account": "Личный кабинет",
+  "addToListing": "Добавить в объявление",
+  "aimAtDot": "Наведите круг на белую точку · осталось {left}",
+  "@aimAtDot": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "allCategories": "Все категории",
+  "allCities": "Все города",
+  "alreadyInListing": "Уже есть в объявлении",
+  "anyMake": "Любая марка",
+  "anyModel": "Любая модель",
+  "appTitle": "TENOT",
+  "avatarHint": "Перемещайте, масштабируйте и поворачивайте фото",
+  "basics": "Основное",
+  "byEmail": "По email",
+  "byPhone": "По телефону",
+  "callPhone": "Позвонить {phone}",
+  "@callPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "camera": "Камера",
+  "cameraDenied": "Нет доступа к камере. Разрешите его в настройках телефона.",
+  "cameraOpenFailed": "Не удалось открыть камеру",
+  "cameraUnavailable": "Камера недоступна на этом устройстве",
+  "cancel": "Отмена",
+  "car": "Автомобиль",
+  "carMake": "Марка",
+  "carMakeFull": "Марка автомобиля",
+  "carModel": "Модель",
+  "categories": "Категории",
+  "category": "Категория",
+  "categoryRequired": "Категория *",
+  "changeNumber": "Изменить номер",
+  "changesSaved": "Изменения сохранены",
+  "chatsEmpty": "Диалогов пока нет.\nНапишите продавцу из карточки товара.",
+  "check360": "Проверьте 360°",
+  "chooseAnother": "Выбрать другое",
+  "chooseCategory": "Выберите категорию",
+  "chooseCity": "Выберите город",
+  "chooseMake": "Выберите марку",
+  "chooseModel": "Выберите модель",
+  "chooseValue": "Выберите значение",
+  "city": "Город",
+  "close": "Закрыть",
+  "continueProgress": "Продолжить ({done}/{total})",
+  "@continueProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cover": "Обложка",
+  "delete": "Удалить",
+  "deleteInterior": "Удалить панораму салона",
+  "deleteInteriorQ": "Удалить панораму салона?",
+  "deleteListingQ": "Удалить объявление?",
+  "deleteListingText": "«{title}» будет удалено без возможности восстановления.",
+  "@deleteListingText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSpin": "Удалить 360°-обзор",
+  "deleteSpinQ": "Удалить 360°-обзор?",
+  "description": "Описание",
+  "descriptionHint": "Состояние, комплектация, особенности",
+  "descriptionRequired": "Описание *",
+  "didYouMean": "Возможно, вы имели в виду: «{q}»",
+  "@didYouMean": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "done": "Готово",
+  "dontTilt": "Не заваливайте телефон набок",
+  "draft": "Черновик",
+  "draftNote": "Это черновик — покупатели его пока не видят",
+  "draftSaved": "Черновик сохранён",
+  "edit": "Редактировать",
+  "editProfile": "Редактировать профиль",
+  "editing": "Редактирование",
+  "emptyHere": "Здесь пока пусто",
+  "emptyHereText": "Нажмите «+» внизу, чтобы разместить объявление",
+  "enterEmail": "Введите email",
+  "enterFullPhone": "Введите номер полностью: +7 и 10 цифр",
+  "enterPhone": "Введите номер телефона",
+  "enterSmsCode": "Введите код из SMS",
+  "errNoConnection": "Нет соединения с сервером",
+  "errRequest": "Ошибка запроса ({status})",
+  "@errRequest": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "errServer": "Ошибка сервера ({status})",
+  "@errServer": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "errServerNotResponding": "Сервер не отвечает",
+  "errTooManyRequests": "Слишком много запросов, попробуйте чуть позже",
+  "favoritesEmptyText": "Нажмите на сердечко в объявлении, чтобы сохранить его здесь",
+  "favoritesEmptyTitle": "В избранном пока пусто",
+  "fillField": "Заполните поле «{field}»",
+  "@fillField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "fillRequired": "Заполните категорию, название (от 3 символов), описание (от 10 символов) и цену",
+  "fillSomething": "Заполните хотя бы название, описание или цену",
+  "filters": "Фильтры",
+  "fingerControl": "Управление пальцем",
+  "finishEditing": "Дописать",
+  "foundCount": "Найдено: {count}",
+  "@foundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "framesLabel": "Кадров:",
+  "freshListings": "Свежие объявления",
+  "from": "от",
+  "gallery": "Галерея",
+  "getCode": "Получить код",
+  "getCodeIn": "Получить код ({seconds} с)",
+  "@getCodeIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "haveAccount": "Уже есть аккаунт? Войти",
+  "hero360Benefit1": "Продаются быстрее — авто видно со всех сторон",
+  "hero360Benefit2": "Снять — пара минут прямо в приложении",
+  "hero360Title1": "Объявления с ",
+  "hero360Title2": "\nпродаются быстрее",
+  "heroBadge": "объявления без лишнего",
+  "heroCameraLabel": "Камера снимает автомобиль по кругу — панорама 360°",
+  "heroText": "Размести объявление за минуту или найди нужное — без перегруза и лишних шагов.",
+  "heroTitle1": "Найди или продай\n",
+  "heroTitle2": "быстро",
+  "heroTitle3": " и просто",
+  "holdStill": "Замрите на секунду",
+  "holdVertical": "Держите телефон вертикально",
+  "imageOpenFailed": "Не удалось открыть это изображение.\nВыберите другое фото.",
+  "inactive": "Снято",
+  "interior360": "Салон 360°",
+  "interiorDeleted": "Панорама салона удалена",
+  "interiorFull": "Полностью · 28",
+  "interiorFullHint": "Три круга: по горизонту, вверх и вниз — видно и потолок, и пол. 2–3 минуты.",
+  "interiorHint": "Сядьте в центр салона (например, между передними сиденьями) и не сдвигайтесь. Поворачивайте только телефон, держа его вертикально, и наводите круг в центре экрана на белые точки — снимки делаются сами. Начинайте, глядя вперёд, по ходу движения.",
+  "interiorQuick": "Быстро · 12",
+  "interiorQuickHint": "Один круг по горизонту, около минуты. Потолок и пол будут затемнены.",
+  "interiorReadyText": "Она уже видна в объявлении.",
+  "interiorReadyTitle": "Панорама салона готова",
+  "interiorReviewHint": "Снято: {total}. Проверьте, что снимки резкие и без пальцев в кадре.",
+  "@interiorReviewHint": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "interiorShotsPending": "Снимков: {count} — склеим после сохранения",
+  "@interiorShotsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "interiorStitchFailed": "Не удалось склеить панораму — переснимите салон",
+  "interiorStitching": "Панорама салона склеивается — обычно 1–3 минуты",
+  "languageLabel": "Язык интерфейса",
+  "legalAccountType": "Кто размещает объявления",
+  "legalErrBankAccount": "Неверный расчётный счёт (20 цифр; проверьте и БИК)",
+  "legalErrBankName": "Укажите банк",
+  "legalErrBik": "Неверный БИК: 9 цифр, начинается с 04",
+  "legalErrCorrAccount": "Неверный корр. счёт (20 цифр, начинается с 301; проверьте и БИК)",
+  "legalErrEmail": "Неверный email",
+  "legalErrInn": "Неверный ИНН: 10 цифр у компании, 12 — у ИП",
+  "legalErrKpp": "Неверный КПП: 9 знаков",
+  "legalErrLegalAddress": "Укажите юридический адрес",
+  "legalErrName": "Укажите наименование",
+  "legalErrOgrn": "Неверный ОГРН: 13 цифр у компании, ОГРНИП — 15 у ИП",
+  "legalFieldBankAccount": "Расчётный счёт",
+  "legalFieldBankName": "Банк",
+  "legalFieldBik": "БИК",
+  "legalFieldCorrAccount": "Корреспондентский счёт",
+  "legalFieldEmail": "Email для счетов",
+  "legalFieldInn": "ИНН",
+  "legalFieldKpp": "КПП",
+  "legalFieldLegalAddress": "Юридический адрес",
+  "legalFieldName": "Наименование организации",
+  "legalFieldNameIp": "ФИО предпринимателя",
+  "legalFieldOgrn": "ОГРН",
+  "legalFieldOgrnIp": "ОГРНИП",
+  "legalFixErrors": "Проверьте выделенные поля",
+  "legalInvoiceHint": "Реквизиты видны только вам и используются для выставления счетов. Покупатели увидят лишь тип аккаунта и наименование.",
+  "legalMenu": "Компания / ИП: реквизиты",
+  "legalPersonHint": "Продаёте как компания или ИП? Выберите тип и заполните реквизиты — они понадобятся для выставления счетов.",
+  "legalSave": "Сохранить реквизиты",
+  "legalSaved": "Реквизиты сохранены",
+  "legalSwitchedToPerson": "Аккаунт переведён на частное лицо",
+  "legalTitle": "Тип аккаунта и реквизиты",
+  "legalToPerson": "Перейти на частное лицо",
+  "legalToPersonConfirm": "Удалить реквизиты и перейти на частное лицо?",
+  "legalToPersonHint": "Реквизиты компании будут удалены.",
+  "legalTypeCompany": "Компания",
+  "legalTypeEntrepreneur": "ИП",
+  "legalTypePerson": "Частное лицо",
+  "linkOpenFailed": "Не удалось открыть ссылку",
+  "listingNumber": "Объявление #{id}",
+  "@listingNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "listingPublished": "Объявление опубликовано",
+  "load360Failed": "Не удалось загрузить 360°",
+  "loadFailed": "Не удалось загрузить",
+  "loading360": "Загружаем 360°…",
+  "loading360Progress": "Загружаем 360°… {loaded} / {total}",
+  "@loading360Progress": {
+    "placeholders": {
+      "loaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "login": "Вход",
+  "loginHint": "Войдите, чтобы размещать объявления",
+  "logout": "Выйти",
+  "max10Files": "Можно добавить не более 10 файлов",
+  "min6chars": "Минимум 6 символов",
+  "modeTurntable": "Поворот товара",
+  "modeWalkAround": "Обход",
+  "monthsGenitive": "января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря",
+  "monthsShort": "янв.|февр.|мар.|апр.|мая|июн.|июл.|авг.|сент.|окт.|нояб.|дек.",
+  "moveWithPhone": "Двигать телефоном",
+  "myListings": "Мои объявления",
+  "name": "Имя",
+  "nameHint": "Как к вам обращаться",
+  "navAdd": "Добавить",
+  "navChats": "Чаты",
+  "navFavorites": "Избранное",
+  "navHome": "Главная",
+  "navLogin": "Войти",
+  "navProfile": "Профиль",
+  "newListing": "Новое объявление",
+  "no": "Нет",
+  "noAccount": "Нет аккаунта? Зарегистрироваться",
+  "noListingsYet": "Пока нет объявлений",
+  "noMessages": "Нет сообщений. Напишите первым!",
+  "noMicAccess": "Нет доступа к микрофону",
+  "nothingFound": "Ничего не найдено",
+  "panoramaLoadFailed": "Не удалось загрузить панораму",
+  "password": "Пароль",
+  "passwordsMismatch": "Пароли не совпадают",
+  "pause": "Пауза",
+  "phone": "Телефон",
+  "phoneAuthHint": "Аккаунт создастся автоматически при первом входе",
+  "photoProcessFailed": "Не удалось обработать фото",
+  "photos": "Фото",
+  "photosHint": "До 10 фото. Первое фото станет обложкой.",
+  "priceFrom": "от {value}",
+  "@priceFrom": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "priceRequired": "Цена, ₽ *",
+  "priceRub": "Цена, ₽",
+  "priceTo": "до {value}",
+  "@priceTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "profile": "Профиль",
+  "profilePhoto": "Фото профиля",
+  "profileSaved": "Профиль сохранён",
+  "publish": "Опубликовать",
+  "publishFailed": "Не удалось опубликовать",
+  "publishing": "Публикуем…",
+  "recordStartFailed": "Не удалось начать запись",
+  "recording": "Запись {time}",
+  "@recording": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "region": "Регион",
+  "registerHint": "Создайте аккаунт, чтобы размещать объявления",
+  "registration": "Регистрация",
+  "remove": "Убрать",
+  "repeatPassword": "Повторите пароль",
+  "republish": "Опубликовать снова",
+  "resendIn": "Повторно через {seconds} с",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "reset": "Сбросить",
+  "reshoot": "Переснять",
+  "reshootInterior": "Переснять салон 360°",
+  "reshootLast": "Переснять последний",
+  "reshootSpin": "Переснять 360°-обзор",
+  "retry": "Повторить",
+  "rotate": "Повернуть",
+  "save": "Сохранить",
+  "saveChanges": "Сохранить изменения",
+  "saveDraft": "Сохранить черновик",
+  "saving": "Сохраняем…",
+  "savingListing": "Сохраняем объявление...",
+  "searchHint": "Поиск...",
+  "seller": "Продавец",
+  "send": "Отправить",
+  "sendAgain": "Отправить снова",
+  "sendError": "Ошибка отправки",
+  "sendToStitch": "Отправить на склейку",
+  "sendingToStitch": "Отправляем на склейку…",
+  "settings": "Настройки",
+  "shoot360": "Съёмка 360°",
+  "shootInterior": "Снять салон 360°",
+  "shootSpin": "Снять 360°-обзор",
+  "shooting": "Снимаем…",
+  "showListings": "Показать объявления",
+  "showPhone": "Показать телефон",
+  "signUp": "Зарегистрироваться",
+  "slower": "Медленнее",
+  "smsCode": "Код из SMS",
+  "specs": "Характеристики",
+  "spin360": "360°-обзор",
+  "spinAdded": "360°-обзор добавлен",
+  "spinDeleted": "360°-обзор удалён",
+  "spinFramesPending": "Снято кадров: {count} — загрузится при сохранении",
+  "@spinFramesPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spinHintCar": "Обойдите автомобиль по кругу с камерой и снимите салон изнутри — покупатели смогут осмотреть его со всех сторон.",
+  "spinHintGood": "Отлично, продолжайте обход",
+  "spinHintItem": "Обойдите предмет по кругу с камерой — покупатели смогут покрутить его и осмотреть со всех сторон.",
+  "spinHintRotate": "Медленно поворачивайте объект",
+  "spinHintStart": "Медленно обходите объект, держа его в центре кадра",
+  "spinReviewHint": "Снято кадров: {total}. Проведите по изображению, чтобы проверить вращение. Если объект «прыгает» или уходит из кадра — лучше переснять.",
+  "@spinReviewHint": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "startOver": "Заново",
+  "startShooting": "Начать съёмку",
+  "stitchFailed": "Не удалось склеить панораму",
+  "stitchFailedTitle": "Не получилось склеить",
+  "stitchingText": "Обычно 1–3 минуты. Можно закрыть этот экран — панорама появится в объявлении сама.",
+  "stitchingTitle": "Склеиваем панораму",
+  "swipeToRotate": "⟵ Проведите, чтобы повернуть ⟶",
+  "tabActive": "Активные",
+  "tabArchived": "Снятые",
+  "tabDrafts": "Черновики",
+  "titleHint": "Например, iPhone 13 128 ГБ",
+  "titleRequired": "Название *",
+  "to": "до",
+  "toListing": "К объявлению",
+  "today": "Сегодня",
+  "tourAddPlan": "Добавить план",
+  "tourAddRoom": "Добавить комнату",
+  "tourAfterSave": "Недвижимость: план и 360°-панорамы комнат добавляются после сохранения — кнопкой «План и 360° комнат» на странице объявления.",
+  "tourDeletePlan": "Удалить план",
+  "tourDeletePlanQ": "Удалить план? Комнаты останутся, но точки на этом плане пропадут.",
+  "tourEdit": "План и 360° комнат",
+  "tourEditIntro": "Загрузите план квартиры или дома и панорамы комнат: готовую сферическую панораму 2:1 (360°-камера, «Фотосфера») или снимите комнату прямо здесь. Затем поставьте комнаты на план.",
+  "tourHint": "Нажмите на точку на плане, чтобы осмотреть комнату",
+  "tourNext": "Следующая",
+  "tourNoRooms": "Комнат пока нет",
+  "tourOnPlan": "на плане",
+  "tourPlanN": "План {n}",
+  "@tourPlanN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tourPlanTitle": "Название плана",
+  "tourPrev": "Предыдущая",
+  "tourRoomCaptureHint": "Встаньте в центр комнаты и не сдвигайтесь. Поворачивайте только телефон, держа его вертикально, и наводите круг в центре экрана на белые точки — снимки делаются сами.",
+  "tourRoomDeleteQ": "Удалить комнату «{name}»?",
+  "@tourRoomDeleteQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tourRoomEmpty": "Нет панорамы",
+  "tourRoomFailed": "Ошибка склейки",
+  "tourRoomName": "Название комнаты",
+  "tourRoomPanorama": "Панорама комнаты",
+  "tourRoomPlace": "Поставить на план",
+  "tourRoomPlacing": "Коснитесь плана, где находится «{name}»",
+  "@tourRoomPlacing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tourRoomProcessing": "Склеивается…",
+  "tourRoomReady": "Готово",
+  "tourRoomReadyTitle": "Панорама комнаты готова",
+  "tourRoomRename": "Переименовать",
+  "tourRoomShoot": "Снять",
+  "tourRoomUnplace": "Убрать с плана",
+  "tourRoomUpload": "Загрузить панораму",
+  "tourTitle": "План и 360° по комнатам",
+  "translateError": "Не удалось перевести. Попробуйте позже.",
+  "translateLoading": "Переводим…",
+  "translateMachineNote": "Машинный перевод",
+  "translateShowOriginal": "Показать оригинал",
+  "translateToEnglish": "Перевести на английский",
+  "translateToRussian": "Перевести на русский",
+  "tryChangeQuery": "Попробуйте изменить запрос или фильтры",
+  "turntableHint": "Закрепите телефон неподвижно. Ставьте товар на стол и медленно поворачивайте — кадр снимается каждые 1,5 секунды. Удобно на поворотном столике.",
+  "unpublish": "Снять с публикации",
+  "unpublished": "Снято с публикации",
+  "uploadingInterior": "Загружаем салон 360°...",
+  "uploadingInteriorProgress": "Загружаем салон 360°: {n} из {total}...",
+  "@uploadingInteriorProgress": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadingPhoto": "Загружаем фото {n} из {total}...",
+  "@uploadingPhoto": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadingProgress": "Загружаем {sent} из {total}…",
+  "@uploadingProgress": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadingSpin": "Загружаем 360°-обзор...",
+  "uploadingSpinProgress": "Загружаем 360°-обзор: {n} из {total}...",
+  "@uploadingSpinProgress": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "user": "Пользователь",
+  "video": "Видео",
+  "view360": "Смотреть 360°",
+  "view360Interior": "Осмотреть салон 360°",
+  "viewAllListings": "Посмотреть все объявления",
+  "voiceMessage": "Голосовое сообщение",
+  "voicePlayFailed": "Не удалось воспроизвести голосовое сообщение",
+  "voiceSendError": "Ошибка отправки голосового",
+  "walkAroundHint": "Встаньте в 2–3 м от машины. Держите телефон горизонтально на уровне груди и медленно обойдите её по кругу, не отрывая от центра кадра. Кадры снимаются автоматически.",
+  "withInteriorStitching": "{msg}. Панорама салона склеивается — обычно 1–3 минуты",
+  "@withInteriorStitching": {
+    "placeholders": {
+      "msg": {
+        "type": "String"
+      }
+    }
+  },
+  "writeMessage": "Написать сообщение...",
+  "writeToChat": "Написать в чат",
+  "wrongEmailOrPassword": "Неверный email или пароль",
+  "yearFrom": "с",
+  "yearHint": "Например, 2015",
+  "yearOfManufacture": "Год выпуска",
+  "yearShort": "{year} г.",
+  "@yearShort": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "yearTo": "по",
+  "yearsToPresent": "н.в.",
+  "yes": "Да",
+  "yesterday": "Вчера",
+  "youPrefix": "Вы: ",
+  "yourListing": "Это ваше объявление",
+  "zoomIn": "Увеличить",
+  "zoomOut": "Уменьшить"
+}

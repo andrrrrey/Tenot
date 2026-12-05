@@ -6,6 +6,7 @@ import 'package:http_parser/http_parser.dart';
 
 import '../config.dart';
 import 'models.dart';
+import '../l10n/l10n.dart';
 
 class ApiException implements Exception {
   final int status;
@@ -36,6 +37,9 @@ class Api {
   /// Постоянный идентификатор установки — backend учитывает его в лимитах SMS-кодов.
   String? deviceId;
 
+  /// Язык интерфейса (ru|en) — уходит в заголовке Accept-Language.
+  String locale = 'ru';
+
   /// Вызывается при 401 на запросе с токеном — токен протух, нужно разлогинить.
   void Function()? onUnauthorized;
 
@@ -49,6 +53,7 @@ class Api {
   Map<String, String> _headers({bool json = false}) => {
         'accept': 'application/json',
         'user-agent': appUserAgent,
+        'accept-language': locale,
         if (json) 'content-type': 'application/json',
         if (token != null) 'authorization': 'Bearer $token',
         'x-device-id': ?deviceId,
@@ -86,13 +91,13 @@ class Api {
       // Повторяем запрос по новому адресу (запрос пересобирается с актуальным baseUrl).
       if (_adoptRedirect(res)) res = await run().timeout(_timeout);
     } on SocketException {
-      throw ApiException(0, 'Нет соединения с сервером');
+      throw ApiException(0, L10n.current.errNoConnection);
     } on HttpException {
-      throw ApiException(0, 'Нет соединения с сервером');
+      throw ApiException(0, L10n.current.errNoConnection);
     } on http.ClientException {
-      throw ApiException(0, 'Нет соединения с сервером');
+      throw ApiException(0, L10n.current.errNoConnection);
     } on Exception {
-      throw ApiException(0, 'Сервер не отвечает');
+      throw ApiException(0, L10n.current.errServerNotResponding);
     }
     final body = utf8.decode(res.bodyBytes);
     dynamic data;
@@ -118,9 +123,9 @@ class Api {
       if (m is List && m.isNotEmpty) return m.join('\n');
       if (m is String && m.isNotEmpty) return m;
     }
-    if (status == 429) return 'Слишком много запросов, попробуйте чуть позже';
-    if (status >= 500) return 'Ошибка сервера ($status)';
-    return 'Ошибка запроса ($status)';
+    if (status == 429) return L10n.current.errTooManyRequests;
+    if (status >= 500) return L10n.current.errServer(status);
+    return L10n.current.errRequest(status);
   }
 
   Future<dynamic> get(String path, [Map<String, String>? query]) =>
@@ -131,6 +136,9 @@ class Api {
 
   Future<dynamic> patch(String path, [Object? body]) => _send(
       () => _client.patch(_uri(path), headers: _headers(json: true), body: jsonEncode(body ?? {})));
+
+  Future<dynamic> put(String path, [Object? body]) => _send(
+      () => _client.put(_uri(path), headers: _headers(json: true), body: jsonEncode(body ?? {})));
 
   Future<dynamic> delete(String path, [Map<String, String>? query]) =>
       _send(() => _client.delete(_uri(path, query), headers: _headers()));
@@ -190,12 +198,20 @@ class Api {
   // ── Users ───────────────────────────────────────────────────────────────
   Future<UserProfile> me() async => UserProfile.fromJson(await get('/users/me'));
 
-  Future<UserProfile> updateMe({String? name, String? phone, int? cityId}) async =>
+  Future<UserProfile> updateMe({String? name, String? phone, int? cityId, String? locale}) async =>
       UserProfile.fromJson(await patch('/users/me', {
         'name': ?name,
         'phone': ?phone,
         'cityId': ?cityId,
+        'locale': ?locale,
       }));
+
+  /// Реквизиты компании / ИП (п. 2.10).
+  Future<LegalState> legal() async => LegalState.fromJson(await get('/users/me/legal'));
+
+  Future<LegalState> saveLegal(Map<String, String?> data) async => LegalState.fromJson(await put('/users/me/legal', data));
+
+  Future<LegalState> deleteLegal() async => LegalState.fromJson(await delete('/users/me/legal'));
 
   Future<UserProfile> uploadAvatar(String filePath) async =>
       UserProfile.fromJson(await upload('/users/me/avatar', 'avatar', [filePath]));
@@ -235,6 +251,53 @@ class Api {
       upload('/listings/$id/media', 'files', [path], fields: {if (cover) 'coverIndex': '0'});
 
   Future<void> deleteListingMedia(int id, int mediaId) => delete('/listings/$id/media/$mediaId');
+
+  // ── 360°-тур по недвижимости (п. 2.7) ──────────────────────────────────
+  Future<ListingTour> listingTour(int id) async => ListingTour.fromJson(await get('/listings/$id/tour'));
+
+  Future<TourPlan> uploadTourPlan(int id, String path, {String? title}) async => TourPlan.fromJson(
+      await upload('/listings/$id/tour/plans', 'file', [path], fields: {if (title != null && title.isNotEmpty) 'title': title}));
+
+  Future<void> updateTourPlan(int id, int planId, {String? title}) =>
+      patch('/listings/$id/tour/plans/$planId', {'title': title});
+
+  Future<void> deleteTourPlan(int id, int planId) => delete('/listings/$id/tour/plans/$planId');
+
+  /// Новая комната; [panoramaPath] — готовая панорама 2:1 (можно добавить позже или снять).
+  Future<TourRoom> createTourRoom(int id, String name, {String? panoramaPath}) async => TourRoom.fromJson(
+      await upload('/listings/$id/tour/rooms', 'panorama', [?panoramaPath], fields: {'name': name}));
+
+  /// Поля: name, planId (null — убрать с плана), x, y (0..1).
+  Future<TourRoom> updateTourRoom(int id, int roomId, Map<String, dynamic> data) async =>
+      TourRoom.fromJson(await patch('/listings/$id/tour/rooms/$roomId', data));
+
+  Future<TourRoom> setTourRoomPanorama(int id, int roomId, String path) async =>
+      TourRoom.fromJson(await upload('/listings/$id/tour/rooms/$roomId/panorama', 'panorama', [path]));
+
+  Future<void> deleteTourRoom(int id, int roomId) => delete('/listings/$id/tour/rooms/$roomId');
+
+  /// Склейка комнаты из снимков, загруженных через [uploadInteriorShots].
+  Future<void> commitTourRoom(int id, int roomId, String uploadId, List<Map<String, double>> shots) =>
+      post('/listings/$id/tour/rooms/$roomId/commit', {'uploadId': uploadId, 'shots': shots});
+
+  // ── Автоперевод объявлений (п. 2.9) ───────────────────────────────────
+  bool? _translationEnabled;
+
+  /// Включён ли переводчик на сервере (кэшируется на время жизни Api).
+  Future<bool> translationEnabled() async {
+    if (_translationEnabled != null) return _translationEnabled!;
+    try {
+      final r = await get('/translation/status');
+      _translationEnabled = r is Map && r['enabled'] == true;
+    } catch (_) {
+      return false;
+    }
+    return _translationEnabled!;
+  }
+
+  /// Машинный перевод заголовка и описания (кэшируется на бэкенде).
+  Future<ListingTranslation> listingTranslation(int id, String lang) async =>
+      ListingTranslation.fromJson(await get('/listings/$id/translation', {'lang': lang}));
 
   // ── 360° ────────────────────────────────────────────────────────────────
   /// Весь 360°-контент объявления: вращение и панорама салона (со статусом склейки).

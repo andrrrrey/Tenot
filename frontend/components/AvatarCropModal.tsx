@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useT } from "@/i18n/I18nProvider";
 
 type Props = {
   imageSrc: string;
@@ -25,6 +26,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
  */
 export function AvatarCropModal({ imageSrc, onConfirm, onCancel }: Props) {
   const [src, setSrc] = useState(imageSrc);
+  const { t } = useT();
   const ownUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -281,7 +283,7 @@ export function AvatarCropModal({ imageSrc, onConfirm, onCancel }: Props) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Редактирование фото профиля"
+      aria-label={t("avatar.dialog")}
       style={{
         position: "fixed",
         inset: 0,
@@ -315,11 +317,11 @@ export function AvatarCropModal({ imageSrc, onConfirm, onCancel }: Props) {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <div style={{ fontWeight: 700, fontSize: 18 }}>Фото профиля</div>
+          <div style={{ fontWeight: 700, fontSize: 18 }}>{t("avatar.title")}</div>
           <button
             type="button"
             onClick={onCancel}
-            aria-label="Закрыть"
+            aria-label={t("common.close")}
             style={{ ...roundBtn, border: "none", background: "transparent", fontSize: 24 }}
           >
             ×
@@ -385,20 +387,20 @@ export function AvatarCropModal({ imageSrc, onConfirm, onCancel }: Props) {
 
           {!natural && (
             <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "rgba(255,255,255,0.8)", fontSize: 14, textAlign: "center", padding: 24 }}>
-              {loadError ? "Не удалось открыть это изображение. Выберите другое фото." : "Загрузка..."}
+              {loadError ? t("avatar.loadError") : t("common.loading")}
             </div>
           )}
         </div>
 
         {/* Поворот и масштаб */}
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button type="button" style={roundBtn} onClick={rotate} disabled={!natural} aria-label="Повернуть" title="Повернуть на 90°">
+          <button type="button" style={roundBtn} onClick={rotate} disabled={!natural} aria-label={t("avatar.rotate")} title={t("avatar.rotate90")}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 1 1-3-6.7" />
               <polyline points="21 3 21 9 15 9" />
             </svg>
           </button>
-          <button type="button" style={roundBtn} onClick={() => zoomTo(zoom / 1.2)} disabled={!natural || zoom <= MIN_ZOOM} aria-label="Уменьшить">
+          <button type="button" style={roundBtn} onClick={() => zoomTo(zoom / 1.2)} disabled={!natural || zoom <= MIN_ZOOM} aria-label={t("pano.zoomOut")}>
             −
           </button>
           <input
@@ -409,24 +411,24 @@ export function AvatarCropModal({ imageSrc, onConfirm, onCancel }: Props) {
             value={zoom}
             disabled={!natural}
             onChange={(e) => zoomTo(Number(e.target.value))}
-            aria-label="Масштаб"
+            aria-label={t("pano.zoom")}
             style={{ flex: 1, accentColor: "var(--brand, #2563eb)" }}
           />
-          <button type="button" style={roundBtn} onClick={() => zoomTo(zoom * 1.2)} disabled={!natural || zoom >= MAX_ZOOM} aria-label="Увеличить">
+          <button type="button" style={roundBtn} onClick={() => zoomTo(zoom * 1.2)} disabled={!natural || zoom >= MAX_ZOOM} aria-label={t("pano.zoomIn")}>
             +
           </button>
         </div>
 
         <div className="muted" style={{ fontSize: 13, textAlign: "center", marginTop: -6 }}>
-          Перетащите фото, измените масштаб или поверните его
+          {t("avatar.hint")}
         </div>
 
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="btn primary" type="button" onClick={handleSave} disabled={!natural || saving} style={{ flex: "1 1 140px" }}>
-            {saving ? "Сохранение..." : "Сохранить"}
+            {saving ? t("common.saving") : t("common.save")}
           </button>
           <button className="btn" type="button" onClick={() => fileInputRef.current?.click()} style={{ flex: "1 1 140px" }}>
-            Загрузить другое
+            {t("avatar.uploadOther")}
           </button>
         </div>
 

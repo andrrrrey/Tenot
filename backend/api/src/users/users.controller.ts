@@ -1,10 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
   Post,
+  Put,
   Req,
   UploadedFile,
   UseInterceptors,
@@ -14,8 +16,11 @@ import { diskStorage } from 'multer';
 import { extname } from 'path';
 import { mkdirSync } from 'fs';
 import { UsersService } from './users.service';
+import { UpdateProfileDto } from './dto.update-profile';
 import { Roles } from '../auth/roles.decorator';
 import { Public } from '../auth/public.decorator';
+import { LegalService } from './legal/legal.service';
+import { LegalProfileDto } from './legal/dto.legal-profile';
 
 const UPLOAD_DIR = './uploads/avatars';
 mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -37,7 +42,7 @@ const imageFileFilter = (_req: any, file: Express.Multer.File, cb: any) => {
 
 @Controller('users')
 export class UsersController {
-  constructor(private service: UsersService) {}
+  constructor(private service: UsersService, private legal: LegalService) {}
 
   @Roles('USER', 'ADMIN')
   @Get('me')
@@ -47,8 +52,27 @@ export class UsersController {
 
   @Roles('USER', 'ADMIN')
   @Patch('me')
-  updateProfile(@Req() req: any, @Body() body: { name?: string; phone?: string; cityId?: number | null }) {
+  updateProfile(@Req() req: any, @Body() body: UpdateProfileDto) {
     return this.service.updateProfile(req.user.userId, body);
+  }
+
+  /** Реквизиты компании / ИП (п. 2.10). */
+  @Roles('USER', 'ADMIN')
+  @Get('me/legal')
+  getLegal(@Req() req: any) {
+    return this.legal.get(req.user.userId);
+  }
+
+  @Roles('USER', 'ADMIN')
+  @Put('me/legal')
+  saveLegal(@Req() req: any, @Body() body: LegalProfileDto) {
+    return this.legal.save(req.user.userId, body);
+  }
+
+  @Roles('USER', 'ADMIN')
+  @Delete('me/legal')
+  deleteLegal(@Req() req: any) {
+    return this.legal.remove(req.user.userId);
   }
 
   @Roles('USER', 'ADMIN')

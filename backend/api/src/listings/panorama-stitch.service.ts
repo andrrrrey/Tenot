@@ -6,6 +6,7 @@ import { promisify } from 'util';
 import sharp = require('sharp');
 import { PrismaService } from '../prisma/prisma.service';
 import { removeMediaFolder, SPIN_ROOT_DIR } from './media360.paths';
+import { INTERIOR_TARGET, refreshHasTour, sameTarget, StitchTarget } from './tour.util';
 
 const run = promisify(execFile);
 
@@ -16,7 +17,19 @@ const run = promisify(execFile);
 export const WORK_DIR = join(process.cwd(), 'uploads', '.work360');
 
 export type InteriorShot = { yaw: number; pitch: number; roll: number };
-export type InteriorJob = { shots: InteriorShot[]; hfov?: number };
+export type InteriorJob = { shots: InteriorShot[]; hfov?: number; target?: StitchTarget };
+
+type QueueJob = { listingId: number; dir: string; target: StitchTarget };
+
+/** Имя рабочей папки: салон — <listingId>-<ts>, комната — <listingId>-r<roomId>-<ts>. */
+function workDirPrefix(listingId: number, target: StitchTarget) {
+  return target.kind === 'room' ? `${listingId}-r${target.roomId}-` : `${listingId}-`;
+}
+function matchesTarget(name: string, listingId: number, target?: StitchTarget) {
+  if (!target) return name.startsWith(`${listingId}-`);
+  if (target.kind === 'room') return name.startsWith(workDirPrefix(listingId, target));
+  return new RegExp(`^${listingId}-\\d+$`).test(name);
+}
 
 const PANO_W = 4096; // ширина equirect-панорамы (2:1); 4096 — безопасный предел текстур на телефонах
 const PANO_H = 2048;
@@ -49,10 +62,10 @@ const median = (xs: number[]) => {
 @Injectable()
 export class PanoramaStitchService implements OnModuleInit {
   private readonly log = new Logger(PanoramaStitchService.name);
-  private readonly queue: { listingId: number; dir: string }[] = [];
+  private readonly queue: QueueJob[] = [];
   private running = false;
   /** Объявление, которое склеивается прямо сейчас. */
-  private current: number | null = null;
+  private current: QueueJob | null = null;
 
   constructor(private prisma: PrismaService) {}
 
@@ -62,41 +75,45 @@ export class PanoramaStitchService implements OnModuleInit {
       where: { kind: 'interior', status: 'processing' },
       select: { listingId: true },
     });
-    for (const { listingId } of rows) {
-      const dir = this.latestWorkDir(listingId);
-      if (dir) this.enqueue(listingId, dir);
-      else await this.markFailed(listingId, 'Склейка прервана, переснимите салон');
+    const targets: { listingId: number; target: StitchTarget }[] = rows.map((r) => ({ listingId: r.listingId, target: INTERIOR_TARGET }));
+    const rooms = await this.prisma.listingRoom.findMany({ where: { status: 'processing' }, select: { id: true, listingId: true } });
+    rooms.forEach((r) => targets.push({ listingId: r.listingId, target: { kind: 'room', roomId: r.id } }));
+    for (const { listingId, target } of targets) {
+      const dir = this.latestWorkDir(listingId, target);
+      if (dir) this.enqueue(listingId, dir, target);
+      else await this.markFailed(listingId, target, target.kind === 'room' ? 'Склейка прервана, переснимите комнату' : 'Склейка прервана, переснимите салон');
     }
   }
 
-  enqueue(listingId: number, dir: string) {
-    this.queue.push({ listingId, dir });
+  enqueue(listingId: number, dir: string, target: StitchTarget = INTERIOR_TARGET) {
+    this.queue.push({ listingId, dir, target });
     void this.drain();
   }
 
-  /** Склейка этого объявления ждёт в очереди или идёт сейчас. */
-  isBusy(listingId: number) {
-    return this.current === listingId || this.queue.some((j) => j.listingId === listingId);
+  /** Склейка этой цели ждёт в очереди или идёт сейчас. */
+  isBusy(listingId: number, target: StitchTarget = INTERIOR_TARGET) {
+    const hit = (j: QueueJob | null) => !!j && j.listingId === listingId && sameTarget(j.target, target);
+    return hit(this.current) || this.queue.some(hit);
   }
 
   /** Рабочая папка для нового задания. */
-  static newWorkDir(listingId: number) {
-    const dir = join(WORK_DIR, `${listingId}-${Date.now()}`);
+  static newWorkDir(listingId: number, target: StitchTarget = INTERIOR_TARGET) {
+    const dir = join(WORK_DIR, `${workDirPrefix(listingId, target)}${Date.now()}`);
     mkdirSync(dir, { recursive: true });
     return dir;
   }
 
-  /** Удалить все рабочие папки объявления (при удалении объявления/панорамы). */
-  static removeWorkDirs(listingId: number) {
+  /** Удалить рабочие папки цели; без цели — все папки объявления (при удалении объявления). */
+  static removeWorkDirs(listingId: number, target?: StitchTarget) {
     if (!existsSync(WORK_DIR)) return;
     for (const name of readdirSync(WORK_DIR)) {
-      if (name.startsWith(`${listingId}-`)) rmSync(join(WORK_DIR, name), { recursive: true, force: true });
+      if (matchesTarget(name, listingId, target)) rmSync(join(WORK_DIR, name), { recursive: true, force: true });
     }
   }
 
-  private latestWorkDir(listingId: number) {
+  private latestWorkDir(listingId: number, target: StitchTarget) {
     if (!existsSync(WORK_DIR)) return null;
-    const names = readdirSync(WORK_DIR).filter((n) => n.startsWith(`${listingId}-`)).sort();
+    const names = readdirSync(WORK_DIR).filter((n) => matchesTarget(n, listingId, target)).sort();
     const last = names[names.length - 1];
     return last && existsSync(join(WORK_DIR, last, 'shots.json')) ? join(WORK_DIR, last) : null;
   }
@@ -107,14 +124,20 @@ export class PanoramaStitchService implements OnModuleInit {
     try {
       while (this.queue.length) {
         const job = this.queue.shift()!;
-        this.current = job.listingId;
+        this.current = job;
         const started = Date.now();
         try {
-          await this.process(job.listingId, job.dir);
+          await this.process(job.listingId, job.dir, job.target);
           this.log.log(`Listing ${job.listingId}: panorama ready in ${Math.round((Date.now() - started) / 1000)}s`);
         } catch (e) {
           this.log.warn(`Listing ${job.listingId}: stitching failed: ${(e as Error).message}`);
-          await this.markFailed(job.listingId, 'Не удалось склеить панораму. Переснимите салон медленнее, без пропусков.');
+          await this.markFailed(
+            job.listingId,
+            job.target,
+            job.target.kind === 'room'
+              ? 'Не удалось склеить панораму. Переснимите комнату медленнее, без пропусков.'
+              : 'Не удалось склеить панораму. Переснимите салон медленнее, без пропусков.',
+          );
         } finally {
           this.current = null;
           rmSync(job.dir, { recursive: true, force: true });
@@ -125,14 +148,18 @@ export class PanoramaStitchService implements OnModuleInit {
     }
   }
 
-  private async markFailed(listingId: number, error: string) {
+  private async markFailed(listingId: number, target: StitchTarget, error: string) {
+    if (target.kind === 'room') {
+      await this.prisma.listingRoom.updateMany({ where: { id: target.roomId, listingId }, data: { status: 'failed', error } });
+      return;
+    }
     await this.prisma.listing360.updateMany({
       where: { listingId, kind: 'interior' },
       data: { status: 'failed', error },
     });
   }
 
-  private async process(listingId: number, dir: string) {
+  private async process(listingId: number, dir: string, target: StitchTarget) {
     const job = JSON.parse(readFileSync(join(dir, 'shots.json'), 'utf8')) as InteriorJob;
     const sources = readdirSync(dir)
       .filter((n) => /^frame_\d{3}\.(jpg|png|webp)$/.test(n))
@@ -209,6 +236,7 @@ export class PanoramaStitchService implements OnModuleInit {
       .composite([{ input: join(dir, 'pano.tif'), left: offset.x, top: offset.y }])
       .png()
       .toBuffer();
+    if (target.kind === 'room') return this.saveRoom(listingId, target.roomId, canvas);
     const folder = `${listingId}/${Date.now()}`;
     const dest = join(SPIN_ROOT_DIR, folder);
     mkdirSync(dest, { recursive: true });
@@ -240,6 +268,34 @@ export class PanoramaStitchService implements OnModuleInit {
       this.prisma.listing.update({ where: { id: listingId }, data: { hasInterior: true } }),
     ]);
     if (previous.frames.length) removeMediaFolder(previous.frames);
+  }
+
+  /** Результат склейки комнаты тура: панорама + превью в своей папке, запись ListingRoom → ready. */
+  private async saveRoom(listingId: number, roomId: number, canvas: Buffer) {
+    const folder = `${listingId}/tour-${Date.now()}`;
+    const dest = join(SPIN_ROOT_DIR, folder);
+    mkdirSync(dest, { recursive: true });
+    const base = sharp(canvas);
+    await base.clone().jpeg({ quality: 82, progressive: true }).toFile(join(dest, 'pano.jpg'));
+    await base
+      .clone()
+      .extract({ left: PANO_W / 4, top: PANO_H / 4, width: PANO_W / 2, height: PANO_H / 2 })
+      .resize(1200, 600)
+      .jpeg({ quality: 78 })
+      .toFile(join(dest, 'preview.jpg'));
+    const url = `/uploads/listings/360/${folder}/pano.jpg`;
+    const previewUrl = `/uploads/listings/360/${folder}/preview.jpg`;
+    const room = await this.prisma.listingRoom.findFirst({ where: { id: roomId, listingId } });
+    if (!room) {
+      removeMediaFolder([url]);
+      return;
+    }
+    await this.prisma.listingRoom.update({
+      where: { id: roomId },
+      data: { panoramaUrl: url, previewUrl, width: PANO_W, height: PANO_H, source: 'stitched', status: 'ready', error: null },
+    });
+    if (room.panoramaUrl) removeMediaFolder([room.panoramaUrl]);
+    await refreshHasTour(this.prisma, listingId);
   }
 
   private async optimise(hugin: (c: string, a: string[]) => Promise<unknown>, pto: string, fixed: number[]) {

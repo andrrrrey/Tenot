@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api/api.dart';
 import '../api/models.dart';
 import 'common.dart';
+import '../l10n/l10n.dart';
 
 /// Категория с полным путём «Родитель › Дочерняя».
 class CategoryOption {
@@ -26,7 +27,7 @@ List<Category>? _categoriesCache;
 Future<CategoryOption?> pickCategory(BuildContext context, Api api, {bool leafOnly = false}) {
   return pickFromList<CategoryOption>(
     context,
-    title: 'Категория',
+    title: L10n.current.category,
     load: (_) async {
       _categoriesCache ??= await api.categories();
       final all = flattenCategories(_categoriesCache!);
@@ -41,14 +42,14 @@ Future<CategoryOption?> pickCategory(BuildContext context, Api api, {bool leafOn
 Future<City?> pickCity(BuildContext context, Api api, {bool allowAll = true}) {
   return pickFromList<City>(
     context,
-    title: 'Город',
+    title: L10n.current.city,
     remoteSearch: true,
     load: (q) async {
       final found = await api.searchCities(q.trim());
-      return [if (allowAll && q.trim().isEmpty) const City.all(), ...found];
+      return [if (allowAll && q.trim().isEmpty) City.all(), ...found];
     },
     label: (c) => c.name,
-    subtitle: (c) => c.id == 0 ? null : (c.regionName ?? (c.type == 'REGION' ? 'Регион' : null)),
+    subtitle: (c) => c.id == 0 ? null : (c.regionName ?? (c.type == 'REGION' ? L10n.current.region : null)),
   );
 }
 
@@ -56,14 +57,14 @@ List<IdName>? _makesCache;
 
 Future<IdName?> pickCarMake(BuildContext context, Api api) => pickFromList<IdName>(
       context,
-      title: 'Марка',
+      title: L10n.current.carMake,
       load: (_) async => _makesCache ??= await api.carMakes(),
       label: (m) => m.name,
     );
 
 Future<CarModel?> pickCarModel(BuildContext context, Api api, int makeId) => pickFromList<CarModel>(
       context,
-      title: 'Модель',
+      title: L10n.current.carModel,
       load: (_) => api.carModels(makeId),
       label: (m) => m.label,
     );

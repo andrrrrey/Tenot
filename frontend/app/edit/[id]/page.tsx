@@ -18,12 +18,15 @@ import { CitySearchPopup } from "@/components/CitySearchPopup";
 import { MediaUpload, type ExistingMedia, type NewMediaFile } from "@/components/MediaUpload";
 import { CategorySelect } from "@/components/CategorySelect";
 import { DynamicAttributeFields } from "@/components/DynamicCategoryFields";
-import { categoryHasAutoProfile } from "@/lib/categoryTree";
+import { categoryHasAutoProfile, categoryHasRealEstateProfile } from "@/lib/categoryTree";
+import { TourEditor } from "@/components/TourEditor";
+import { useT } from "@/i18n/I18nProvider";
 
 export default function EditPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { user, loading: authLoading } = useRequireRole(["USER", "ADMIN"]);
+  const { t } = useT();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState<string>("");
@@ -70,11 +73,11 @@ export default function EditPage() {
     getListing(Number(id))
       .then((listing) => {
         if (!listing) {
-          setError("Объявление не найдено");
+          setError(t("form.notFound"));
           return;
         }
         if (listing.user.id !== user.id) {
-          setError("Вы не являетесь владельцем этого объявления");
+          setError(t("form.notOwner"));
           return;
         }
         setIsDraft(listing.status === "DRAFT");
@@ -102,7 +105,7 @@ export default function EditPage() {
         );
         setListingLoaded(true);
       })
-      .catch(() => setError("Ошибка загрузки объявления"))
+      .catch(() => setError(t("form.loadError")))
       .finally(() => setInitialLoading(false));
   }, [id, user]);
 
@@ -131,6 +134,7 @@ export default function EditPage() {
   const selectedCategoryHasCarFilter = useMemo(() => {
     return !!categoryId && categoryHasAutoProfile(categories, Number(categoryId));
   }, [categoryId, categories]);
+  const isRealEstate = !!categoryId && categoryHasRealEstateProfile(categories, Number(categoryId));
 
   const canSave = useMemo(() => {
     return (
@@ -261,7 +265,7 @@ export default function EditPage() {
 
       router.push(isDraft && !publish ? "/me/drafts" : "/me/items");
     } catch (e: any) {
-      setError(e.message || "Ошибка при сохранении объявления");
+      setError(e.message || t("form.saveError"));
     } finally {
       setSubmitting(false);
     }
@@ -271,7 +275,7 @@ export default function EditPage() {
     return (
       <div style={{ margin: "40px 0", padding: "0 16px" }}>
         <div className="card" style={{ textAlign: "center", padding: 40 }}>
-          Загрузка...
+          {t("common.loading")}
         </div>
       </div>
     );
@@ -291,10 +295,10 @@ export default function EditPage() {
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
         <h1 className="h2" style={{ marginBottom: 4 }}>
-          {isDraft ? "Редактирование черновика" : "Редактирование объявления"}
+          {isDraft ? t("form.editDraft") : t("form.editListing")}
         </h1>
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-          Измените информацию о товаре
+          {t("form.changeInfo")}
         </p>
       </div>
 
@@ -332,7 +336,7 @@ export default function EditPage() {
                 marginBottom: 8,
               }}
             >
-              Категория
+              {t("form.category")}
             </label>
             <CategorySelect categories={categories} value={categoryId} onChange={(value) => {
               setCategoryId(value);
@@ -356,17 +360,17 @@ export default function EditPage() {
               }}
             >
               <div style={{ fontWeight: 700, fontSize: 13, color: "var(--brand)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                Параметры автомобиля
+                {t("form.carParams")}
               </div>
 
               <div>
-                <div className="field-label">Марка</div>
+                <div className="field-label">{t("form.make")}</div>
                 <select
                   value={carMakeId}
                   onChange={(e) => setCarMakeId(e.target.value)}
                   style={{ padding: "12px 14px" }}
                 >
-                  <option value="">Выберите марку</option>
+                  <option value="">{t("form.selectMake")}</option>
                   {carMakes.map((m) => (
                     <option key={m.id} value={m.id}>{m.name}</option>
                   ))}
@@ -374,14 +378,14 @@ export default function EditPage() {
               </div>
 
               <div>
-                <div className="field-label">Модель</div>
+                <div className="field-label">{t("form.model")}</div>
                 <select
                   value={carModelId}
                   onChange={(e) => setCarModelId(e.target.value)}
                   disabled={!carMakeId}
                   style={{ padding: "12px 14px" }}
                 >
-                  <option value="">Выберите модель</option>
+                  <option value="">{t("form.selectModel")}</option>
                   {carModels.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name}{m.generation ? ` (${m.generation})` : ""}
@@ -391,10 +395,10 @@ export default function EditPage() {
               </div>
 
               <div>
-                <div className="field-label">Год выпуска</div>
+                <div className="field-label">{t("form.year")}</div>
                 <input
                   type="number"
-                  placeholder="Например: 2019"
+                  placeholder={t("form.yearPlaceholder")}
                   min={1900}
                   max={new Date().getFullYear()}
                   value={carYear}
@@ -416,14 +420,14 @@ export default function EditPage() {
                 marginBottom: 8,
               }}
             >
-              Город
+              {t("form.city")}
             </label>
             {!allCities && (
               <CitySearchPopup
                 value={cityId}
                 selectedName={cityName}
                 onChange={(id, name) => { setCityId(id); setCityName(name); }}
-                placeholder="Выберите город"
+                placeholder={t("city.select")}
               />
             )}
             {isAdmin && (
@@ -433,7 +437,7 @@ export default function EditPage() {
                   checked={allCities}
                   onChange={(e) => setAllCities(e.target.checked)}
                 />
-                Опубликовать во всех городах
+                {t("form.allCities")}
               </label>
             )}
           </div>
@@ -449,17 +453,17 @@ export default function EditPage() {
                 marginBottom: 8,
               }}
             >
-              Заголовок
+              {t("form.title")}
             </label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Например: iPhone 13 Pro, 256GB"
+              placeholder={t("form.titlePlaceholder")}
               style={{ padding: "12px 14px" }}
             />
             {title.length > 0 && title.trim().length < 3 && (
               <div style={{ fontSize: 12, color: "#dc2626", marginTop: 6 }}>
-                Минимум 3 символа
+                {t("form.min3")}
               </div>
             )}
           </div>
@@ -475,7 +479,7 @@ export default function EditPage() {
                 marginBottom: 8,
               }}
             >
-              Цена
+              {t("form.price")}
             </label>
             <div style={{ position: "relative" }}>
               <input
@@ -513,18 +517,18 @@ export default function EditPage() {
                 marginBottom: 8,
               }}
             >
-              Описание
+              {t("form.description")}
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={6}
-              placeholder="Подробное описание товара: состояние, комплектация, особенности..."
+              placeholder={t("form.descriptionPlaceholder")}
               style={{ padding: "12px 14px" }}
             />
             {description.length > 0 && description.trim().length < 10 && (
               <div style={{ fontSize: 12, color: "#dc2626", marginTop: 6 }}>
-                Минимум 10 символов
+                {t("form.min10")}
               </div>
             )}
           </div>
@@ -540,7 +544,7 @@ export default function EditPage() {
                 marginBottom: 8,
               }}
             >
-              Фото и видео
+              {t("form.media")}
             </label>
             <MediaUpload
               existingMedia={visibleExistingMedia}
@@ -570,10 +574,24 @@ export default function EditPage() {
               }}
               newCoverIndex={newCoverIndex}
             />
-            <div className="app-only-hint">
-              360°-обзор и панораму салона можно снять и добавить в мобильном приложении TENOT.
-            </div>
+            {!isRealEstate && (
+              <div className="app-only-hint">
+                {t("form.appOnly360")}
+              </div>
+            )}
           </div>
+
+          {isRealEstate && listingLoaded && (
+            <>
+              <hr style={{ margin: 0 }} />
+              <div>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
+                  {t("tour.edit.title")}
+                </label>
+                <TourEditor listingId={Number(id)} />
+              </div>
+            </>
+          )}
 
           <hr style={{ margin: 0 }} />
 
@@ -591,7 +609,7 @@ export default function EditPage() {
                   opacity: !canSave || submitting ? 0.6 : 1,
                 }}
               >
-                {submitting ? "Публикация..." : "Опубликовать"}
+                {submitting ? t("listing.publishing") : t("form.publish")}
               </button>
             )}
             <button
@@ -605,14 +623,14 @@ export default function EditPage() {
                 opacity: !canSave || submitting ? 0.6 : 1,
               }}
             >
-              {submitting ? "Сохранение..." : isDraft ? "Сохранить черновик" : "Сохранить изменения"}
+              {submitting ? t("common.saving") : isDraft ? t("form.saveDraft") : t("form.saveChanges")}
             </button>
             <button
               className="btn"
               onClick={() => router.push(isDraft ? "/me/drafts" : "/me/items")}
               style={{ padding: "14px 20px", fontSize: 16 }}
             >
-              Отмена
+              {t("common.cancel")}
             </button>
           </div>
         </div>

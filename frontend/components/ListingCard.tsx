@@ -10,6 +10,8 @@ import { addFavorite, removeFavorite } from "@/services/favorites";
 import { useState, useEffect } from "react";
 import { IconHeart, IconMapPin } from "@/components/Icons";
 import { ListingStats } from "@/components/ListingStats";
+import { useT } from "@/i18n/I18nProvider";
+import { categoryName, formatDate, formatPrice } from "@/lib/format";
 
 type Props = {
   listing: Listing;
@@ -20,6 +22,7 @@ type Props = {
 export function ListingCard({ listing, isFavorite = false, onFavoriteChange }: Props) {
   const { user } = useMe();
   const storeUser = useStore((s) => s.user);
+  const { t, locale } = useT();
   const currentUser = user || storeUser;
   const router = useRouter();
   const [fav, setFav] = useState(isFavorite);
@@ -55,7 +58,7 @@ export function ListingCard({ listing, isFavorite = false, onFavoriteChange }: P
   };
 
   const coverUrl = getCoverUrl(listing.images);
-  const cityLabel = listing.allCities ? "Все города" : listing.city?.name;
+  const cityLabel = listing.allCities ? t("common.allCities") : listing.city?.name;
 
   return (
     <div className="listing-card"
@@ -115,7 +118,7 @@ export function ListingCard({ listing, isFavorite = false, onFavoriteChange }: P
             </div>
           )}
 
-          {(listing.has360 || listing.hasInterior) && <span className="badge-360">360°</span>}
+          {(listing.has360 || listing.hasInterior || listing.hasTour) && <span className="badge-360">360°</span>}
 
           {/* Favorite button overlay — always visible; redirects to login for guests */}
           <button
@@ -178,7 +181,7 @@ export function ListingCard({ listing, isFavorite = false, onFavoriteChange }: P
                   {listing.category?.name && <span style={{ opacity: 0.5 }}>·</span>}
                 </>
               )}
-              {listing.category?.name && <span>{listing.category.name}</span>}
+              {listing.category?.name && <span>{categoryName(listing.category, locale)}</span>}
             </div>
           )}
 
@@ -192,15 +195,12 @@ export function ListingCard({ listing, isFavorite = false, onFavoriteChange }: P
               letterSpacing: "-0.02em",
             }}
           >
-            {listing.price.toLocaleString("ru-RU")} ₽
+            {formatPrice(listing.price, locale)}
           </div>
 
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <div style={{ color: "var(--muted-light)", fontSize: 11, fontWeight: 500 }}>
-              {new Date(listing.createdAt).toLocaleDateString("ru-RU", {
-                day: "numeric",
-                month: "short",
-              })}
+              {formatDate(listing.createdAt, { day: "numeric", month: "short" }, locale)}
             </div>
             <ListingStats listing={listing} size={11} style={{ color: "var(--muted-light)", gap: 8 }} />
           </div>

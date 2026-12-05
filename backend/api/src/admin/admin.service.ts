@@ -15,9 +15,17 @@ export class AdminService {
 
   getUsers() {
     return this.prisma.user.findMany({
-      select: { id: true, email: true, phone: true, name: true, role: true, createdAt: true },
+      select: {
+        id: true, email: true, phone: true, name: true, role: true, createdAt: true,
+        accountType: true, legalProfile: { select: { name: true, inn: true } },
+      },
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  /** Полные реквизиты пользователя — для админки и будущих счетов. */
+  getUserLegal(id: number) {
+    return this.prisma.legalProfile.findUnique({ where: { userId: id } });
   }
 
   setUserRole(id: number, role: 'USER' | 'ADMIN') {

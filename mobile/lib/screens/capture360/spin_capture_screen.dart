@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'orientation_tracker.dart';
+import '../../l10n/l10n.dart';
 
 /// Режим съёмки 360°-вращения.
 enum SpinCaptureMode {
@@ -111,10 +112,10 @@ class _SpinCaptureScreenState extends State<SpinCaptureScreen> with WidgetsBindi
       });
     } on CameraException catch (e) {
       setState(() => _cameraError = e.code == 'CameraAccessDenied'
-          ? 'Нет доступа к камере. Разрешите его в настройках телефона.'
-          : 'Не удалось открыть камеру');
+          ? context.l10n.cameraDenied
+          : context.l10n.cameraOpenFailed);
     } catch (_) {
-      setState(() => _cameraError = 'Камера недоступна на этом устройстве');
+      setState(() => _cameraError = context.l10n.cameraUnavailable);
     }
   }
 
@@ -203,13 +204,13 @@ class _SpinCaptureScreenState extends State<SpinCaptureScreen> with WidgetsBindi
 
   String? get _tip {
     if (!_running) return null;
-    if (_tilted) return 'Держите телефон вертикально';
+    if (_tilted) return context.l10n.holdVertical;
     if (_mode == SpinCaptureMode.walkAround) {
-      if (_speed > 0.7) return 'Медленнее';
-      if (_frames.length <= 1) return 'Медленно обходите объект, держа его в центре кадра';
-      return 'Отлично, продолжайте обход';
+      if (_speed > 0.7) return context.l10n.slower;
+      if (_frames.length <= 1) return context.l10n.spinHintStart;
+      return context.l10n.spinHintGood;
     }
-    return 'Медленно поворачивайте объект';
+    return context.l10n.spinHintRotate;
   }
 
   // ── UI ───────────────────────────────────────────────────────────────────
@@ -301,10 +302,10 @@ class _SpinCaptureScreenState extends State<SpinCaptureScreen> with WidgetsBindi
       ),
       const SizedBox(height: 14),
       if (_running) ...[
-        FilledButton.tonal(onPressed: _pause, child: const Text('Пауза')),
+        FilledButton.tonal(onPressed: _pause, child: Text(context.l10n.pause)),
         if (_frames.length >= 12) ...[
           const SizedBox(height: 8),
-          FilledButton(onPressed: _finish, child: const Text('Готово')),
+          FilledButton(onPressed: _finish, child: Text(context.l10n.done)),
         ],
       ],
     ]);
@@ -325,12 +326,12 @@ class _SpinCaptureScreenState extends State<SpinCaptureScreen> with WidgetsBindi
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Съёмка 360°', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              Text(context.l10n.shoot360, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
               SegmentedButton<SpinCaptureMode>(
-                segments: const [
-                  ButtonSegment(value: SpinCaptureMode.walkAround, label: Text('Обход'), icon: Icon(Icons.directions_walk)),
-                  ButtonSegment(value: SpinCaptureMode.turntable, label: Text('Поворот товара'), icon: Icon(Icons.rotate_right)),
+                segments: [
+                  ButtonSegment(value: SpinCaptureMode.walkAround, label: Text(context.l10n.modeWalkAround), icon: const Icon(Icons.directions_walk)),
+                  ButtonSegment(value: SpinCaptureMode.turntable, label: Text(context.l10n.modeTurntable), icon: const Icon(Icons.rotate_right)),
                 ],
                 selected: {_mode},
                 onSelectionChanged: resume ? null : (s) => setState(() => _mode = s.first),
@@ -338,15 +339,13 @@ class _SpinCaptureScreenState extends State<SpinCaptureScreen> with WidgetsBindi
               const SizedBox(height: 10),
               Text(
                 _mode == SpinCaptureMode.walkAround
-                    ? 'Встаньте в 2–3 м от машины. Держите телефон горизонтально на уровне груди и медленно '
-                        'обойдите её по кругу, не отрывая от центра кадра. Кадры снимаются автоматически.'
-                    : 'Закрепите телефон неподвижно. Ставьте товар на стол и медленно поворачивайте — '
-                        'кадр снимается каждые 1,5 секунды. Удобно на поворотном столике.',
+                    ? context.l10n.walkAroundHint
+                    : context.l10n.turntableHint,
                 style: const TextStyle(fontSize: 13, height: 1.35),
               ),
               const SizedBox(height: 12),
               Row(children: [
-                const Text('Кадров:', style: TextStyle(fontWeight: FontWeight.w600)),
+                Text(context.l10n.framesLabel, style: const TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(width: 10),
                 for (final n in const [24, 36])
                   Padding(
@@ -367,7 +366,7 @@ class _SpinCaptureScreenState extends State<SpinCaptureScreen> with WidgetsBindi
                         _frames.clear();
                         _tracker.resetYaw();
                       }),
-                      child: const Text('Заново'),
+                      child: Text(context.l10n.startOver),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -381,7 +380,7 @@ class _SpinCaptureScreenState extends State<SpinCaptureScreen> with WidgetsBindi
                           _turntableTimer = Timer.periodic(_turntableInterval, (_) => _shoot());
                         }
                       },
-                      child: Text('Продолжить (${_frames.length}/$_frameCount)'),
+                      child: Text(context.l10n.continueProgress(_frames.length, _frameCount)),
                     ),
                   ),
                 ])
@@ -389,7 +388,7 @@ class _SpinCaptureScreenState extends State<SpinCaptureScreen> with WidgetsBindi
                 FilledButton.icon(
                   onPressed: _start,
                   icon: const Icon(Icons.fiber_manual_record),
-                  label: const Text('Начать съёмку'),
+                  label: Text(context.l10n.startShooting),
                 ),
             ],
           ),

@@ -2,17 +2,22 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Category } from '@/services/categories';
+import type { Locale } from '@/i18n/config';
+import { categoryName } from '@/lib/format';
+import { useT } from '@/i18n/I18nProvider';
 
 type Option = { id: number; name: string; path: string; depth: number; norm: string };
 
 const normalize = (s: string) => s.toLowerCase().replace(/ё/g, 'е').trim();
 
-function buildOptions(categories: Category[], prefix = '', depth = 0): Option[] {
+function buildOptions(categories: Category[], locale: Locale, prefix = '', depth = 0): Option[] {
   return categories.flatMap((c) => {
-    const path = prefix ? `${prefix} › ${c.name}` : c.name;
+    const name = categoryName(c, locale);
+    const path = prefix ? `${prefix} › ${name}` : name;
     return [
-      { id: c.id, name: c.name, path, depth, norm: normalize(c.name) },
-      ...buildOptions(c.children || [], path, depth + 1),
+      // Ищем и по переведённому, и по исходному названию
+      { id: c.id, name, path, depth, norm: normalize(name === c.name ? name : `${name} ${c.name}`) },
+      ...buildOptions(c.children || [], locale, path, depth + 1),
     ];
   });
 }
@@ -38,13 +43,15 @@ export function CategorySelect({
   categories,
   value,
   onChange,
-  emptyLabel = 'Выберите категорию',
+  emptyLabel,
 }: {
   categories: Category[];
   value: string;
   onChange: (value: string) => void;
   emptyLabel?: string;
 }) {
+  const { t, locale } = useT();
+  emptyLabel = emptyLabel ?? t('category.select');
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -53,7 +60,7 @@ export function CategorySelect({
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
 
-  const options = useMemo(() => buildOptions(categories), [categories]);
+  const options = useMemo(() => buildOptions(categories, locale), [categories, locale]);
   const selected = useMemo(() => options.find((o) => String(o.id) === value) || null, [options, value]);
 
   const q = normalize(query);
@@ -152,10 +159,10 @@ export function CategorySelect({
       {open && (
         <>
           <div className="cat-select-backdrop" onClick={() => setOpen(false)} />
-          <div className="cat-select-pop" role="dialog" aria-label="Категория">
+          <div className="cat-select-pop" role="dialog" aria-label={t("category.label")}>
             <div className="cat-select-head">
-              <span>Категория</span>
-              <button type="button" aria-label="Закрыть" onClick={() => setOpen(false)}>✕</button>
+              <span>{t("category.label")}</span>
+              <button type="button" aria-label={t("common.close")} onClick={() => setOpen(false)}>✕</button>
             </div>
             <div className="cat-select-search">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -166,7 +173,7 @@ export function CategorySelect({
                 ref={inputRef}
                 autoFocus
                 value={query}
-                placeholder="Поиск категории…"
+                placeholder={t("category.searchPlaceholder")}
                 onChange={(e) => {
                   setQuery(e.target.value);
                   setActive(0);
@@ -178,13 +185,13 @@ export function CategorySelect({
                 aria-autocomplete="list"
               />
               {query && (
-                <button type="button" className="cat-select-clear" aria-label="Очистить" onClick={() => { setQuery(''); inputRef.current?.focus(); }}>
+                <button type="button" className="cat-select-clear" aria-label={t("common.clear")} onClick={() => { setQuery(''); inputRef.current?.focus(); }}>
                   ✕
                 </button>
               )}
             </div>
             <div className="cat-select-list" ref={listRef} role="listbox" id={listId}>
-              {items.length === 0 && <div className="cat-select-empty">Ничего не найдено</div>}
+              {items.length === 0 && <div className="cat-select-empty">{t("common.nothingFound")}</div>}
               {items.map((o, i) => {
                 const isSel = o ? String(o.id) === value : value === '';
                 const cls = `cat-select-opt${i === active ? ' is-active' : ''}${isSel ? ' is-selected' : ''}`;

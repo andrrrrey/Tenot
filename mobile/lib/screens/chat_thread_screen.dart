@@ -13,6 +13,7 @@ import '../state/session.dart';
 import '../theme.dart';
 import '../widgets/chat_widgets.dart';
 import '../widgets/common.dart';
+import '../l10n/l10n.dart';
 
 /// Переписка — мобильный вид .chat-thread из app/chat/ChatClient.tsx.
 /// Открывается либо для существующего чата, либо для нового диалога по объявлению
@@ -129,7 +130,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
       _text.clear();
       await _afterSend();
     } catch (e) {
-      setState(() => _sendError = e is ApiException ? e.message : 'Ошибка отправки');
+      setState(() => _sendError = e is ApiException ? e.message : context.l10n.sendError);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -142,7 +143,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     }
     try {
       if (!await _recorder.hasPermission()) {
-        if (mounted) showInfo(context, 'Нет доступа к микрофону');
+        if (mounted) showInfo(context, context.l10n.noMicAccess);
         return;
       }
       final dir = await getTemporaryDirectory();
@@ -157,7 +158,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
         _recordElapsed = Duration.zero;
       });
     } catch (e) {
-      if (mounted) showInfo(context, 'Не удалось начать запись');
+      if (mounted) showInfo(context, context.l10n.recordStartFailed);
     }
   }
 
@@ -175,7 +176,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
       await api.sendAudio(widget.listingId, _receiverId, path, duration);
       await _afterSend();
     } catch (e) {
-      setState(() => _sendError = e is ApiException ? e.message : 'Ошибка отправки голосового');
+      setState(() => _sendError = e is ApiException ? e.message : context.l10n.voiceSendError);
     } finally {
       if (mounted) setState(() => _sending = false);
       unawaited(File(path).delete().catchError((_) => File(path)));
@@ -192,7 +193,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   @override
   Widget build(BuildContext context) {
     final other = _interlocutor;
-    final title = _chat?.listingTitle ?? widget.listingTitle ?? 'Объявление #${widget.listingId}';
+    final title = _chat?.listingTitle ?? widget.listingTitle ?? context.l10n.listingNumber(widget.listingId);
     return Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
@@ -206,7 +207,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(other?.displayName ?? 'Пользователь',
+                Text(other?.displayName ?? context.l10n.user,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
@@ -241,13 +242,13 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     final msgs = _messages;
     if (msgs == null) return const Center(child: CircularProgressIndicator());
     if (msgs.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(40),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.chat_bubble_outline_rounded, size: 48, color: Color(0x406B7280)),
             SizedBox(height: 12),
-            Text('Нет сообщений. Напишите первым!', style: TextStyle(color: T.muted, fontSize: 14)),
+            Text(context.l10n.noMessages, style: TextStyle(color: T.muted, fontSize: 14)),
           ]),
         ),
       );
@@ -295,12 +296,12 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                       child: Row(children: [
                         const Icon(Icons.fiber_manual_record, color: T.favorite, size: 12),
                         const SizedBox(width: 8),
-                        Text('Запись ${formatSeconds(_recordElapsed.inMilliseconds / 1000)}',
+                        Text(context.l10n.recording(formatSeconds(_recordElapsed.inMilliseconds / 1000)),
                             style: const TextStyle(fontSize: 14, color: T.text)),
                         const Spacer(),
                         GestureDetector(
                           onTap: _cancelRecording,
-                          child: const Text('Отмена',
+                          child: Text(context.l10n.cancel,
                               style: TextStyle(fontSize: 13, color: T.muted, fontWeight: FontWeight.w600)),
                         ),
                       ]),
@@ -313,7 +314,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                       onSubmitted: (_) => _sendText(),
                       style: const TextStyle(fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: 'Написать сообщение...',
+                        hintText: context.l10n.writeMessage,
                         fillColor: const Color(0xFFF8F9FB),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         border: OutlineInputBorder(

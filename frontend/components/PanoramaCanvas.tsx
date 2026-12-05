@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Viewer } from "@photo-sphere-viewer/core";
 import { GyroscopePlugin } from "@photo-sphere-viewer/gyroscope-plugin";
 import "@photo-sphere-viewer/core/index.css";
+import { tr } from "@/i18n/translate";
 
 type Props = {
   src: string;
@@ -35,15 +36,15 @@ export default function PanoramaCanvas({ src, onError }: Props) {
       plugins: [[GyroscopePlugin, { touchmove: true }]],
       navbar: ["zoom", "gyroscope", "fullscreen"],
       lang: {
-        zoom: "Масштаб",
-        zoomOut: "Уменьшить",
-        zoomIn: "Увеличить",
-        fullscreen: "Во весь экран",
-        gyroscope: "Двигать телефоном",
-        loadError: "Не удалось загрузить панораму",
-        ctrlZoom: "Ctrl + колесо мыши — масштаб",
+        zoom: tr("pano.zoom"),
+        zoomOut: tr("pano.zoomOut"),
+        zoomIn: tr("pano.zoomIn"),
+        fullscreen: tr("pano.fullscreen"),
+        gyroscope: tr("pano.gyroscope"),
+        loadError: tr("pano.failed"),
+        ctrlZoom: tr("pano.ctrlZoom"),
       },
-      loadingTxt: "Загрузка…",
+      loadingTxt: tr("common.loading"),
     });
     viewer.addEventListener("panorama-error", () => onErrorRef.current?.());
     return () => viewer.destroy();

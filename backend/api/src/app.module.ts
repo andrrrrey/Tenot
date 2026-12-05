@@ -14,11 +14,15 @@ import { UsersModule } from './users/users.module';
 import { CitiesModule } from './cities/cities.module';
 import { CarMakesModule } from './car-makes/car-makes.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { SettingsModule } from './settings/settings.module';
+import { TranslationModule } from './translation/translation.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
+    SettingsModule,
+    TranslationModule,
     AuthModule,
     CategoriesModule,
     ListingsModule,

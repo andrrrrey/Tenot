@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getCategories, type Category } from '@/services/categories';
+import { useT } from '@/i18n/I18nProvider';
 
 /**
  * Иллюстрация «панорама 360°»: фото автомобиля (картинка категории «Транспорт»)
@@ -57,6 +58,7 @@ function Camera({ t }: { t: number }) {
 }
 
 export function Car360Illustration({ className, carSrc }: { className?: string; carSrc?: string | null }) {
+  const { t: tt } = useT();
   const [t, setT] = useState(Math.PI * 0.3);
   const [car, setCar] = useState<string | null>(carSrc ?? null);
 
@@ -100,7 +102,7 @@ export function Car360Illustration({ className, carSrc }: { className?: string; 
   const orbitFront = `M ${CX - RX} ${CY} A ${RX} ${RY} 0 0 0 ${CX + RX} ${CY}`;
 
   return (
-    <svg className={className} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Камера снимает автомобиль по кругу — панорама 360°">
+    <svg className={className} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tt("hero360.illustration")}>
       <defs>
         <radialGradient id="c360-glow" cx="50%" cy="55%" r="55%">
           <stop offset="0%" stopColor="rgba(37,99,235,0.16)" />

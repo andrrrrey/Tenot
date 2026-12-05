@@ -5,10 +5,12 @@ import { getListings, type Listing } from "@/services/listings";
 import { getFavorites } from "@/services/favorites";
 import { ListingCard } from "@/components/ListingCard";
 import { useMe } from "@/hooks/useMe";
+import { useT } from "@/i18n/I18nProvider";
 
 export function FreshList() {
   const { user } = useMe();
   const [listings, setListings] = useState<Listing[]>([]);
+  const { t } = useT();
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
 
@@ -70,7 +72,7 @@ export function FreshList() {
           color: "var(--muted)",
         }}
       >
-        Пока нет объявлений. Станьте первым!
+        {t("home.empty")}
       </div>
     );
   }

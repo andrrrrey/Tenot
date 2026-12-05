@@ -7,6 +7,8 @@ import '../api/api.dart';
 import '../state/session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../l10n/l10n.dart';
+import '../widgets/phone_field.dart';
 
 /// Отдельный экран входа (открывается, когда гость делает действие, требующее авторизации).
 class AuthScreen extends StatelessWidget {
@@ -91,12 +93,16 @@ class _AuthFormState extends State<AuthForm> {
 
   Future<void> _sendCode() async {
     if (_phone.text.trim().isEmpty) {
-      setState(() => _error = 'Введите номер телефона');
+      setState(() => _error = context.l10n.enterPhone);
+      return;
+    }
+    if (!isCompleteRuPhone(_phone.text)) {
+      setState(() => _error = context.l10n.enterFullPhone);
       return;
     }
     final session = context.read<Session>();
     await _run(() async {
-      final retryAfter = await session.requestPhoneCode(_phone.text.trim());
+      final retryAfter = await session.requestPhoneCode(toCanonicalPhone(_phone.text));
       if (!mounted) return;
       setState(() {
         _codeSent = true;
@@ -108,12 +114,12 @@ class _AuthFormState extends State<AuthForm> {
 
   Future<void> _verifyCode() async {
     if (_code.text.trim().isEmpty) {
-      setState(() => _error = 'Введите код из SMS');
+      setState(() => _error = context.l10n.enterSmsCode);
       return;
     }
     final session = context.read<Session>();
     await _run(() async {
-      await session.loginByPhone(_phone.text.trim(), _code.text.trim());
+      await session.loginByPhone(toCanonicalPhone(_phone.text), _code.text.trim());
       widget.onDone?.call();
     });
   }
@@ -121,9 +127,9 @@ class _AuthFormState extends State<AuthForm> {
   Widget _modeSwitch() => Padding(
         padding: const EdgeInsets.only(bottom: 16),
         child: SegmentedButton<_AuthMode>(
-          segments: const [
-            ButtonSegment(value: _AuthMode.phone, label: Text('По телефону')),
-            ButtonSegment(value: _AuthMode.email, label: Text('По email')),
+          segments: [
+            ButtonSegment(value: _AuthMode.phone, label: Text(context.l10n.byPhone)),
+            ButtonSegment(value: _AuthMode.email, label: Text(context.l10n.byEmail)),
           ],
           selected: {_mode},
           showSelectedIcon: false,
@@ -136,18 +142,19 @@ class _AuthFormState extends State<AuthForm> {
 
   List<Widget> _phoneFields() => [
         Labeled(
-          'Телефон',
+          context.l10n.phone,
           TextFormField(
             controller: _phone,
             enabled: !_codeSent,
             keyboardType: TextInputType.phone,
             autofillHints: const [AutofillHints.telephoneNumber],
-            decoration: const InputDecoration(hintText: '+7 900 000-00-00'),
+            inputFormatters: [RuPhoneFormatter()],
+            decoration: const InputDecoration(hintText: ruPhoneHint),
           ),
         ),
         if (_codeSent) ...[
           Labeled(
-            'Код из SMS',
+            context.l10n.smsCode,
             TextFormField(
               controller: _code,
               autofocus: true,
@@ -168,11 +175,11 @@ class _AuthFormState extends State<AuthForm> {
                           _codeSent = false;
                           _error = null;
                         }),
-                child: const Text('Изменить номер'),
+                child: Text(context.l10n.changeNumber),
               ),
               TextButton(
                 onPressed: _busy || _cooldown > 0 ? null : _sendCode,
-                child: Text(_cooldown > 0 ? 'Повторно через $_cooldown с' : 'Отправить снова'),
+                child: Text(_cooldown > 0 ? context.l10n.resendIn(_cooldown) : context.l10n.sendAgain),
               ),
             ],
           ),
@@ -195,7 +202,7 @@ class _AuthFormState extends State<AuthForm> {
       }
       widget.onDone?.call();
     } on ApiException catch (e) {
-      setState(() => _error = !_register && e.status == 401 ? 'Неверный email или пароль' : e.message);
+      setState(() => _error = !_register && e.status == 401 ? context.l10n.wrongEmailOrPassword : e.message);
     } catch (e) {
       setState(() => _error = '$e');
     } finally {
@@ -215,14 +222,14 @@ class _AuthFormState extends State<AuthForm> {
           children: [
             const Center(child: Logo(size: 28)),
             const SizedBox(height: 16),
-            Text(_register ? 'Регистрация' : 'Вход', textAlign: TextAlign.center, style: T.h2.copyWith(fontSize: 22)),
+            Text(_register ? context.l10n.registration : context.l10n.login, textAlign: TextAlign.center, style: T.h2.copyWith(fontSize: 22)),
             const SizedBox(height: 6),
             Text(
               _mode == _AuthMode.phone
-                  ? 'Аккаунт создастся автоматически при первом входе'
+                  ? context.l10n.phoneAuthHint
                   : _register
-                      ? 'Создайте аккаунт, чтобы размещать объявления'
-                      : 'Войдите, чтобы размещать объявления',
+                      ? context.l10n.registerHint
+                      : context.l10n.loginHint,
               textAlign: TextAlign.center,
               style: T.mutedText,
             ),
@@ -236,32 +243,32 @@ class _AuthFormState extends State<AuthForm> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 decoration: const InputDecoration(hintText: 'you@example.com'),
-                validator: (v) => v != null && RegExp(r'^\S+@\S+\.\S+$').hasMatch(v.trim()) ? null : 'Введите email',
+                validator: (v) => v != null && RegExp(r'^\S+@\S+\.\S+$').hasMatch(v.trim()) ? null : context.l10n.enterEmail,
               ),
             ),
             Labeled(
-              'Пароль',
+              context.l10n.password,
               TextFormField(
                 controller: _password,
                 obscureText: _obscure,
                 autofillHints: const [AutofillHints.password],
                 decoration: InputDecoration(
-                  hintText: _register ? 'Минимум 6 символов' : '••••••',
+                  hintText: _register ? context.l10n.min6chars : '••••••',
                   suffixIcon: IconButton(
                     icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20),
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
                 ),
-                validator: (v) => (v ?? '').length >= 6 ? null : 'Минимум 6 символов',
+                validator: (v) => (v ?? '').length >= 6 ? null : context.l10n.min6chars,
               ),
             ),
             if (_register)
               Labeled(
-                'Повторите пароль',
+                context.l10n.repeatPassword,
                 TextFormField(
                   controller: _password2,
                   obscureText: _obscure,
-                  validator: (v) => v == _password.text ? null : 'Пароли не совпадают',
+                  validator: (v) => v == _password.text ? null : context.l10n.passwordsMismatch,
                 ),
               ),
             ],
@@ -289,8 +296,8 @@ class _AuthFormState extends State<AuthForm> {
               child: _busy
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : Text(_mode == _AuthMode.phone
-                      ? (_codeSent ? 'Войти' : (_cooldown > 0 ? 'Получить код ($_cooldown с)' : 'Получить код'))
-                      : (_register ? 'Зарегистрироваться' : 'Войти')),
+                      ? (_codeSent ? context.l10n.navLogin : (_cooldown > 0 ? context.l10n.getCodeIn(_cooldown) : context.l10n.getCode))
+                      : (_register ? context.l10n.signUp : context.l10n.navLogin)),
             ),
             const SizedBox(height: 8),
             if (_mode == _AuthMode.email)
@@ -299,7 +306,7 @@ class _AuthFormState extends State<AuthForm> {
                 _register = !_register;
                 _error = null;
               }),
-              child: Text(_register ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться'),
+              child: Text(_register ? context.l10n.haveAccount : context.l10n.noAccount),
             ),
           ],
         ),

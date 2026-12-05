@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import type { PublicLegal } from './users';
 
 export type ListingImage = {
   id: number;
@@ -19,9 +20,9 @@ export type Listing = {
   viewsCount?: number;
   _count?: { favorites: number };
   createdAt: string;
-  category: { id: number; name: string; hasCarFilter?: boolean };
+  category: { id: number; name: string; nameEn?: string | null; hasCarFilter?: boolean };
   images: ListingImage[];
-  user: { id: number; email: string; name?: string; phone?: string; avatarUrl?: string | null; cityId?: number; city?: { id: number; name: string } | null };
+  user: { id: number; email: string; name?: string; phone?: string; avatarUrl?: string | null; cityId?: number; city?: { id: number; name: string } | null } & PublicLegal;
   cityId: number | null;
   allCities?: boolean;
   city: { id: number; name: string } | null;
@@ -35,6 +36,8 @@ export type Listing = {
   has360?: boolean;
   /** Есть панорама салона 360°. */
   hasInterior?: boolean;
+  /** Есть 360°-тур по комнатам (недвижимость). */
+  hasTour?: boolean;
   /** Сводка 360° (только превью; кадры и панорама — через getListing360). */
   media360?: { kind: 'spin' | 'interior'; previewUrl: string; status?: string }[];
 };
@@ -55,7 +58,15 @@ export type ListingAttribute = {
   numberValue?: number | null;
   booleanValue?: boolean | null;
   jsonValue?: string[] | null;
-  field: { id: number; label: string; type: string; unit?: string | null };
+  field: {
+    id: number;
+    label: string;
+    labelEn?: string | null;
+    type: string;
+    unit?: string | null;
+    options?: string[] | null;
+    optionsEn?: string[] | null;
+  };
 };
 
 export type AttributeFilter = { value?: string | number | boolean; min?: number; max?: number };
@@ -197,3 +208,76 @@ export const getCoverUrl = (images: ListingImage[]): string | null => {
   const firstImage = images.find((i) => i.type === 'image');
   return firstImage?.url ?? null;
 };
+
+// ── Машинный перевод (п. 2.9) ────────────────────────────────────────────────
+export type ListingTranslation = {
+  lang: 'en' | 'ru';
+  sourceLang: string | null;
+  title: string;
+  description: string;
+  cached: boolean;
+};
+
+export const getListingTranslation = (id: number, lang: 'en' | 'ru') =>
+  api.get<ListingTranslation>(`/listings/${id}/translation?lang=${lang}`);
+
+let translationStatus: Promise<boolean> | null = null;
+/** Настроен ли перевод на сервере (кэшируется на время жизни страницы). */
+export function isTranslationEnabled(): Promise<boolean> {
+  translationStatus ??= api
+    .get<{ enabled: boolean }>('/translation/status')
+    .then((r) => r.enabled)
+    .catch(() => {
+      translationStatus = null;
+      return false;
+    });
+  return translationStatus;
+}
+
+// ── 360°-тур по недвижимости: планы и комнаты-панорамы ─────────────────────
+export type TourPlan = { id: number; url: string; width: number; height: number; title: string | null; order: number };
+export type TourRoom = {
+  id: number;
+  planId: number | null;
+  name: string;
+  /** Точка на плане — доли ширины/высоты 0..1. */
+  x: number | null;
+  y: number | null;
+  panoramaUrl: string | null;
+  previewUrl: string | null;
+  source: 'upload' | 'stitched';
+  status: 'empty' | 'processing' | 'ready' | 'failed';
+  error: string | null;
+  order: number;
+};
+export type ListingTour = { plans: TourPlan[]; rooms: TourRoom[]; editable: boolean };
+
+export const getListingTour = (id: number) => api.get<ListingTour>(`/listings/${id}/tour`);
+
+export const uploadTourPlan = (id: number, file: File, title?: string) => {
+  const fd = new FormData();
+  fd.append('file', file);
+  if (title) fd.append('title', title);
+  return api.upload<TourPlan>(`/listings/${id}/tour/plans`, fd);
+};
+export const updateTourPlan = (id: number, planId: number, data: { title?: string | null; order?: number }) =>
+  api.patch<TourPlan>(`/listings/${id}/tour/plans/${planId}`, data);
+export const deleteTourPlan = (id: number, planId: number) => api.del(`/listings/${id}/tour/plans/${planId}`);
+
+export const createTourRoom = (id: number, name: string, panorama?: File | null) => {
+  const fd = new FormData();
+  fd.append('name', name);
+  if (panorama) fd.append('panorama', panorama);
+  return api.upload<TourRoom>(`/listings/${id}/tour/rooms`, fd);
+};
+export const updateTourRoom = (
+  id: number,
+  roomId: number,
+  data: { name?: string; planId?: number | null; x?: number | null; y?: number | null; order?: number },
+) => api.patch<TourRoom>(`/listings/${id}/tour/rooms/${roomId}`, data);
+export const setTourRoomPanorama = (id: number, roomId: number, panorama: File) => {
+  const fd = new FormData();
+  fd.append('panorama', panorama);
+  return api.upload<TourRoom>(`/listings/${id}/tour/rooms/${roomId}/panorama`, fd);
+};
+export const deleteTourRoom = (id: number, roomId: number) => api.del(`/listings/${id}/tour/rooms/${roomId}`);

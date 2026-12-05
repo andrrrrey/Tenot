@@ -8,6 +8,7 @@ import { ListingSort, rankListings } from './listing-ranking';
 import { CategoryField, CategoryFieldType, Prisma } from '@prisma/client';
 import { unlinkSync } from 'fs';
 import { join } from 'path';
+import { PUBLIC_LEGAL_SELECT } from '../users/legal/legal.service';
 
 const IMAGE_MAX_SIZE = 5 * 1024 * 1024;
 
@@ -188,7 +189,7 @@ export class ListingsService {
       andConditions.push({ OR: [{ cityId: cityFilter }, { allCities: true }] });
     }
     if (filters.only360) {
-      andConditions.push({ OR: [{ has360: true }, { hasInterior: true }] });
+      andConditions.push({ OR: [{ has360: true }, { hasInterior: true }, { hasTour: true }] });
     }
     const listings = await this.prisma.listing.findMany({
       where: {
@@ -622,7 +623,12 @@ export class ListingsService {
       carMake: { select: { id: true, name: true } },
       carModel: { select: { id: true, name: true, yearFrom: true, yearTo: true } },
       attributes: { include: { field: true }, orderBy: { field: { sortOrder: 'asc' } } },
-      user: { select: { id: true, email: true, name: true, phone: true, avatarUrl: true, cityId: true, city: true } },
+      user: {
+        select: {
+          id: true, email: true, name: true, phone: true, avatarUrl: true, cityId: true, city: true,
+          ...PUBLIC_LEGAL_SELECT,
+        },
+      },
       _count: { select: { favorites: true } },
       // Только сводка 360° — сами кадры отдаются отдельно через GET /listings/:id/360 (ленивая загрузка)
       // Строки с готовым содержимым (во время пересъёмки салона видна прежняя панорама) + статус склейки

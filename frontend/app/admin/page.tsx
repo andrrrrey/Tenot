@@ -22,6 +22,7 @@ export default function AdminHome() {
         <Link className="btn" href="/admin/users">Пользователи</Link>
         <Link className="btn" href="/admin/listings">Объявления</Link>
         <Link className="btn" href="/admin/categories">Категории</Link>
+        <Link className="btn" href="/admin/settings">Настройки и ключи</Link>
         <Link className="btn" href="/admin/reviews">Отзывы{stats?.pendingReviews ? ` (${stats.pendingReviews})` : ''}</Link>
       </div>
 

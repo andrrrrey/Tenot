@@ -6,14 +6,14 @@ import { FILTER_PROFILES, FILTER_TEMPLATES, FilterTemplateNode } from './filter-
 const FILTER_TEMPLATE_VERSION = 1;
 
 export type CategoryTreeItem = {
-  id: number; name: string; imageUrl: string | null; parentId: number | null;
+  id: number; name: string; nameEn: string | null; imageUrl: string | null; parentId: number | null;
   hasCarFilter: boolean; filterProfile: string | null; templateKey: string | null;
   children: CategoryTreeItem[];
 };
 
 export type CategoryFieldInput = {
-  key?: string; label: string; type?: CategoryFieldType; unit?: string | null;
-  options?: string[] | null; required?: boolean; filterable?: boolean;
+  key?: string; label: string; labelEn?: string | null; type?: CategoryFieldType; unit?: string | null;
+  options?: string[] | null; optionsEn?: string[] | null; required?: boolean; filterable?: boolean;
   showInForm?: boolean; sortOrder?: number;
 };
 
@@ -98,6 +98,10 @@ export class CategoriesService implements OnModuleInit {
       data: {
         ...(input.key !== undefined ? { key: input.key.trim() } : {}),
         ...(input.label !== undefined ? { label: input.label.trim() } : {}),
+        ...(input.labelEn !== undefined ? { labelEn: input.labelEn?.trim() || null } : {}),
+        ...(input.optionsEn !== undefined
+          ? { optionsEn: (input.optionsEn?.length ? input.optionsEn : Prisma.JsonNull) as Prisma.InputJsonValue }
+          : {}),
         ...(input.type !== undefined ? { type: input.type } : {}),
         ...(input.unit !== undefined ? { unit: input.unit || null } : {}),
         ...(input.options !== undefined ? { options: input.options as Prisma.InputJsonValue } : {}),
@@ -115,7 +119,7 @@ export class CategoriesService implements OnModuleInit {
     return this.prisma.categoryField.delete({ where: { id: fieldId } });
   }
 
-  async update(id: number, data: { name?: string; imageUrl?: string; hasCarFilter?: boolean; filterProfile?: string }) {
+  async update(id: number, data: { name?: string; nameEn?: string | null; imageUrl?: string; hasCarFilter?: boolean; filterProfile?: string }) {
     await this.ensureCategory(id);
     const profile = data.filterProfile !== undefined
       ? this.normalizeProfile(data.filterProfile)
@@ -124,6 +128,7 @@ export class CategoriesService implements OnModuleInit {
       where: { id },
       data: {
         ...(data.name !== undefined ? { name: data.name } : {}),
+        ...(data.nameEn !== undefined ? { nameEn: data.nameEn?.trim() || null } : {}),
         ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
         ...(profile !== undefined ? { filterProfile: profile, hasCarFilter: profile === 'AUTO' } : {}),
       },
@@ -252,8 +257,9 @@ export class CategoriesService implements OnModuleInit {
 
   private fieldData(categoryId: number, key: string, input: CategoryFieldInput) {
     return {
-      categoryId, key, label: input.label.trim(), type: input.type || CategoryFieldType.TEXT,
+      categoryId, key, label: input.label.trim(), labelEn: input.labelEn?.trim() || null, type: input.type || CategoryFieldType.TEXT,
       unit: input.unit || null, options: (input.options || Prisma.JsonNull) as Prisma.InputJsonValue,
+      optionsEn: (input.optionsEn?.length ? input.optionsEn : Prisma.JsonNull) as Prisma.InputJsonValue,
       required: input.required ?? false, filterable: input.filterable ?? true,
       showInForm: input.showInForm ?? true, sortOrder: input.sortOrder ?? 0,
     };

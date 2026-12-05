@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "@/i18n/I18nProvider";
 
 export function SiteFooter() {
+  const { t } = useT();
   return (
     <footer
       style={{
@@ -38,15 +40,15 @@ export function SiteFooter() {
               className="muted"
               style={{ fontSize: 13, borderLeft: "1px solid var(--line-solid)", paddingLeft: 10 }}
             >
-              © 2025 — объявления без лишнего
+              © 2025 — {t("footer.tagline")}
             </span>
           </div>
 
           <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
             {[
-              { href: "/docs/terms", label: "Соглашение" },
-              { href: "/docs/privacy", label: "Конфиденциальность" },
-              { href: "/docs/rules", label: "Правила" },
+              { href: "/docs/terms", label: t("footer.terms") },
+              { href: "/docs/privacy", label: t("footer.privacy") },
+              { href: "/docs/rules", label: t("footer.rules") },
             ].map((link) => (
               <Link
                 key={link.href}

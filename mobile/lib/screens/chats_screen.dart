@@ -9,6 +9,7 @@ import '../widgets/chat_widgets.dart';
 import '../widgets/common.dart';
 import 'auth_screen.dart';
 import 'chat_thread_screen.dart';
+import '../l10n/l10n.dart';
 
 /// Список диалогов — мобильный вид app/chat/ChatClient.tsx (.chat-sidebar карточкой).
 class ChatsScreen extends StatelessWidget {
@@ -20,7 +21,7 @@ class ChatsScreen extends StatelessWidget {
     final store = context.watch<ChatStore>();
     final me = session.user;
     return Scaffold(
-      appBar: AppBar(title: const Text('Чаты')),
+      appBar: AppBar(title: Text(context.l10n.navChats)),
       body: me == null
           ? ListView(padding: const EdgeInsets.all(14), children: const [AuthForm()])
           : RefreshIndicator(
@@ -41,12 +42,12 @@ class ChatsScreen extends StatelessWidget {
     } else if (chats == null) {
       body = const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()));
     } else if (chats.isEmpty) {
-      body = const Padding(
+      body = Padding(
         padding: EdgeInsets.symmetric(horizontal: 20, vertical: 40),
         child: Column(children: [
           Icon(Icons.chat_bubble_outline_rounded, size: 32, color: Color(0x4D6B7280)),
           SizedBox(height: 10),
-          Text('Диалогов пока нет.\nНапишите продавцу из карточки товара.',
+          Text(context.l10n.chatsEmpty,
               textAlign: TextAlign.center, style: TextStyle(color: T.muted, fontSize: 13, height: 1.8)),
         ]),
       );
@@ -69,7 +70,7 @@ class ChatsScreen extends StatelessWidget {
             child: Row(children: [
               const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: T.brand),
               const SizedBox(width: 10),
-              const Expanded(child: Text('Чаты', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
+              Expanded(child: Text(context.l10n.navChats, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
               if ((chats?.length ?? 0) > 0)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -108,19 +109,19 @@ class _ChatRow extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(other?.displayName ?? 'Пользователь',
+                Text(other?.displayName ?? context.l10n.user,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 14, fontWeight: unread > 0 ? FontWeight.w700 : FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(chat.listingTitle ?? 'Объявление #${chat.listingId}',
+                Text(chat.listingTitle ?? context.l10n.listingNumber(chat.listingId),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 11, color: Color(0x99111827))),
                 if (last != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    '${last.senderId == myId ? 'Вы: ' : ''}${last.audioUrl != null ? 'Голосовое сообщение' : last.text ?? ''}',
+                    '${last.senderId == myId ? context.l10n.youPrefix : ''}${last.audioUrl != null ? context.l10n.voiceMessage : last.text ?? ''}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, color: Color(0x80111827)),

@@ -4,11 +4,13 @@ import { ListingsService } from './listings.service';
 import { Media360Service } from './media360.service';
 import { PanoramaStitchService } from './panorama-stitch.service';
 import { PlateBlurService } from './plate-blur.service';
+import { TourController } from './tour.controller';
+import { TourService } from './tour.service';
 import { CategoriesModule } from '../categories/categories.module';
 
 @Module({
   imports: [CategoriesModule],
-  controllers: [ListingsController],
-  providers: [ListingsService, Media360Service, PanoramaStitchService, PlateBlurService],
+  controllers: [ListingsController, TourController],
+  providers: [ListingsService, Media360Service, PanoramaStitchService, PlateBlurService, TourService],
 })
 export class ListingsModule {}

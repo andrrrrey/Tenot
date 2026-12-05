@@ -10,6 +10,10 @@ import '../widgets/pickers.dart';
 import 'add_listing_screen.dart';
 import 'auth_screen.dart';
 import 'avatar_editor_screen.dart';
+import '../l10n/l10n.dart';
+import '../widgets/language_switch.dart';
+import '../widgets/phone_field.dart';
+import 'legal_profile_screen.dart';
 
 /// Личный кабинет — как app/me: профиль, аватар, мои объявления.
 class ProfileScreen extends StatefulWidget {
@@ -68,7 +72,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(T.rXl))),
       builder: (_) => const _EditProfileSheet(),
     );
-    if (saved == true && mounted) showInfo(context, 'Профиль сохранён');
+    if (saved == true && mounted) showInfo(context, context.l10n.profileSaved);
   }
 
   Future<void> _toggle(Listing l) async {
@@ -84,14 +88,14 @@ class ProfileScreenState extends State<ProfileScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Удалить объявление?'),
-        content: Text('«${l.title}» будет удалено без возможности восстановления.'),
+        title: Text(context.l10n.deleteListingQ),
+        content: Text(context.l10n.deleteListingText(l.title)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Отмена')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: T.favorite),
-            child: const Text('Удалить'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -110,7 +114,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     try {
       await context.read<Session>().api.updateListing(l.id, {'status': 'PUBLISHED'});
       if (!mounted) return;
-      showInfo(context, 'Объявление опубликовано');
+      showInfo(context, context.l10n.listingPublished);
       setState(() => _tab = _Tab.active);
       reload();
     } on ApiException catch (e) {
@@ -118,11 +122,11 @@ class ProfileScreenState extends State<ProfileScreen> {
       final edit = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Не удалось опубликовать'),
+          title: Text(context.l10n.publishFailed),
           content: Text(e.message),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Закрыть')),
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Дописать')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.close)),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.finishEditing)),
           ],
         ),
       );
@@ -145,11 +149,11 @@ class ProfileScreenState extends State<ProfileScreen> {
     final user = session.user;
     return Scaffold(
       appBar: AppBar(
-        title: Text(user == null ? 'Вход' : 'Личный кабинет'),
+        title: Text(user == null ? context.l10n.login : context.l10n.account),
         actions: [
           if (user != null)
             IconButton(
-              tooltip: 'Выйти',
+              tooltip: context.l10n.logout,
               icon: const Icon(Icons.logout_rounded),
               onPressed: () async {
                 await session.logout();
@@ -159,7 +163,11 @@ class ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
       body: user == null
-          ? ListView(padding: const EdgeInsets.all(14), children: [AuthForm(onDone: reload)])
+          ? ListView(padding: const EdgeInsets.all(14), children: [
+              AuthForm(onDone: reload),
+              const SizedBox(height: 14),
+              SettingsCard(decoration: T.cardDecoration()),
+            ])
           : RefreshIndicator(
               onRefresh: () async {
                 await session.refreshUser();
@@ -169,8 +177,27 @@ class ProfileScreenState extends State<ProfileScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 32),
                 children: [
                   _profileCard(user),
+                  const SizedBox(height: 14),
+                  SettingsCard(
+                    decoration: T.cardDecoration(),
+                    extra: [
+                      const SizedBox(height: 6),
+                      // Свой Material: у карточки есть фон, иначе не видно отклика на нажатие
+                      Material(
+                        type: MaterialType.transparency,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.business_center_outlined),
+                          title: Text(context.l10n.legalMenu, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context)
+                              .push(MaterialPageRoute(builder: (_) => const LegalProfileScreen())),
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 22),
-                  const SectionTitle('Мои объявления'),
+                  SectionTitle(context.l10n.myListings),
                   _tabs(),
                   const SizedBox(height: 12),
                   ..._myListings(),
@@ -227,9 +254,17 @@ class ProfileScreenState extends State<ProfileScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(user.displayName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+              if (user.accountType != 'PERSON')
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    AccountTypeBadge(user.accountType),
+                    if (user.legalName != null) Text(user.legalName!, style: T.mutedText.copyWith(fontSize: 12.5)),
+                  ]),
+                ),
               const SizedBox(height: 3),
               Text(user.email, style: T.mutedText),
-              if (user.phone != null && user.phone!.isNotEmpty) Text(user.phone!, style: T.mutedText),
+              if (user.phone != null && user.phone!.isNotEmpty) Text(formatPhone(user.phone!), style: T.mutedText),
               if (user.city != null)
                 Row(children: [
                   const Icon(Icons.place_outlined, size: 13, color: T.muted),
@@ -245,7 +280,7 @@ class ProfileScreenState extends State<ProfileScreen> {
           child: OutlinedButton.icon(
             onPressed: _editProfile,
             icon: const Icon(Icons.edit_outlined, size: 18),
-            label: const Text('Редактировать профиль'),
+            label: Text(context.l10n.editProfile),
           ),
         ),
       ]),
@@ -284,9 +319,9 @@ class ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: const Color(0x0D000000), borderRadius: BorderRadius.circular(T.rSm)),
       child: Row(children: [
-        seg(_Tab.active, 'Активные'),
-        seg(_Tab.drafts, 'Черновики'),
-        seg(_Tab.archived, 'Снятые'),
+        seg(_Tab.active, context.l10n.tabActive),
+        seg(_Tab.drafts, context.l10n.tabDrafts),
+        seg(_Tab.archived, context.l10n.tabArchived),
       ]),
     );
   }
@@ -305,10 +340,10 @@ class ProfileScreenState extends State<ProfileScreen> {
     final items = _mine!.where((l) => _inTab(l, _tab)).toList();
     if (items.isEmpty) {
       return [
-        const EmptyState(
+        EmptyState(
           icon: Icons.inventory_2_outlined,
-          title: 'Здесь пока пусто',
-          text: 'Нажмите «+» внизу, чтобы разместить объявление',
+          title: context.l10n.emptyHere,
+          text: context.l10n.emptyHereText,
         ),
       ];
     }
@@ -379,11 +414,11 @@ class _MyListingTile extends StatelessWidget {
                 _ => onDelete(),
               },
               itemBuilder: (_) => [
-                if (onPublish != null) const PopupMenuItem(value: 'publish', child: Text('Опубликовать')),
-                const PopupMenuItem(value: 'edit', child: Text('Редактировать')),
+                if (onPublish != null) PopupMenuItem(value: 'publish', child: Text(context.l10n.publish)),
+                PopupMenuItem(value: 'edit', child: Text(context.l10n.edit)),
                 if (onToggle != null)
-                  PopupMenuItem(value: 'toggle', child: Text(l.isActive ? 'Снять с публикации' : 'Опубликовать снова')),
-                const PopupMenuItem(value: 'delete', child: Text('Удалить', style: TextStyle(color: T.favorite))),
+                  PopupMenuItem(value: 'toggle', child: Text(l.isActive ? context.l10n.unpublish : context.l10n.republish)),
+                PopupMenuItem(value: 'delete', child: Text(context.l10n.delete, style: const TextStyle(color: T.favorite))),
               ],
             ),
           ]),
@@ -403,15 +438,20 @@ class _EditProfileSheet extends StatefulWidget {
 class _EditProfileSheetState extends State<_EditProfileSheet> {
   late final Session session = context.read<Session>();
   late final _name = TextEditingController(text: session.user?.name ?? '');
-  late final _phone = TextEditingController(text: session.user?.phone ?? '');
+  late final _phone = TextEditingController(text: maskRuPhone(nationalDigits(session.user?.phone)));
   late int? _cityId = session.user?.city?.id;
   late String? _cityName = session.user?.city?.name;
   bool _busy = false;
 
   Future<void> _save() async {
+    final phone = toCanonicalPhone(_phone.text);
+    if (phone.isNotEmpty && !isCompleteRuPhone(phone)) {
+      showInfo(context, context.l10n.enterFullPhone);
+      return;
+    }
     setState(() => _busy = true);
     try {
-      session.setUser(await session.api.updateMe(name: _name.text.trim(), phone: _phone.text.trim(), cityId: _cityId));
+      session.setUser(await session.api.updateMe(name: _name.text.trim(), phone: phone, cityId: _cityId));
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) showError(context, e);
@@ -431,22 +471,23 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Профиль', style: T.h2),
+              Text(context.l10n.profile, style: T.h2),
               const SizedBox(height: 14),
-              Labeled('Имя', TextField(controller: _name, decoration: const InputDecoration(hintText: 'Как к вам обращаться'))),
+              Labeled(context.l10n.name, TextField(controller: _name, decoration: InputDecoration(hintText: context.l10n.nameHint))),
               Labeled(
-                'Телефон',
+                context.l10n.phone,
                 TextField(
                   controller: _phone,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(hintText: '+7 900 000-00-00'),
+                  inputFormatters: [RuPhoneFormatter()],
+                  decoration: const InputDecoration(hintText: ruPhoneHint),
                 ),
               ),
               Labeled(
-                'Город',
+                context.l10n.city,
                 SelectField(
                   value: _cityName,
-                  hint: 'Выберите город',
+                  hint: context.l10n.chooseCity,
                   onTap: () async {
                     final c = await pickCity(context, session.api, allowAll: false);
                     if (c != null) {
@@ -462,7 +503,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 onPressed: _busy ? null : _save,
                 child: _busy
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Сохранить'),
+                    : Text(context.l10n.save),
               ),
             ],
           ),
