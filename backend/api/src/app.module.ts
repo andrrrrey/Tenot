@@ -16,12 +16,14 @@ import { CarMakesModule } from './car-makes/car-makes.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { SettingsModule } from './settings/settings.module';
 import { TranslationModule } from './translation/translation.module';
+import { AntiscrapeModule } from './antiscrape/antiscrape.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     SettingsModule,
+    AntiscrapeModule,
     TranslationModule,
     AuthModule,
     CategoriesModule,

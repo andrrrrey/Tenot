@@ -14,6 +14,7 @@ import { openChatForListing } from '@/components/ChatWidget';
 import { useT } from "@/i18n/I18nProvider";
 import { formatDate, formatPhone } from "@/lib/format";
 import { AccountTypeBadge } from '@/components/LegalProfileForm';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 
 function Stars({ rating, size = 16 }: { rating: number; size?: number }) {
   return (
@@ -247,6 +248,11 @@ export default function PublicProfilePage() {
         {/* Info */}
         <div style={{ flex: 1, minWidth: 200 }}>
           <div style={{ fontWeight: 700, fontSize: 22, marginBottom: 4 }}>{displayName}</div>
+          {profile.isVerifiedSeller && (
+            <div style={{ marginBottom: 6 }}>
+              <VerifiedBadge verified />
+            </div>
+          )}
           {profile.accountType && profile.accountType !== 'PERSON' && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
               <AccountTypeBadge type={profile.accountType} />

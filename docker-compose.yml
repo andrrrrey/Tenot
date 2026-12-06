@@ -29,6 +29,9 @@ services:
       TRANSLATE_PROVIDER: ${TRANSLATE_PROVIDER:-}
       YANDEX_TRANSLATE_API_KEY: ${YANDEX_TRANSLATE_API_KEY:-}
       YANDEX_FOLDER_ID: ${YANDEX_FOLDER_ID:-}
+      CAPTCHA_PROVIDER: ${CAPTCHA_PROVIDER:-}
+      YANDEX_CAPTCHA_SITE_KEY: ${YANDEX_CAPTCHA_SITE_KEY:-}
+      YANDEX_CAPTCHA_SERVER_KEY: ${YANDEX_CAPTCHA_SERVER_KEY:-}
       PRISMA_SCHEMA_ENGINE_BINARY: /app/node_modules/@prisma/engines/schema-engine-debian-openssl-3.0.x
       PRISMA_QUERY_ENGINE_LIBRARY: /app/node_modules/@prisma/engines/libquery_engine-debian-openssl-3.0.x.so.node
       # Вход по SMS-коду: console (код в логах API) | smsru

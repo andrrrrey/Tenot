@@ -10,6 +10,7 @@ import {
   Query,
   Req,
   UploadedFiles,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
@@ -32,6 +33,7 @@ import { CreateListingDto } from './dto.create-listing';
 import { Roles } from '../auth/roles.decorator';
 import { OptionalAuth, Public } from '../auth/public.decorator';
 import { parseListingSort } from './listing-ranking';
+import { CardLimitGuard } from '../antiscrape/card-limit.guard';
 
 const LISTINGS_UPLOAD_DIR = './uploads/listings';
 mkdirSync(LISTINGS_UPLOAD_DIR, { recursive: true });
@@ -159,9 +161,11 @@ export class ListingsController {
   }
 
   @Public()
+  @OptionalAuth()
+  @UseGuards(CardLimitGuard)
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.service.findOne(+id);
+  findOne(@Req() req: any, @Param('id') id: string) {
+    return this.service.findOne(+id, req.user);
   }
 
   @Public()

@@ -337,5 +337,13 @@
   "youPrefix": "You: ",
   "yourListing": "This is your listing",
   "zoomIn": "Zoom in",
-  "zoomOut": "Zoom out"
+  "zoomOut": "Zoom out",
+  "accountBlocked": "Your account has been blocked by the administration.",
+  "accountBlockedReason": "Your account has been blocked by the administration. Reason: {reason}",
+  "verifiedSeller": "Verified seller",
+  "captchaTitle": "Confirm you are not a robot",
+  "captchaText": "Too many listings have been opened from your address. Please pass the check to continue.",
+  "captchaFakeButton": "I'm not a robot",
+  "captchaFailed": "Check failed, please try again",
+  "captchaLoadError": "Could not load the captcha. Check your connection and try again."
 }

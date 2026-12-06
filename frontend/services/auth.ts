@@ -1,12 +1,31 @@
 import { tr } from '@/i18n/translate';
 
+/** Текст для заблокированного аккаунта (п. 2.14). */
+export function blockedMessage(reason?: string | null) {
+  return reason ? tr('auth.blockedReason', { reason }) : tr('auth.blocked');
+}
+
+/** Ошибка входа/регистрации: понятный текст вместо сырого JSON ответа. */
+async function authError(res: Response) {
+  const text = await res.text();
+  try {
+    const data = JSON.parse(text);
+    if (data?.code === 'ACCOUNT_BLOCKED') return new Error(blockedMessage(data.reason));
+    const msg = Array.isArray(data?.message) ? data.message[0] : data?.message;
+    if (msg) return new Error(msg);
+  } catch {
+    // не JSON
+  }
+  return new Error(text);
+}
+
 export async function login(email: string, password: string) {
   const res = await fetch('/api/auth/login', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) throw await authError(res);
   return res.json();
 }
 
@@ -16,7 +35,7 @@ export async function register(payload: { email: string; password: string }) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) throw await authError(res);
   return res.json();
 }
 
@@ -32,7 +51,9 @@ export type MeUser = {
   avatarUrl?: string | null;
 };
 
-let meInFlight: Promise<{ user: null | MeUser }> | null = null;
+type MeResult = { user: null | MeUser; blocked?: { reason: string | null } };
+
+let meInFlight: Promise<MeResult> | null = null;
 
 /**
  * Текущий пользователь. Одновременные вызовы склеиваются в один запрос:
@@ -41,13 +62,13 @@ let meInFlight: Promise<{ user: null | MeUser }> | null = null;
  * Кэша между запросами нет: после входа/выхода следующий вызов спросит заново.
  * При сбое (сеть, 5xx) промис отклоняется — «не знаем», а не «не авторизован».
  */
-export function me(): Promise<{ user: null | MeUser }> {
+export function me(): Promise<MeResult> {
   if (!meInFlight) {
     meInFlight = fetch('/api/auth/me', { cache: 'no-store' })
       .then(async (res) => {
         if (!res.ok) throw new Error(`auth/me: ${res.status}`);
         const data = await res.json();
-        return { user: data?.user ?? null };
+        return { user: data?.user ?? null, ...(data?.blocked ? { blocked: data.blocked } : {}) };
       })
       .finally(() => {
         meInFlight = null;
@@ -85,7 +106,9 @@ async function phoneCall(path: string, payload: object) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const msg = Array.isArray(data.message) ? data.message[0] : data.message;
+    const msg = data.code === 'ACCOUNT_BLOCKED'
+      ? blockedMessage(data.reason)
+      : Array.isArray(data.message) ? data.message[0] : data.message;
     throw new AuthApiError(msg || tr('auth.genericError'), res.status, data.retryAfter);
   }
   return data;

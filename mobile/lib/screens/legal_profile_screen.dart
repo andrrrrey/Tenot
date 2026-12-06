@@ -229,6 +229,26 @@ class _LegalProfileScreenState extends State<LegalProfileScreen> {
 }
 
 /// Бейдж «Компания» / «ИП» рядом с именем продавца.
+/// Значок «Проверенный продавец» (п. 2.14) — статус выставляет администратор.
+class VerifiedSellerBadge extends StatelessWidget {
+  const VerifiedSellerBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const green = Color(0xFF15803D);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(color: const Color(0x1F16A34A), borderRadius: BorderRadius.circular(999)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.check, size: 12, color: green),
+        const SizedBox(width: 3),
+        Text(context.l10n.verifiedSeller,
+            style: const TextStyle(color: green, fontSize: 11.5, fontWeight: FontWeight.w700)),
+      ]),
+    );
+  }
+}
+
 class AccountTypeBadge extends StatelessWidget {
   const AccountTypeBadge(this.accountType, {super.key});
   final String accountType;

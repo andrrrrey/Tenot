@@ -125,6 +125,25 @@ async function handleProxy(
 
     // Обрабатываем ошибки авторизации единообразно
     if (response.status === 401 || response.status === 403) {
+      // Черный список (п. 2.14): код и причину блокировки отдаём клиенту — он разлогинит пользователя
+      let backendBody: { code?: string; reason?: string | null } | null = null;
+      try {
+        backendBody = JSON.parse(responseData);
+      } catch {
+        // не JSON
+      }
+      if (backendBody?.code === 'ACCOUNT_BLOCKED') {
+        return NextResponse.json(
+          {
+            error: 'Forbidden',
+            code: 'ACCOUNT_BLOCKED',
+            message: translate(requestLocale(request), 'api.accountBlocked'),
+            reason: backendBody.reason ?? null,
+            statusCode: 403,
+          },
+          { status: 403 },
+        );
+      }
       const errorBody = {
         error: response.status === 401 ? 'Unauthorized' : 'Forbidden',
         message:

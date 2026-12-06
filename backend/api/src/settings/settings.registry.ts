@@ -19,6 +19,8 @@ export type SettingDef = {
 
 export const SETTING_GROUPS: Record<string, string> = {
   translate: 'Автоперевод объявлений (Yandex Cloud Translate)',
+  watermark: 'Водяной знак на фото и видео объявлений',
+  antiscrape: 'Защита от парсинга (лимиты и Yandex SmartCaptcha)',
 };
 
 export const SETTINGS: SettingDef[] = [
@@ -49,6 +51,66 @@ export const SETTINGS: SettingDef[] = [
     label: 'ID каталога (folderId)',
     hint: 'Идентификатор каталога Yandex Cloud, например b1g…; для API-ключа сервисного аккаунта можно не указывать.',
     env: 'YANDEX_FOLDER_ID',
+  },
+  {
+    key: 'watermark.enabled',
+    group: 'watermark',
+    label: 'Водяной знак',
+    hint: 'Наносится сеткой по всему кадру на фото, видео, 360°-кадры, панорамы и планы, загружаемые после включения.',
+    type: 'select',
+    options: [
+      { value: 'on', label: 'Включён' },
+      { value: 'off', label: 'Выключен' },
+    ],
+    default: 'on',
+  },
+  {
+    key: 'watermark.text',
+    group: 'watermark',
+    label: 'Текст',
+    default: 'tenot.ru',
+  },
+  {
+    key: 'watermark.opacity',
+    group: 'watermark',
+    label: 'Непрозрачность, %',
+    hint: 'От 5 до 40. Рекомендуется 12–18: надпись видна, но не мешает рассмотреть товар.',
+    default: '16',
+  },
+  {
+    key: 'antiscrape.cardsPerHour',
+    group: 'antiscrape',
+    label: 'Просмотров карточек в час с одного IP',
+    hint: 'После превышения посетителю показывается капча. Партнёры и администраторы не ограничиваются. 0 — без ограничения.',
+    default: '300',
+  },
+  {
+    key: 'captcha.provider',
+    group: 'antiscrape',
+    label: 'Капча',
+    hint: 'Пока капча выключена, при превышении лимита API отвечает «слишком много запросов».',
+    type: 'select',
+    options: [
+      { value: 'yandex', label: 'Yandex SmartCaptcha' },
+      { value: 'off', label: 'Выключена' },
+      { value: 'fake', label: 'Тестовая (принимает любой токен, для разработки)' },
+    ],
+    env: 'CAPTCHA_PROVIDER',
+    default: 'off',
+  },
+  {
+    key: 'yandex.captcha.siteKey',
+    group: 'antiscrape',
+    label: 'Ключ клиента SmartCaptcha',
+    hint: 'Консоль Yandex Cloud → SmartCaptcha → капча → «Ключ клиента». В домены капчи добавьте tenot.ru.',
+    env: 'YANDEX_CAPTCHA_SITE_KEY',
+  },
+  {
+    key: 'yandex.captcha.serverKey',
+    group: 'antiscrape',
+    label: 'Ключ сервера SmartCaptcha',
+    secret: true,
+    env: 'YANDEX_CAPTCHA_SERVER_KEY',
   },
 ];
 

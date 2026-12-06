@@ -254,6 +254,8 @@ class ProfileScreenState extends State<ProfileScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(user.displayName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+              if (user.isVerifiedSeller)
+                const Padding(padding: EdgeInsets.only(top: 3), child: VerifiedSellerBadge()),
               if (user.accountType != 'PERSON')
                 Padding(
                   padding: const EdgeInsets.only(top: 3),

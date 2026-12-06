@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { login } from '@/services/auth';
+import { blockedMessage, login } from '@/services/auth';
 import { useStore, type User } from '@/lib/store';
 import { IconEye, IconEyeOff, IconLock, IconMail } from '@/components/Icons';
 import PhoneLoginForm from './PhoneLoginForm';
@@ -34,6 +34,8 @@ export default function LoginForm() {
       setError(t('auth.sessionExpired'));
     } else if (errorParam === 'unauthorized') {
       setError(t('auth.authRequired'));
+    } else if (errorParam === 'blocked') {
+      setError(blockedMessage(searchParams.get('reason')));
     }
   }, [searchParams]);
 

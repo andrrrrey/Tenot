@@ -1111,4 +1111,32 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get zoomOut => 'Уменьшить';
+
+  @override
+  String get accountBlocked => 'Ваш аккаунт заблокирован администрацией.';
+
+  @override
+  String accountBlockedReason(String reason) {
+    return 'Ваш аккаунт заблокирован администрацией. Причина: $reason';
+  }
+
+  @override
+  String get verifiedSeller => 'Проверенный продавец';
+
+  @override
+  String get captchaTitle => 'Подтвердите, что вы не робот';
+
+  @override
+  String get captchaText =>
+      'С вашего адреса открыто слишком много объявлений. Пройдите проверку, чтобы продолжить.';
+
+  @override
+  String get captchaFakeButton => 'Я не робот';
+
+  @override
+  String get captchaFailed => 'Проверка не пройдена, попробуйте ещё раз';
+
+  @override
+  String get captchaLoadError =>
+      'Не удалось загрузить капчу. Проверьте соединение и попробуйте ещё раз.';
 }

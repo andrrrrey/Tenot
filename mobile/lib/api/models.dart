@@ -79,6 +79,9 @@ class ListingUser {
   final String accountType;
   final String? legalName;
 
+  /// Статус «Проверенный продавец» — выставляет администратор (п. 2.14).
+  final bool isVerifiedSeller;
+
   ListingUser.fromJson(Map<String, dynamic> j)
       : id = _int(j['id']),
         name = j['name'] as String?,
@@ -86,7 +89,8 @@ class ListingUser {
         avatarUrl = j['avatarUrl'] as String?,
         email = j['email'] as String?,
         accountType = '${j['accountType'] ?? 'PERSON'}',
-        legalName = j['legalProfile'] is Map ? j['legalProfile']['name'] as String? : null;
+        legalName = j['legalProfile'] is Map ? j['legalProfile']['name'] as String? : null,
+        isVerifiedSeller = j['isVerifiedSeller'] == true;
 
   String get displayName =>
       (name != null && name!.trim().isNotEmpty) ? name! : (email?.split('@').first ?? L10n.current.seller);
@@ -357,6 +361,7 @@ class UserProfile {
   final IdName? city;
   final String accountType;
   final String? legalName;
+  final bool isVerifiedSeller;
 
   UserProfile.fromJson(Map<String, dynamic> j)
       : id = _int(j['id']),
@@ -367,7 +372,8 @@ class UserProfile {
         role = '${j['role'] ?? 'USER'}',
         city = IdName.fromJson(j['city']),
         accountType = '${j['accountType'] ?? 'PERSON'}',
-        legalName = j['legalProfile'] is Map ? j['legalProfile']['name'] as String? : null;
+        legalName = j['legalProfile'] is Map ? j['legalProfile']['name'] as String? : null,
+        isVerifiedSeller = j['isVerifiedSeller'] == true;
 
   String get displayName => (name != null && name!.trim().isNotEmpty) ? name! : (email.isNotEmpty ? email : (phone ?? ''));
 }

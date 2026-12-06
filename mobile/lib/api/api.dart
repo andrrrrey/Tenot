@@ -14,7 +14,10 @@ class ApiException implements Exception {
 
   /// Через сколько секунд можно повторить запрос (ответ 429 при запросе SMS-кода).
   final int? retryAfter;
-  ApiException(this.status, this.message, {this.retryAfter});
+
+  /// Код ошибки API: ACCOUNT_BLOCKED (черный список), CAPTCHA_REQUIRED (анти-парсинг).
+  final String? code;
+  ApiException(this.status, this.message, {this.retryAfter, this.code});
 
   @override
   String toString() => message;
@@ -42,6 +45,14 @@ class Api {
 
   /// Вызывается при 401 на запросе с токеном — токен протух, нужно разлогинить.
   void Function()? onUnauthorized;
+
+  /// Аккаунт в черном списке (403 ACCOUNT_BLOCKED на запросе с токеном) — разлогинить
+  /// и показать причину блокировки (п. 2.14).
+  void Function(String? reason)? onBlocked;
+
+  /// Анти-парсинг (п. 2.15): API ответил 429 CAPTCHA_REQUIRED. Показать капчу;
+  /// true — пройдена, исходный запрос повторяется один раз.
+  Future<bool> Function(String provider, String siteKey)? onCaptcha;
 
   static const _timeout = Duration(seconds: 60);
 
@@ -83,7 +94,7 @@ class Api {
     return true;
   }
 
-  Future<dynamic> _send(Future<http.Response> Function() run) async {
+  Future<dynamic> _send(Future<http.Response> Function() run, {bool retried = false}) async {
     final hadToken = token != null;
     http.Response res;
     try {
@@ -108,16 +119,30 @@ class Api {
     }
     if (res.statusCode >= 200 && res.statusCode < 300) return data;
 
+    final code = data is Map && data['code'] is String ? data['code'] as String : null;
+    if (res.statusCode == 429 && code == 'CAPTCHA_REQUIRED' && !retried && onCaptcha != null) {
+      final passed = await onCaptcha!('${(data as Map)['provider'] ?? 'yandex'}', '${data['siteKey'] ?? ''}');
+      if (passed) return _send(run, retried: true);
+    }
     if (res.statusCode == 401 && hadToken) onUnauthorized?.call();
+    if (res.statusCode == 403 && code == 'ACCOUNT_BLOCKED' && hadToken) {
+      onBlocked?.call(data is Map ? data['reason'] as String? : null);
+    }
     final retryAfter = data is Map ? data['retryAfter'] : null;
     throw ApiException(
       res.statusCode,
       _errorMessage(res.statusCode, data),
       retryAfter: retryAfter is num ? retryAfter.toInt() : null,
+      code: code,
     );
   }
 
+  /// Текст о блокировке аккаунта (с причиной, если администратор её указал).
+  static String blockedMessage(String? reason) =>
+      reason != null && reason.isNotEmpty ? L10n.current.accountBlockedReason(reason) : L10n.current.accountBlocked;
+
   static String _errorMessage(int status, dynamic data) {
+    if (data is Map && data['code'] == 'ACCOUNT_BLOCKED') return blockedMessage(data['reason'] as String?);
     if (data is Map) {
       final m = data['message'];
       if (m is List && m.isNotEmpty) return m.join('\n');
@@ -197,6 +222,11 @@ class Api {
 
   // ── Users ───────────────────────────────────────────────────────────────
   Future<UserProfile> me() async => UserProfile.fromJson(await get('/users/me'));
+
+  /// Проверка токена SmartCaptcha: снимает лимит просмотров карточек с IP на час (п. 2.15).
+  Future<void> verifyCaptcha(String token) async {
+    await post('/captcha/verify', {'token': token});
+  }
 
   Future<UserProfile> updateMe({String? name, String? phone, int? cityId, String? locale}) async =>
       UserProfile.fromJson(await patch('/users/me', {

@@ -3,8 +3,8 @@ import { decodeJwt } from '../_jwt';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://api:3001';
 
-function unauthenticatedResponse() {
-  const response = NextResponse.json({ user: null }, { status: 200 });
+function unauthenticatedResponse(blocked?: { reason: string | null }) {
+  const response = NextResponse.json(blocked ? { user: null, blocked } : { user: null }, { status: 200 });
   response.cookies.set({
     name: 'token',
     value: '',
@@ -36,6 +36,9 @@ export async function GET(req: NextRequest) {
     // The API is authoritative for authentication. An expired, revoked or
     // otherwise invalid token must not be decoded back into a live session.
     if (res.status === 401 || res.status === 403) {
+      // Черный список: сообщаем клиенту, чтобы показать «Аккаунт заблокирован»
+      const body = await res.json().catch(() => null);
+      if (body?.code === 'ACCOUNT_BLOCKED') return unauthenticatedResponse({ reason: body.reason ?? null });
       return unauthenticatedResponse();
     }
   } catch {
