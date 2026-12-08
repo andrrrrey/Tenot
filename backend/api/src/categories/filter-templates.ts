@@ -1,4 +1,5 @@
 import rawTemplates = require('./filter-templates.generated.json');
+import { applyCategoryExtensions } from './filter-templates.extra';
 
 export type FilterTemplateField = {
   key: string;
@@ -26,7 +27,8 @@ export type FilterTemplate = {
   root: FilterTemplateNode;
 };
 
-export const FILTER_TEMPLATES = rawTemplates as FilterTemplate[];
+// Сгенерированное дерево + ручные дополнения (новые разделы, подкатегории, переносы)
+export const FILTER_TEMPLATES = applyCategoryExtensions(rawTemplates as FilterTemplate[]);
 
 export const FILTER_PROFILES = [
   { value: 'NONE', label: 'Без дополнительных параметров' },

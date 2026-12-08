@@ -3,7 +3,8 @@ import { CategoryFieldType, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { FILTER_PROFILES, FILTER_TEMPLATES, FilterTemplateNode } from './filter-templates';
 
-const FILTER_TEMPLATE_VERSION = 1;
+// Увеличивайте при изменении шаблонов (filter-templates.*), чтобы дерево синхронизировалось при старте
+const FILTER_TEMPLATE_VERSION = 2;
 
 export type CategoryTreeItem = {
   id: number; name: string; nameEn: string | null; imageUrl: string | null; parentId: number | null;
