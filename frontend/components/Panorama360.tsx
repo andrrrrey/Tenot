@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import { getListing360 } from "@/services/listings";
+import { getListing360, interiorGuide, type InteriorGuideStep } from "@/services/listings";
 import { useT } from "@/i18n/I18nProvider";
 import { tr } from "@/i18n/translate";
 
@@ -20,11 +20,15 @@ type Props = {
 
 type Phase = "idle" | "loading" | "ready" | "error";
 
-/** Панорама салона 360°: превью → по нажатию полноценный просмотр (мышь, палец, гироскоп). */
+/**
+ * Панорама салона 360°: превью → по нажатию полноценный просмотр (мышь, палец, гироскоп)
+ * с экскурсией по салону в том же порядке, в каком его снимали в приложении.
+ */
 export function Panorama360({ listingId, previewUrl }: Props) {
   const [phase, setPhase] = useState<Phase>("idle");
   const { t } = useT();
   const [url, setUrl] = useState<string | null>(null);
+  const [guide, setGuide] = useState<InteriorGuideStep[]>([]);
   const prefetched = useRef(false);
 
   // Намерение открыть (наведение / фокус / касание) — заранее подтягиваем чанк просмотрщика
@@ -42,6 +46,8 @@ export function Panorama360({ listingId, previewUrl }: Props) {
       const { interior } = await getListing360(listingId);
       if (!interior?.url) throw new Error("no panorama");
       setUrl(interior.url);
+      // Экскурсия в порядке съёмки: сиденье → приборы → КПП → лобовое → крыша → 360°
+      setGuide(interiorGuide(interior));
       setPhase("ready");
     } catch {
       setPhase("error");
@@ -51,7 +57,7 @@ export function Panorama360({ listingId, previewUrl }: Props) {
   return (
     <div className="pano360">
       {phase === "ready" && url ? (
-        <PanoramaCanvas src={url} onError={() => setPhase("error")} />
+        <PanoramaCanvas src={url} guide={guide} onError={() => setPhase("error")} />
       ) : (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
