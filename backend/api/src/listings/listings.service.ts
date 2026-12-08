@@ -150,6 +150,8 @@ export class ListingsService {
     attributeFilters?: Record<string, { value?: string | number | boolean; min?: number; max?: number }>;
     /** Только объявления с 360°-контентом (вращение или салон). */
     only360?: boolean;
+    /** Уточнение для категории 360°: spin — круговой обзор, interior — салон, tour — тур по помещению. */
+    kind360?: 'spin' | 'interior' | 'tour';
     sort?: ListingSort;
   }) {
     let categoryFilter: any = undefined;
@@ -190,7 +192,10 @@ export class ListingsService {
     if (cityFilter !== undefined) {
       andConditions.push({ OR: [{ cityId: cityFilter }, { allCities: true }] });
     }
-    if (filters.only360) {
+    if (filters.kind360 === 'spin') andConditions.push({ has360: true });
+    else if (filters.kind360 === 'interior') andConditions.push({ hasInterior: true });
+    else if (filters.kind360 === 'tour') andConditions.push({ hasTour: true });
+    else if (filters.only360) {
       andConditions.push({ OR: [{ has360: true }, { hasInterior: true }, { hasTour: true }] });
     }
     const listings = await this.prisma.listing.findMany({

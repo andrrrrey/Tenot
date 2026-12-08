@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getCategories, type Category } from "@/services/categories";
+import { getCategories, getCategory360, CATEGORY_360_HREF, type Category, type Category360 } from "@/services/categories";
 import { useT } from "@/i18n/I18nProvider";
 import { categoryName } from "@/lib/format";
 
@@ -12,15 +12,19 @@ import { categoryName } from "@/lib/format";
  */
 export function CategoriesGrid({ full = false }: { full?: boolean } = {}) {
   const [categories, setCategories] = useState<Category[]>([]);
-  const { t, locale } = useT();
+  const { t, tp, locale } = useT();
   const [loading, setLoading] = useState(true);
+  const [cat360, setCat360] = useState<Category360 | null>(null);
 
   useEffect(() => {
-    getCategories()
-      .then(setCategories)
-      .catch(() => setCategories([]))
-      .finally(() => setLoading(false));
+    Promise.all([
+      getCategories().then(setCategories).catch(() => setCategories([])),
+      getCategory360().then(setCat360).catch(() => setCat360(null)),
+    ]).finally(() => setLoading(false));
   }, []);
+
+  // «Объявления 360°» всегда первая; на главной её можно скрыть в админке, в полном списке — видна всегда
+  const show360 = !!cat360 && (full || cat360.showOnHome);
 
   if (loading) {
     return (
@@ -32,7 +36,7 @@ export function CategoriesGrid({ full = false }: { full?: boolean } = {}) {
     );
   }
 
-  if (categories.length === 0) {
+  if (categories.length === 0 && !show360) {
     return (
       <div className="card" style={{ color: "var(--muted)", textAlign: "center", padding: 32 }}>
         {t("home.noCategories")}
@@ -80,6 +84,53 @@ export function CategoriesGrid({ full = false }: { full?: boolean } = {}) {
         gap: 12,
       }}
     >
+      {show360 && cat360 && (
+        <Link
+          href={CATEGORY_360_HREF}
+          className="cat-card cat-card-360"
+          style={{
+            display: "block",
+            position: "relative",
+            overflow: "hidden",
+            padding: 16,
+            minHeight: 90,
+            background: "linear-gradient(135deg, var(--brand-light), var(--card-solid))",
+            border: "1px solid var(--brand)",
+            borderRadius: "var(--radius-lg)",
+            boxShadow: "var(--shadow-xs)",
+            textDecoration: "none",
+            color: "inherit",
+            transition: "box-shadow 0.2s, transform 0.2s",
+          }}
+        >
+          <div style={{ position: "relative", zIndex: 1, fontWeight: 700, fontSize: 14, color: "var(--text)", lineHeight: 1.3, maxWidth: "65%" }}>
+            {t("cat360.title")}
+          </div>
+          {cat360.count > 0 && (
+            <div style={{ position: "relative", zIndex: 1, fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
+              {tp("search.count", cat360.count)}
+            </div>
+          )}
+          {cat360.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={cat360.imageUrl}
+              alt={t("cat360.title")}
+              style={{ position: "absolute", bottom: -6, right: -6, width: 72, height: 72, objectFit: "cover", borderRadius: 12, opacity: 0.95 }}
+            />
+          ) : (
+            <div
+              style={{
+                position: "absolute", bottom: -4, right: -4, width: 64, height: 64, borderRadius: 12,
+                background: "var(--brand)", color: "#fff", display: "flex", alignItems: "center",
+                justifyContent: "center", fontWeight: 800, fontSize: 18,
+              }}
+            >
+              360°
+            </div>
+          )}
+        </Link>
+      )}
       {categories.map((c) => (
         <Link
           key={c.id}

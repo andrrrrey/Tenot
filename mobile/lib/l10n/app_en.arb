@@ -366,5 +366,17 @@
   "wheelRight": "Right-hand drive",
   "carGuideHelp": "How to shoot",
   "panoramaTour": "Tour",
-  "panoramaTourStop": "Stop"
+  "panoramaTourStop": "Stop",
+  "cat360Title": "360° listings",
+  "cat360Subtitle": "Goods, cars and real estate with a 360° spin, interior panorama or virtual tour",
+  "cat360Kind": "View type",
+  "cat360KindAll": "Any",
+  "cat360KindSpin": "360° spin",
+  "cat360KindInterior": "Interior panorama",
+  "cat360KindTour": "Virtual tour",
+  "sortBy": "Sort by",
+  "sortRelevance": "Relevance",
+  "sortCheap": "Cheapest first",
+  "sortExpensive": "Most expensive first",
+  "sortNew": "Newest"
 }

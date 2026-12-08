@@ -132,6 +132,7 @@ export class ListingsController {
     @Query('carYearTo') carYearTo?: string,
     @Query('attributeFilters') attributeFilters?: string,
     @Query('has360') has360?: string,
+    @Query('kind360') kind360?: string,
     @Query('sort') sort?: string,
   ) {
     return this.service.findAll({
@@ -146,6 +147,7 @@ export class ListingsController {
       carYearTo: carYearTo ? +carYearTo : undefined,
       attributeFilters: this.parseAttributeFilters(attributeFilters),
       only360: has360 === 'true' || has360 === '1',
+      kind360: kind360 === 'spin' || kind360 === 'interior' || kind360 === 'tour' ? kind360 : undefined,
       sort: parseListingSort(sort),
     });
   }

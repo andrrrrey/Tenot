@@ -410,6 +410,11 @@ class Api {
       .map(Category.fromJson)
       .toList();
 
+  Future<Category360?> category360() async {
+    final j = await get('/categories/special/360');
+    return j is Map<String, dynamic> ? Category360.fromJson(j) : null;
+  }
+
   Future<List<CategoryField>> categoryFields(int categoryId) async =>
       (await get('/categories/$categoryId/fields') as List? ?? [])
           .whereType<Map<String, dynamic>>()

@@ -2299,6 +2299,78 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Стоп'**
   String get panoramaTourStop;
+
+  /// No description provided for @cat360Title.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объявления 360°'**
+  String get cat360Title;
+
+  /// No description provided for @cat360Subtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары, авто и недвижимость с круговым обзором, панорамой салона или виртуальным туром'**
+  String get cat360Subtitle;
+
+  /// No description provided for @cat360Kind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип обзора'**
+  String get cat360Kind;
+
+  /// No description provided for @cat360KindAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Любой'**
+  String get cat360KindAll;
+
+  /// No description provided for @cat360KindSpin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Круговой обзор 360°'**
+  String get cat360KindSpin;
+
+  /// No description provided for @cat360KindInterior.
+  ///
+  /// In ru, this message translates to:
+  /// **'Панорама салона'**
+  String get cat360KindInterior;
+
+  /// No description provided for @cat360KindTour.
+  ///
+  /// In ru, this message translates to:
+  /// **'Виртуальный тур'**
+  String get cat360KindTour;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сортировка'**
+  String get sortBy;
+
+  /// No description provided for @sortRelevance.
+  ///
+  /// In ru, this message translates to:
+  /// **'По релевантности'**
+  String get sortRelevance;
+
+  /// No description provided for @sortCheap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала дешевле'**
+  String get sortCheap;
+
+  /// No description provided for @sortExpensive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала дороже'**
+  String get sortExpensive;
+
+  /// No description provided for @sortNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'По дате'**
+  String get sortNew;
 }
 
 class _AppLocalizationsDelegate

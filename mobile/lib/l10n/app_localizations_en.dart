@@ -1212,4 +1212,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panoramaTourStop => 'Stop';
+
+  @override
+  String get cat360Title => '360° listings';
+
+  @override
+  String get cat360Subtitle => 'Goods, cars and real estate with a 360° spin, interior panorama or virtual tour';
+
+  @override
+  String get cat360Kind => 'View type';
+
+  @override
+  String get cat360KindAll => 'Any';
+
+  @override
+  String get cat360KindSpin => '360° spin';
+
+  @override
+  String get cat360KindInterior => 'Interior panorama';
+
+  @override
+  String get cat360KindTour => 'Virtual tour';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortRelevance => 'Relevance';
+
+  @override
+  String get sortCheap => 'Cheapest first';
+
+  @override
+  String get sortExpensive => 'Most expensive first';
+
+  @override
+  String get sortNew => 'Newest';
 }

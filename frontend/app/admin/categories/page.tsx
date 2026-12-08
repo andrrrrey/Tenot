@@ -5,7 +5,8 @@ import { useRequireRole } from '@/hooks/useRequireRole';
 import {
   createCategory, createCategoryField, deleteCategory, deleteCategoryField,
   getCategories, getCategoryFields, syncCategoryTemplates, updateCategoryField, updateCategoryNameEn,
-  updateCategoryImage, type Category, type CategoryField,
+  updateCategoryImage, getCategory360, updateCategory360, CATEGORY_360_HREF,
+  type Category, type CategoryField, type Category360,
 } from '@/services/categories';
 import { findCategory, flattenCategories } from '@/lib/categoryTree';
 
@@ -84,6 +85,7 @@ export default function AdminCategories() {
   const [newFieldLabel, setNewFieldLabel] = useState('');
   const [newFieldType, setNewFieldType] = useState<CategoryField['type']>('TEXT');
   const fileRef = useRef<HTMLInputElement>(null);
+  const [cat360, setCat360] = useState<Category360 | null>(null);
 
   const flatItems = useMemo(() => flattenCategories(items), [items]);
   const visibleItems = useMemo(() => filterTree(items, query), [items, query]);
@@ -100,7 +102,18 @@ export default function AdminCategories() {
     setEditingFieldsId(id); setFields(await getCategoryFields(id));
   };
 
-  useEffect(() => { reload().catch(showError); }, []);
+  useEffect(() => {
+    reload().catch(showError);
+    getCategory360().then(setCat360).catch(showError);
+  }, []);
+
+  const save360 = async (data: Parameters<typeof updateCategory360>[0]) => {
+    setError(''); setMessage('');
+    try {
+      setCat360(await updateCategory360(data));
+      setMessage('Категория «Объявления 360°» сохранена.');
+    } catch (value) { showError(value); }
+  };
 
   const create = async () => {
     if (!name.trim()) return;
@@ -232,6 +245,40 @@ export default function AdminCategories() {
         {message && <div className="alert" style={{ marginTop: 12 }}>{message}</div>}
         {error && <div className="alert error" style={{ marginTop: 12 }}>{error}</div>}
       </div>
+
+      {cat360 && (
+        <div className="card" style={{ padding: 18 }}>
+          <div className="category-page-head">
+            <div>
+              <h2 className="h2" style={{ margin: 0 }}>Объявления 360°</h2>
+              <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+                Особая категория: в неё автоматически попадают все объявления с круговым обзором, панорамой салона или виртуальным туром
+                ({cat360.count} сейчас). Всегда идёт первой в списке категорий.
+              </div>
+            </div>
+            <a className="btn" href={CATEGORY_360_HREF} target="_blank" rel="noreferrer">Открыть</a>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginTop: 14 }}>
+            <div style={{ width: 72, height: 72, borderRadius: 12, overflow: 'hidden', background: 'var(--brand)', color: '#fff',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flex: '0 0 auto' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {cat360.imageUrl ? <img src={cat360.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '360°'}
+            </div>
+            <label className="btn">{cat360.imageUrl ? 'Заменить картинку' : 'Загрузить картинку'}
+              <input hidden type="file" accept="image/*" onChange={(e) => {
+                const file = e.target.files?.[0]; e.target.value = '';
+                if (file) save360({ image: file });
+              }} />
+            </label>
+            {cat360.imageUrl && <button className="btn category-delete" onClick={() => save360({ removeImage: true })}>Убрать картинку</button>}
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+              <input type="checkbox" style={{ width: 'auto' }} checked={cat360.showOnHome}
+                onChange={(e) => save360({ showOnHome: e.target.checked })} />
+              Показывать на главной странице
+            </label>
+          </div>
+        </div>
+      )}
 
       <div className="card" style={{ padding: 18 }}>
         <h2 className="h2">Новая пользовательская категория</h2>

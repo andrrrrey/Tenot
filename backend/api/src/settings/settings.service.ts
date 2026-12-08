@@ -55,7 +55,7 @@ export class SettingsService implements OnModuleInit {
     await this.reload();
     return {
       groups: SETTING_GROUPS,
-      settings: SETTINGS.map((def) => {
+      settings: SETTINGS.filter((def) => !def.hidden).map((def) => {
         const { value, source } = this.resolve(def.key);
         return {
           key: def.key,

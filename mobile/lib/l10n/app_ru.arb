@@ -604,5 +604,17 @@
   "wheelRight": "Руль справа",
   "carGuideHelp": "Как снимать",
   "panoramaTour": "Экскурсия",
-  "panoramaTourStop": "Стоп"
+  "panoramaTourStop": "Стоп",
+  "cat360Title": "Объявления 360°",
+  "cat360Subtitle": "Товары, авто и недвижимость с круговым обзором, панорамой салона или виртуальным туром",
+  "cat360Kind": "Тип обзора",
+  "cat360KindAll": "Любой",
+  "cat360KindSpin": "Круговой обзор 360°",
+  "cat360KindInterior": "Панорама салона",
+  "cat360KindTour": "Виртуальный тур",
+  "sortBy": "Сортировка",
+  "sortRelevance": "По релевантности",
+  "sortCheap": "Сначала дешевле",
+  "sortExpensive": "Сначала дороже",
+  "sortNew": "По дате"
 }

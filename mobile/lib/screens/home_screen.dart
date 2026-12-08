@@ -21,6 +21,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   List<Category>? _categories;
+  Category360? _cat360;
   List<Listing>? _fresh;
   Object? _error;
   final _q = TextEditingController();
@@ -37,11 +38,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final api = context.read<Session>().api;
     setState(() => _error = null);
     try {
+      Category360? cat360;
+      try {
+        cat360 = await api.category360();
+      } catch (_) {}
       final cats = await api.categories();
       final fresh = await api.listings(ListingFilter(cityId: _cityId));
       if (!mounted) return;
       setState(() {
         _categories = cats;
+        _cat360 = cat360;
         _fresh = fresh.take(8).toList();
       });
     } catch (e) {
@@ -64,11 +70,22 @@ class _HomeScreenState extends State<HomeScreen> {
     ));
   }
 
+  /// Раздел «Объявления 360°» — все объявления с 360°-контентом.
+  void _search360() {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => SearchScreen(
+        initial: ListingFilter(section360: true, cityId: _cityId, cityName: _cityName),
+      ),
+    ));
+  }
+
   void _openAllCategories() {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => CategoriesScreen(
         initial: _categories,
         onSelect: (c) => _search(category: c),
+        category360: _cat360,
+        onSelect360: _search360,
       ),
     ));
   }
@@ -307,16 +324,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _categoriesRow() {
     final cats = _categories;
+    // «Объявления 360°» — первая плитка, если не скрыта в админке
+    final offset = cats != null && _cat360?.showOnHome == true ? 1 : 0;
     return SizedBox(
       height: 92,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         scrollDirection: Axis.horizontal,
-        itemCount: cats?.length ?? 4,
+        itemCount: cats == null ? 4 : cats.length + offset,
         separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (_, i) {
           if (cats == null) return const SizedBox(width: 150, child: Skeleton());
-          final c = cats[i];
+          if (offset == 1 && i == 0) return Category360Card(category: _cat360!, onTap: _search360);
+          final c = cats[i - offset];
           return CategoryCard(category: c, onTap: () => _search(category: c));
         },
       ),

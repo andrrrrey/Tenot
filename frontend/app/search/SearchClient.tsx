@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { getListings, type Listing, type AttributeFilter, type ListingSort } from "@/services/listings";
+import { getListings, type Listing, type AttributeFilter, type ListingSort, type Kind360 } from "@/services/listings";
 import { getCategories, type Category } from "@/services/categories";
 import { getFavorites } from "@/services/favorites";
 import { getCarMakes, getCarModels, type CarMake, type CarModel } from "@/services/car-makes";
@@ -15,6 +15,7 @@ import { CategorySelect } from "@/components/CategorySelect";
 import { DynamicCatalogFilters } from "@/components/DynamicCategoryFields";
 import { categoryHasAutoProfile } from "@/lib/categoryTree";
 import { useT } from "@/i18n/I18nProvider";
+import { categoryName } from "@/lib/format";
 
 function TypoSuggestion({ query, onSelect }: { query: string; onSelect: (v: string) => void }) {
   const [correction, setCorrection] = useState<string | null>(null);
@@ -48,7 +49,7 @@ function TypoSuggestion({ query, onSelect }: { query: string; onSelect: (v: stri
 export default function SearchClient() {
   const searchParams = useSearchParams();
   const { user } = useMe();
-  const { t, tp } = useT();
+  const { t, tp, locale } = useT();
   const [listings, setListings] = useState<Listing[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
@@ -63,6 +64,9 @@ export default function SearchClient() {
   const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") || "");
   const [sort, setSort] = useState<ListingSort>("relevance");
   const [only360, setOnly360] = useState(searchParams.get("has360") === "true");
+  // Раздел «Объявления 360°»: все объявления с 360°-контентом, только базовые фильтры
+  const [is360Section, setIs360Section] = useState(searchParams.get("section") === "360");
+  const [kind360, setKind360] = useState<"" | Kind360>("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [attributeFilters, setAttributeFilters] = useState<Record<string, AttributeFilter>>({});
 
@@ -88,6 +92,8 @@ export default function SearchClient() {
     setCityName("");
     setMinPrice(searchParams.get("minPrice") || "");
     setMaxPrice(searchParams.get("maxPrice") || "");
+    setIs360Section(searchParams.get("section") === "360");
+    setKind360("");
   }, [searchParams]);
 
   useEffect(() => {
@@ -117,8 +123,8 @@ export default function SearchClient() {
 
   // Determine if selected category has car filter enabled
   const selectedCategoryHasCarFilter = useMemo(() => {
-    return !!categoryId && categoryHasAutoProfile(categories, Number(categoryId));
-  }, [categoryId, categories]);
+    return !is360Section && !!categoryId && categoryHasAutoProfile(categories, Number(categoryId));
+  }, [categoryId, categories, is360Section]);
 
   // Reset car filters when switching to non-car category
   useEffect(() => {
@@ -147,6 +153,7 @@ export default function SearchClient() {
         carYearTo?: number;
         attributeFilters?: Record<string, AttributeFilter>;
         has360?: boolean;
+        kind360?: Kind360;
         sort?: ListingSort;
       } = { sort };
 
@@ -155,7 +162,8 @@ export default function SearchClient() {
       if (minPrice && !isNaN(Number(minPrice))) params.minPrice = Number(minPrice);
       if (maxPrice && !isNaN(Number(maxPrice))) params.maxPrice = Number(maxPrice);
       if (q.trim()) params.search = q.trim();
-      if (only360) params.has360 = true;
+      if (only360 || is360Section) params.has360 = true;
+      if (is360Section && kind360) params.kind360 = kind360;
 
       if (selectedCategoryHasCarFilter) {
         if (carMakeId) params.carMakeId = Number(carMakeId);
@@ -167,7 +175,7 @@ export default function SearchClient() {
         Object.entries(attributeFilters).filter(([, filter]) =>
           filter.value !== undefined || filter.min !== undefined || filter.max !== undefined),
       );
-      if (Object.keys(activeAttributeFilters).length) params.attributeFilters = activeAttributeFilters;
+      if (!is360Section && Object.keys(activeAttributeFilters).length) params.attributeFilters = activeAttributeFilters;
 
       if (q.trim()) saveSearchTerm(q.trim());
 
@@ -181,10 +189,15 @@ export default function SearchClient() {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [q, categoryId, cityId, minPrice, maxPrice, carMakeId, carModelId, carYearFrom, carYearTo, selectedCategoryHasCarFilter, attributeFilters, only360, sort]);
+  }, [q, categoryId, cityId, minPrice, maxPrice, carMakeId, carModelId, carYearFrom, carYearTo, selectedCategoryHasCarFilter, attributeFilters, only360, is360Section, kind360, sort]);
 
   // Порядок задаёт сервер (ранжирование с приоритетом 360°-контента, п. 2.13)
   const sortedListings = listings;
+
+  const reset360Filters = () => {
+    setQ(""); setCityId(""); setCityName(""); setCategoryId(""); setKind360("");
+    setMinPrice(""); setMaxPrice(""); setSort("relevance");
+  };
 
   const handleFavoriteChange = (listingId: number, isFav: boolean) => {
     setFavoriteIds((prev) => {
@@ -258,13 +271,38 @@ export default function SearchClient() {
             />
           </div>
 
-          <div>
-            <div className="field-label">{t("search.category")}</div>
-            <CategorySelect categories={categories} value={categoryId} emptyLabel={t("search.allCategories")}
-              onChange={(value) => { setCategoryId(value); setAttributeFilters({}); }} />
-          </div>
+          {is360Section ? (
+            <>
+              <div>
+                <div className="field-label">{t("cat360.section")}</div>
+                <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                  <option value="">{t("cat360.allSections")}</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{categoryName(c, locale)}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <div className="field-label">{t("cat360.kind")}</div>
+                <select value={kind360} onChange={(e) => setKind360(e.target.value as "" | Kind360)}>
+                  <option value="">{t("cat360.kind.all")}</option>
+                  <option value="spin">{t("cat360.kind.spin")}</option>
+                  <option value="interior">{t("cat360.kind.interior")}</option>
+                  <option value="tour">{t("cat360.kind.tour")}</option>
+                </select>
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <div className="field-label">{t("search.category")}</div>
+                <CategorySelect categories={categories} value={categoryId} emptyLabel={t("search.allCategories")}
+                  onChange={(value) => { setCategoryId(value); setAttributeFilters({}); }} />
+              </div>
 
-          <DynamicCatalogFilters categoryId={categoryId} values={attributeFilters} onChange={setAttributeFilters} />
+              <DynamicCatalogFilters categoryId={categoryId} values={attributeFilters} onChange={setAttributeFilters} />
+            </>
+          )}
 
           {/* Car filters — shown only when selected category has hasCarFilter=true */}
           {selectedCategoryHasCarFilter && (
@@ -368,15 +406,19 @@ export default function SearchClient() {
             </select>
           </div>
 
-          <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
-            <input
-              type="checkbox"
-              checked={only360}
-              onChange={(e) => setOnly360(e.target.checked)}
-              style={{ width: "auto" }}
-            />
-            <span>{t("search.only360")}</span>
-          </label>
+          {is360Section ? (
+            <button className="btn" onClick={reset360Filters}>{t("cat360.reset")}</button>
+          ) : (
+            <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={only360}
+                onChange={(e) => setOnly360(e.target.checked)}
+                style={{ width: "auto" }}
+              />
+              <span>{t("search.only360")}</span>
+            </label>
+          )}
         </div>
       </aside>
 
@@ -392,7 +434,14 @@ export default function SearchClient() {
             marginBottom: 16,
           }}
         >
-          <div className="h2">{t("search.results")}</div>
+          {is360Section ? (
+            <div>
+              <h1 className="h2" style={{ margin: 0 }}>{t("cat360.title")}</h1>
+              <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{t("cat360.subtitle")}</div>
+            </div>
+          ) : (
+            <div className="h2">{t("search.results")}</div>
+          )}
           <div
             style={{
               fontSize: 13,

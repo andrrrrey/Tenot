@@ -100,6 +100,8 @@ export type AttributeFilter = { value?: string | number | boolean; min?: number;
 /** Порядок выдачи: relevance — с приоритетом объявлений с 360°-контентом (по умолчанию на сервере). */
 export type ListingSort = 'relevance' | 'new' | 'cheap' | 'expensive';
 
+export type Kind360 = 'spin' | 'interior' | 'tour';
+
 export const getListings = (params?: {
   categoryId?: number;
   minPrice?: number;
@@ -113,6 +115,8 @@ export const getListings = (params?: {
   attributeFilters?: Record<string, AttributeFilter>;
   /** Только объявления с 360°-вращением или панорамой салона. */
   has360?: boolean;
+  /** Тип 360°-контента (раздел «Объявления 360°»). */
+  kind360?: Kind360;
   sort?: ListingSort;
 }) => {
   const qs = new URLSearchParams();
@@ -129,6 +133,7 @@ export const getListings = (params?: {
     qs.set('attributeFilters', JSON.stringify(params.attributeFilters));
   }
   if (params?.has360) qs.set('has360', 'true');
+  if (params?.kind360) qs.set('kind360', params.kind360);
   if (params?.sort && params.sort !== 'relevance') qs.set('sort', params.sort);
   const q = qs.toString();
   return api.get<Listing[]>(`/listings${q ? `?${q}` : ''}`);
