@@ -43,12 +43,38 @@ export type Listing = {
 };
 
 export type Spin360 = { frames: string[]; previewUrl: string; frameCount: number };
+/** Шаги съёмки салона в мобильном приложении — в этом же порядке идёт экскурсия при просмотре. */
+export const INTERIOR_STEPS = ['driverSeat', 'dashboard', 'gearbox', 'windshield', 'roof', 'around'] as const;
+export type InteriorStep = (typeof INTERIOR_STEPS)[number];
+/** Шаг экскурсии: куда повернуть камеру (градусы; yaw вправо — плюс, pitch вверх — плюс). */
+export type InteriorGuideStep = { step: InteriorStep; yaw: number; pitch: number };
+
+/** Экскурсия для панорам, снятых до пошаговой съёмки (руль слева, старт — вперёд). */
+export const DEFAULT_INTERIOR_GUIDE: InteriorGuideStep[] = [
+  { step: 'driverSeat', yaw: -65, pitch: -40 },
+  { step: 'dashboard', yaw: -30, pitch: -12 },
+  { step: 'gearbox', yaw: 0, pitch: -50 },
+  { step: 'windshield', yaw: 0, pitch: 15 },
+  { step: 'roof', yaw: 0, pitch: 75 },
+  { step: 'around', yaw: 0, pitch: 0 },
+];
+
 export type Interior360 = {
   url: string | null;
   previewUrl: string | null;
   status: 'processing' | 'ready' | 'failed';
   error: string | null;
+  /** Шаги экскурсии, как их снимали (null — панорама снята до пошаговой съёмки). */
+  guide?: InteriorGuideStep[] | null;
 };
+
+/** Карта шагов с сервера без неизвестных шагов; пусто — типовая экскурсия. */
+export function interiorGuide(interior: Interior360 | null | undefined): InteriorGuideStep[] {
+  const own = (interior?.guide ?? []).filter(
+    (g) => INTERIOR_STEPS.includes(g?.step) && Number.isFinite(g.yaw) && Number.isFinite(g.pitch),
+  );
+  return own.length ? own : DEFAULT_INTERIOR_GUIDE;
+}
 
 export type ListingAttributeValue = string | number | boolean | string[] | null;
 export type ListingAttribute = {

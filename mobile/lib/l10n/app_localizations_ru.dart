@@ -1139,4 +1139,74 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get captchaLoadError =>
       'Не удалось загрузить капчу. Проверьте соединение и попробуйте ещё раз.';
+
+  @override
+  String get carGuideTitle => 'Как снимать салон';
+
+  @override
+  String get carGuideIntro =>
+      'Снимайте из одной точки: откройте водительскую дверь, просуньте телефон в салон и держите его над центром переднего ряда — между сиденьями, на уровне подголовников. Не сдвигайте телефон, только поворачивайте его, держа вертикально.';
+
+  @override
+  String get carGuideStart =>
+      'Наведите телефон прямо вперёд, на центр лобового стекла, и нажмите «Начать». Дальше наводите круг на белую точку — снимки делаются сами, шаг за шагом:';
+
+  @override
+  String get carStepDriverSeat => 'Водительское сиденье';
+
+  @override
+  String get carStepDriverSeatHint =>
+      'Поверните телефон к водительскому сиденью и наклоните вниз';
+
+  @override
+  String get carStepDashboard => 'Панель приборов';
+
+  @override
+  String get carStepDashboardHint => 'Наведите на приборы и руль';
+
+  @override
+  String get carStepGearbox => 'Коробка передач';
+
+  @override
+  String get carStepGearboxHint =>
+      'Опустите телефон к селектору КПП между сиденьями';
+
+  @override
+  String get carStepWindshield => 'Лобовое стекло';
+
+  @override
+  String get carStepWindshieldHint => 'Поднимите телефон на лобовое стекло';
+
+  @override
+  String get carStepRoof => 'Крыша';
+
+  @override
+  String get carStepRoofHint => 'Плавно ведите телефон вверх, на потолок';
+
+  @override
+  String get carStepAround => 'Салон 360°';
+
+  @override
+  String get carStepAroundHint =>
+      'Медленно поворачивайте телефон по кругу: двери, задний ряд, потолок и пол';
+
+  @override
+  String carStepOf(int n, int total) {
+    return 'Шаг $n из $total';
+  }
+
+  @override
+  String get wheelLeft => 'Руль слева';
+
+  @override
+  String get wheelRight => 'Руль справа';
+
+  @override
+  String get carGuideHelp => 'Как снимать';
+
+  @override
+  String get panoramaTour => 'Экскурсия';
+
+  @override
+  String get panoramaTourStop => 'Стоп';
 }

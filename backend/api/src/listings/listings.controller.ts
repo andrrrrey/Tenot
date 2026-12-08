@@ -318,9 +318,16 @@ export class ListingsController {
   commitInterior(
     @Req() req: any,
     @Param('id') id: string,
-    @Body() body: { uploadId?: string; shots?: unknown; hfov?: unknown },
+    @Body() body: { uploadId?: string; shots?: unknown; hfov?: unknown; guide?: unknown },
   ) {
-    return this.media360.commitInterior(+id, req.user.userId, assertUploadId(body?.uploadId), body?.shots, body?.hfov);
+    return this.media360.commitInterior(
+      +id,
+      req.user.userId,
+      assertUploadId(body?.uploadId),
+      body?.shots,
+      body?.hfov,
+      body?.guide,
+    );
   }
 
   @Roles('USER', 'ADMIN')

@@ -362,8 +362,13 @@ class Api {
 
   /// Завершить загрузку снимков салона: сервер склеит панораму в фоне (1–3 минуты),
   /// статус — через [media360].
-  Future<void> commitInterior(int id, String uploadId, List<Map<String, double>> shots) =>
-      post('/listings/$id/360/interior/commit', {'uploadId': uploadId, 'shots': shots});
+  Future<void> commitInterior(int id, String uploadId, List<Map<String, double>> shots,
+          {List<Map<String, Object>>? guide}) =>
+      post('/listings/$id/360/interior/commit', {
+        'uploadId': uploadId,
+        'shots': shots,
+        if (guide != null && guide.isNotEmpty) 'guide': guide,
+      });
 
   Future<void> deleteInterior(int id) => delete('/listings/$id/360/interior');
 

@@ -25,6 +25,12 @@ export function categoryHasRealEstateProfile(categories: Category[], id: number)
   return category?.filterProfile === 'REAL_ESTATE' || key === 'root:REAL_ESTATE' || key.startsWith('real_estate:');
 }
 
+/** Раздел «Транспорт» — для него доступна панорама салона (как на сервере). */
+export function categoryIsTransport(categories: Category[], id: number) {
+  const key = findCategory(categories, id)?.templateKey ?? '';
+  return key === 'root:TRANSPORT' || key.startsWith('transport:');
+}
+
 export function categoryHasAutoProfile(categories: Category[], id: number) {
   const category = findCategory(categories, id);
   return category?.filterProfile === 'AUTO' || !!category?.hasCarFilter;

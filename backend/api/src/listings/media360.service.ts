@@ -57,6 +57,28 @@ export function isTransportCategory(templateKey: string | null | undefined) {
   return !!templateKey && (templateKey === 'root:TRANSPORT' || templateKey.startsWith('transport:'));
 }
 
+/** Шаги пошаговой съёмки салона — в этом порядке их проходит и экскурсия при просмотре. */
+export const GUIDE_STEPS = ['driverSeat', 'dashboard', 'gearbox', 'windshield', 'roof', 'around'] as const;
+export type GuideStep = { step: (typeof GUIDE_STEPS)[number]; yaw: number; pitch: number };
+
+/** Карта шагов от клиента: неизвестные шаги и повторы отбрасываются, некорректные углы — ошибка. */
+export function parseGuide(raw: unknown): GuideStep[] | null {
+  if (raw === undefined || raw === null) return null;
+  if (!Array.isArray(raw) || raw.length > GUIDE_STEPS.length * 2) throw new BadRequestException('Некорректный guide');
+  const seen = new Set<string>();
+  const out: GuideStep[] = [];
+  for (const g of raw) {
+    const step = (g as any)?.step;
+    if (!GUIDE_STEPS.includes(step) || seen.has(step)) continue;
+    const { yaw, pitch } = g as any;
+    if (!isFiniteAngle(yaw, 360) || !isFiniteAngle(pitch, 90)) throw new BadRequestException('Некорректные углы guide');
+    seen.add(step);
+    out.push({ step, yaw: Math.round(yaw * 10) / 10, pitch: Math.round(pitch * 10) / 10 });
+  }
+  out.sort((a, b) => GUIDE_STEPS.indexOf(a.step) - GUIDE_STEPS.indexOf(b.step));
+  return out.length ? out : null;
+}
+
 function isFiniteAngle(v: unknown, limit: number) {
   return typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= limit;
 }
@@ -201,6 +223,7 @@ export class Media360Service {
             previewUrl: interior.previewUrl || null,
             status: interior.status,
             error: interior.error,
+            guide: interior.guide ?? null,
           }
         : null,
     };
@@ -216,8 +239,10 @@ export class Media360Service {
     uploadId: string,
     shots: unknown,
     hfov: unknown,
+    guideRaw?: unknown,
   ) {
     await this.assertOwner(listingId, userId);
+    const guide = parseGuide(guideRaw);
     this.cleanupStaleTmp();
     const listing = await this.prisma.listing.findUnique({
       where: { id: listingId },
@@ -232,7 +257,7 @@ export class Media360Service {
     if (existing?.status === 'processing') {
       throw new ConflictException('Панорама ещё склеивается, подождите пару минут');
     }
-    const work = this.prepareStitchWork(listingId, uploadId, shots, hfov, INTERIOR_TARGET);
+    const work = this.prepareStitchWork(listingId, uploadId, shots, hfov, INTERIOR_TARGET, guide);
 
     await this.prisma.listing360.upsert({
       where: { listingId_kind: { listingId, kind: 'interior' } },
@@ -247,7 +272,14 @@ export class Media360Service {
    * Проверка углов снимков и перенос загруженной партии в рабочую папку склейки цели
    * (салон или комната тура). Возвращает папку, которую надо поставить в очередь.
    */
-  prepareStitchWork(listingId: number, uploadId: string, shots: unknown, hfov: unknown, target: StitchTarget) {
+  prepareStitchWork(
+    listingId: number,
+    uploadId: string,
+    shots: unknown,
+    hfov: unknown,
+    target: StitchTarget,
+    guide: GuideStep[] | null = null,
+  ) {
     if (!Array.isArray(shots) || shots.length < INTERIOR_MIN_SHOTS || shots.length > INTERIOR_MAX_SHOTS) {
       throw new BadRequestException(`Нужно от ${INTERIOR_MIN_SHOTS} до ${INTERIOR_MAX_SHOTS} снимков`);
     }
@@ -273,7 +305,8 @@ export class Media360Service {
       renameSync(join(tmp, name), join(work, name));
     }
     rmSync(tmp, { recursive: true, force: true });
-    writeFileSync(join(work, 'shots.json'), JSON.stringify({ shots: poses, hfov: fov, target }));
+    // guide сохраняется вместе с готовой панорамой: пока идёт склейка, видна прежняя со своей картой шагов.
+    writeFileSync(join(work, 'shots.json'), JSON.stringify({ shots: poses, hfov: fov, target, guide }));
     return work;
   }
 

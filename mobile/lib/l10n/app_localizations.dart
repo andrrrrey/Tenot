@@ -2173,6 +2173,132 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось загрузить капчу. Проверьте соединение и попробуйте ещё раз.'**
   String get captchaLoadError;
+
+  /// No description provided for @carGuideTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как снимать салон'**
+  String get carGuideTitle;
+
+  /// No description provided for @carGuideIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снимайте из одной точки: откройте водительскую дверь, просуньте телефон в салон и держите его над центром переднего ряда — между сиденьями, на уровне подголовников. Не сдвигайте телефон, только поворачивайте его, держа вертикально.'**
+  String get carGuideIntro;
+
+  /// No description provided for @carGuideStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите телефон прямо вперёд, на центр лобового стекла, и нажмите «Начать». Дальше наводите круг на белую точку — снимки делаются сами, шаг за шагом:'**
+  String get carGuideStart;
+
+  /// No description provided for @carStepDriverSeat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Водительское сиденье'**
+  String get carStepDriverSeat;
+
+  /// No description provided for @carStepDriverSeatHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поверните телефон к водительскому сиденью и наклоните вниз'**
+  String get carStepDriverSeatHint;
+
+  /// No description provided for @carStepDashboard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Панель приборов'**
+  String get carStepDashboard;
+
+  /// No description provided for @carStepDashboardHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите на приборы и руль'**
+  String get carStepDashboardHint;
+
+  /// No description provided for @carStepGearbox.
+  ///
+  /// In ru, this message translates to:
+  /// **'Коробка передач'**
+  String get carStepGearbox;
+
+  /// No description provided for @carStepGearboxHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опустите телефон к селектору КПП между сиденьями'**
+  String get carStepGearboxHint;
+
+  /// No description provided for @carStepWindshield.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лобовое стекло'**
+  String get carStepWindshield;
+
+  /// No description provided for @carStepWindshieldHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поднимите телефон на лобовое стекло'**
+  String get carStepWindshieldHint;
+
+  /// No description provided for @carStepRoof.
+  ///
+  /// In ru, this message translates to:
+  /// **'Крыша'**
+  String get carStepRoof;
+
+  /// No description provided for @carStepRoofHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плавно ведите телефон вверх, на потолок'**
+  String get carStepRoofHint;
+
+  /// No description provided for @carStepAround.
+  ///
+  /// In ru, this message translates to:
+  /// **'Салон 360°'**
+  String get carStepAround;
+
+  /// No description provided for @carStepAroundHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Медленно поворачивайте телефон по кругу: двери, задний ряд, потолок и пол'**
+  String get carStepAroundHint;
+
+  /// No description provided for @carStepOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {n} из {total}'**
+  String carStepOf(int n, int total);
+
+  /// No description provided for @wheelLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Руль слева'**
+  String get wheelLeft;
+
+  /// No description provided for @wheelRight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Руль справа'**
+  String get wheelRight;
+
+  /// No description provided for @carGuideHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как снимать'**
+  String get carGuideHelp;
+
+  /// No description provided for @panoramaTour.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экскурсия'**
+  String get panoramaTour;
+
+  /// No description provided for @panoramaTourStop.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоп'**
+  String get panoramaTourStop;
 }
 
 class _AppLocalizationsDelegate

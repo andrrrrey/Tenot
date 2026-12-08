@@ -574,6 +574,7 @@ hr {
   font-size: 11px;
   font-weight: 700;
 }
+.app-only-howto { margin: 6px 0 0; color: var(--muted); }
 .app-only-hint {
   margin-top: 10px;
   padding: 10px 12px;
@@ -609,6 +610,56 @@ hr {
   inset: 0;
   touch-action: none; /* жесты внутри — поворот панорамы, а не прокрутка страницы */
 }
+/* Экскурсия по салону: кнопка и шаги поверх панорамы */
+.pano-guide {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 100; /* выше холста Photo Sphere Viewer */
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  pointer-events: none;
+}
+.pano-guide-tour,
+.pano-guide-step {
+  pointer-events: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.72);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pano-guide-tour { background: rgba(255, 255, 255, 0.95); color: var(--text); font-weight: 700; }
+.pano-guide-steps {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.pano-guide-steps::-webkit-scrollbar { display: none; }
+.pano-guide-step.active { background: #fff; color: var(--text); }
+.pano-guide-num {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 11px;
+  font-weight: 800;
+}
+.pano-guide-step.active .pano-guide-num { background: #22c55e; color: #fff; }
 .pano360-overlay {
   position: absolute;
   inset: 0;

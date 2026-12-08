@@ -18,7 +18,7 @@ import { CitySearchPopup } from "@/components/CitySearchPopup";
 import { MediaUpload, type ExistingMedia, type NewMediaFile } from "@/components/MediaUpload";
 import { CategorySelect } from "@/components/CategorySelect";
 import { DynamicAttributeFields } from "@/components/DynamicCategoryFields";
-import { categoryHasAutoProfile, categoryHasRealEstateProfile } from "@/lib/categoryTree";
+import { categoryHasAutoProfile, categoryHasRealEstateProfile, categoryIsTransport } from "@/lib/categoryTree";
 import { TourEditor } from "@/components/TourEditor";
 import { useT } from "@/i18n/I18nProvider";
 
@@ -135,6 +135,7 @@ export default function EditPage() {
     return !!categoryId && categoryHasAutoProfile(categories, Number(categoryId));
   }, [categoryId, categories]);
   const isRealEstate = !!categoryId && categoryHasRealEstateProfile(categories, Number(categoryId));
+  const isTransport = !!categoryId && categoryIsTransport(categories, Number(categoryId));
 
   const canSave = useMemo(() => {
     return (
@@ -577,6 +578,7 @@ export default function EditPage() {
             {!isRealEstate && (
               <div className="app-only-hint">
                 {t("form.appOnly360")}
+                {isTransport && <p className="app-only-howto">{t("form.interiorHowTo")}</p>}
               </div>
             )}
           </div>

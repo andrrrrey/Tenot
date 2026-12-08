@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../api/api.dart';
 import 'interior_capture_screen.dart';
+import 'interior_plan.dart';
 import 'orientation_tracker.dart';
 
 String _newUploadId() => '${DateTime.now().millisecondsSinceEpoch}-${math.Random().nextInt(1 << 32)}';
@@ -29,9 +30,14 @@ Future<void> uploadInterior(Api api, int listingId, List<InteriorShot> shots,
     await api.uploadInteriorShots(listingId, uploadId, i, [for (final s in part) s.path]);
     onProgress?.call(i + part.length);
   }
-  await api.commitInterior(listingId, uploadId, [
-    for (final s in shots) CameraPose(wrap180(s.pose.yaw), s.pose.pitch, s.pose.roll).toJson(),
-  ]);
+  // Карта шагов (сиденье, приборы, КПП…) — по ней просмотр проводит экскурсию в том же порядке.
+  final guide = buildGuide([for (final s in shots) (s.step, wrap180(s.pose.yaw), s.pose.pitch)]);
+  await api.commitInterior(
+    listingId,
+    uploadId,
+    [for (final s in shots) CameraPose(wrap180(s.pose.yaw), s.pose.pitch, s.pose.roll).toJson()],
+    guide: [for (final g in guide) g.toJson()],
+  );
 }
 
 /// Снимки комнаты 360°-тура: та же загрузка партиями, что у салона, затем склейка в комнату [roomId].
