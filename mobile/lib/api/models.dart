@@ -1,4 +1,6 @@
 import '../l10n/l10n.dart';
+import '../screens/capture360/interior_plan.dart' show GuideStep;
+
 // Модели данных — по frontend/services/*.ts.
 
 int _int(dynamic v) => v is int ? v : (v is num ? v.toInt() : int.tryParse('$v') ?? 0);
@@ -48,11 +50,18 @@ class Interior360 {
   final String status;
   final String? error;
 
+  /// Шаги экскурсии (сиденье → приборы → КПП → лобовое → крыша → 360°), как их снимали.
+  /// Пусто — панорама снята до пошаговой съёмки.
+  final List<GuideStep> guide;
+
   Interior360.fromJson(Map<String, dynamic> j)
       : url = j['url'] as String?,
         previewUrl = j['previewUrl'] as String?,
         status = '${j['status'] ?? 'ready'}',
-        error = j['error'] as String?;
+        error = j['error'] as String?,
+        guide = j['guide'] is List
+            ? (j['guide'] as List).map(GuideStep.fromJson).whereType<GuideStep>().toList()
+            : const [];
 
   bool get isProcessing => status == 'processing';
   bool get isFailed => status == 'failed';

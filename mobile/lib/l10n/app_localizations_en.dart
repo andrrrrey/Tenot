@@ -1141,4 +1141,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get captchaLoadError =>
       'Could not load the captcha. Check your connection and try again.';
+
+  @override
+  String get carGuideTitle => 'How to shoot the interior';
+
+  @override
+  String get carGuideIntro =>
+      'Shoot from a single point: open the driver\'s door, reach into the cabin and hold the phone above the centre of the front row — between the seats, at headrest height. Don\'t move the phone, only turn it, keeping it upright.';
+
+  @override
+  String get carGuideStart =>
+      'Point the phone straight ahead at the centre of the windshield and tap “Start”. Then aim the circle at the white dot — photos are taken automatically, step by step:';
+
+  @override
+  String get carStepDriverSeat => 'Driver\'s seat';
+
+  @override
+  String get carStepDriverSeatHint =>
+      'Turn the phone to the driver\'s seat and tilt it down';
+
+  @override
+  String get carStepDashboard => 'Dashboard';
+
+  @override
+  String get carStepDashboardHint =>
+      'Aim at the instruments and steering wheel';
+
+  @override
+  String get carStepGearbox => 'Gearbox';
+
+  @override
+  String get carStepGearboxHint =>
+      'Lower the phone to the gear selector between the seats';
+
+  @override
+  String get carStepWindshield => 'Windshield';
+
+  @override
+  String get carStepWindshieldHint => 'Raise the phone to the windshield';
+
+  @override
+  String get carStepRoof => 'Roof';
+
+  @override
+  String get carStepRoofHint => 'Smoothly move the phone up to the ceiling';
+
+  @override
+  String get carStepAround => 'Interior 360°';
+
+  @override
+  String get carStepAroundHint =>
+      'Slowly turn the phone all the way around: doors, rear seats, ceiling and floor';
+
+  @override
+  String carStepOf(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get wheelLeft => 'Left-hand drive';
+
+  @override
+  String get wheelRight => 'Right-hand drive';
+
+  @override
+  String get carGuideHelp => 'How to shoot';
+
+  @override
+  String get panoramaTour => 'Tour';
+
+  @override
+  String get panoramaTourStop => 'Stop';
 }

@@ -257,6 +257,8 @@ model Listing360 {
   height     Int?
   status     String   @default("ready")
   error      String?
+  /// Салон: шаги экскурсии [{step, yaw, pitch}] — сиденье, приборы, КПП, лобовое, крыша, 360°.
+  guide      Json?
   createdAt  DateTime @default(now())
 
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)

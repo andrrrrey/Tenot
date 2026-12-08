@@ -37,6 +37,52 @@ void main() {
       expect(nearestTarget(const CameraPose(0, 0, 0), targets, {for (var k = 0; k < 12; k++) k}), isNull);
     });
 
+    test('салон авто: шаги по порядку, затем круговой обзор', () {
+      final t = carTargets(InteriorMode.quick);
+      expect(t.length, 6 + 12);
+      expect(t.map((x) => x.step).toSet().toList(), CarStep.values);
+      // Сиденье при левом руле — слева и снизу, при правом — справа
+      expect(t.first.yaw, lessThan(0));
+      expect(t.first.pitch, lessThan(0));
+      expect(carTargets(InteriorMode.quick, wheel: WheelSide.right).first.yaw, greaterThan(0));
+      expect(carTargets(InteriorMode.full).length, 6 + 28);
+
+      // Строгий порядок: даже глядя на лобовое стекло, следующая цель — сиденье
+      const pose = CameraPose(0, 15, 0);
+      expect(nextTarget(pose, t, {}), 0);
+      expect(currentStep(t, {}), CarStep.driverSeat);
+      expect(nextTarget(pose, t, {0}), 1);
+      // Шаги до 360° сняты — внутри кругового обзора берётся ближайшая точка
+      final before = {for (var i = 0; i < 6; i++) i};
+      expect(currentStep(t, before), CarStep.around);
+      final i = nextTarget(const CameraPose(95, 0, 0), t, before)!;
+      expect(t[i].step, CarStep.around);
+      expect(t[i].yaw, 90);
+      expect(nextTarget(pose, t, {for (var k = 0; k < t.length; k++) k}), isNull);
+      expect(currentStep(t, {for (var k = 0; k < t.length; k++) k}), isNull);
+    });
+
+    test('карта шагов для просмотра — по фактическим углам снимков', () {
+      final guide = buildGuide([
+        (CarStep.driverSeat, -170.0, -40.0),
+        (CarStep.driverSeat, 170.0, -30.0), // через ±180° — среднее 180, а не 0
+        (CarStep.roof, 0.0, 45.0),
+        (CarStep.roof, 0.0, 75.0),
+        (CarStep.around, 30.0, 0.0),
+        (null, 10.0, 0.0),
+      ]);
+      expect(guide.map((g) => g.step), [CarStep.driverSeat, CarStep.roof, CarStep.around]);
+      expect(wrap180(guide[0].yaw).abs(), closeTo(180, 0.01));
+      expect(guide[0].pitch, -35);
+      expect(guide[1].pitch, 75);
+      final json = guide[0].toJson();
+      expect(json['step'], 'driverSeat');
+      expect(GuideStep.fromJson(json)!.step, CarStep.driverSeat);
+      expect(GuideStep.fromJson({'step': 'trunk', 'yaw': 0, 'pitch': 0}), isNull);
+      expect(GuideStep.defaults.first.step, CarStep.driverSeat);
+      expect(GuideStep.defaults.last.step, CarStep.around);
+    });
+
     test('у верхнего ряда тот же поворот короче по экрану', () {
       const t = ShotTarget(10, 45);
       final o = offsetToTarget(const CameraPose(0, 45, 0), t);
@@ -77,7 +123,16 @@ void main() {
       final res = req.method == 'GET'
           ? {
               'spin': null,
-              'interior': {'url': null, 'previewUrl': null, 'status': 'processing', 'error': null},
+              'interior': {
+                'url': null,
+                'previewUrl': null,
+                'status': 'processing',
+                'error': null,
+                'guide': [
+                  {'step': 'dashboard', 'yaw': -30, 'pitch': -12},
+                  {'step': 'unknown', 'yaw': 0, 'pitch': 0},
+                ],
+              },
             }
           : {'status': 'processing'};
       return http.StreamedResponse(Stream.value(utf8.encode(jsonEncode(res))), 200);
@@ -85,7 +140,8 @@ void main() {
     final api = Api(baseUrl: 'https://tenot.ru', client: client);
 
     await api.uploadInteriorShots(9, 'u-123456789', 0, [shot.path]);
-    await api.commitInterior(9, 'u-123456789', [const CameraPose(-30, 2.5, -1).toJson()]);
+    await api.commitInterior(9, 'u-123456789', [const CameraPose(-30, 2.5, -1).toJson()],
+        guide: [const GuideStep(CarStep.driverSeat, -30, 2.5).toJson()]);
     final m = await api.media360(9);
 
     expect(calls, [
@@ -98,9 +154,13 @@ void main() {
       'shots': [
         {'yaw': -30.0, 'pitch': 2.5, 'roll': -1.0},
       ],
+      'guide': [
+        {'step': 'driverSeat', 'yaw': -30.0, 'pitch': 2.5},
+      ],
     });
     expect(m.spin, isNull);
     expect(m.interior!.isProcessing, isTrue);
+    expect(m.interior!.guide.map((g) => g.step), [CarStep.dashboard]);
     await dir.delete(recursive: true);
   });
 }

@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join } from 'path';
 import { promisify } from 'util';
 import sharp = require('sharp');
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { removeMediaFolder, SPIN_ROOT_DIR } from './media360.paths';
 import { INTERIOR_TARGET, refreshHasTour, sameTarget, StitchTarget } from './tour.util';
@@ -18,7 +19,13 @@ const run = promisify(execFile);
 export const WORK_DIR = join(process.cwd(), 'uploads', '.work360');
 
 export type InteriorShot = { yaw: number; pitch: number; roll: number };
-export type InteriorJob = { shots: InteriorShot[]; hfov?: number; target?: StitchTarget };
+export type InteriorJob = {
+  shots: InteriorShot[];
+  hfov?: number;
+  target?: StitchTarget;
+  /** Шаги экскурсии по салону ({step, yaw, pitch}) — сохраняются вместе с готовой панорамой. */
+  guide?: { step: string; yaw: number; pitch: number }[] | null;
+};
 
 type QueueJob = { listingId: number; dir: string; target: StitchTarget };
 
@@ -270,7 +277,15 @@ export class PanoramaStitchService implements OnModuleInit {
     await this.prisma.$transaction([
       this.prisma.listing360.update({
         where: { id: previous.id },
-        data: { frames: [url], previewUrl, width: PANO_W, height: PANO_H, status: 'ready', error: null },
+        data: {
+          frames: [url],
+          previewUrl,
+          width: PANO_W,
+          height: PANO_H,
+          status: 'ready',
+          error: null,
+          guide: job.guide?.length ? job.guide : Prisma.DbNull,
+        },
       }),
       this.prisma.listing.update({ where: { id: listingId }, data: { hasInterior: true } }),
     ]);
