@@ -30,6 +30,22 @@ export type CategoryField = {
 
 export const getCategories = () => api.get<Category[]>('/categories');
 
+/** Виртуальная категория «Объявления 360°» (все объявления с 360°-обзором, салоном или туром). */
+export type Category360 = { key: '360'; showOnHome: boolean; imageUrl: string | null; count: number };
+
+/** Ссылка на раздел «Объявления 360°» в каталоге. */
+export const CATEGORY_360_HREF = '/search?section=360';
+
+export const getCategory360 = () => api.get<Category360>('/categories/special/360');
+
+export const updateCategory360 = (data: { showOnHome?: boolean; image?: File; removeImage?: boolean }) => {
+  const formData = new FormData();
+  if (data.showOnHome !== undefined) formData.append('showOnHome', String(data.showOnHome));
+  if (data.image) formData.append('image', data.image);
+  if (data.removeImage) formData.append('removeImage', 'true');
+  return api.upload<Category360>('/categories/special/360', formData, 'PATCH');
+};
+
 export const createCategory = (data: { name: string; image?: File; parentId?: number }) => {
   const formData = new FormData();
   formData.append('name', data.name);

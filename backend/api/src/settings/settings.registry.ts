@@ -15,6 +15,8 @@ export type SettingDef = {
   options?: { value: string; label: string }[];
   env?: string;
   default?: string;
+  /** Не показывать в разделе «Настройки и ключи» (редактируется в другом месте админки). */
+  hidden?: boolean;
 };
 
 export const SETTING_GROUPS: Record<string, string> = {
@@ -24,6 +26,20 @@ export const SETTING_GROUPS: Record<string, string> = {
 };
 
 export const SETTINGS: SettingDef[] = [
+  // Виртуальная категория «Объявления 360°» — редактируется на странице «Категории» админки
+  {
+    key: 'category360.showOnHome',
+    group: 'category360',
+    label: 'Показывать «Объявления 360°» на главной',
+    type: 'select',
+    options: [
+      { value: 'on', label: 'Показывать' },
+      { value: 'off', label: 'Скрыть' },
+    ],
+    default: 'on',
+    hidden: true,
+  },
+  { key: 'category360.imageUrl', group: 'category360', label: 'Картинка категории 360°', hidden: true },
   {
     key: 'translate.provider',
     group: 'translate',

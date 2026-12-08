@@ -403,6 +403,18 @@ class LegalState {
 }
 
 /// Фильтры поиска — те же параметры, что у getListings на сайте.
+/// Виртуальная категория «Объявления 360°» (GET /categories/special/360).
+class Category360 {
+  final bool showOnHome;
+  final String? imageUrl;
+  final int count;
+
+  Category360.fromJson(Map<String, dynamic> j)
+      : showOnHome = j['showOnHome'] != false,
+        imageUrl = j['imageUrl'] as String?,
+        count = _int(j['count']);
+}
+
 class ListingFilter {
   String search;
   int? categoryId;
@@ -418,6 +430,12 @@ class ListingFilter {
   String? carModelName;
   int? carYearFrom;
   int? carYearTo;
+  /// Раздел «Объявления 360°»: только объявления с 360°-контентом и базовые фильтры.
+  bool section360;
+  /// Тип 360°-контента: spin | interior | tour (null — любой).
+  String? kind360;
+  /// relevance | cheap | expensive | new
+  String sort;
 
   ListingFilter({
     this.search = '',
@@ -434,6 +452,9 @@ class ListingFilter {
     this.carModelName,
     this.carYearFrom,
     this.carYearTo,
+    this.section360 = false,
+    this.kind360,
+    this.sort = 'relevance',
   });
 
   ListingFilter copy() => ListingFilter(
@@ -451,6 +472,9 @@ class ListingFilter {
         carModelName: carModelName,
         carYearFrom: carYearFrom,
         carYearTo: carYearTo,
+        section360: section360,
+        kind360: kind360,
+        sort: sort,
       );
 
   Map<String, String> toQuery() => {
@@ -463,6 +487,9 @@ class ListingFilter {
         if (carModelId != null) 'carModelId': '$carModelId',
         if (carYearFrom != null) 'carYearFrom': '$carYearFrom',
         if (carYearTo != null) 'carYearTo': '$carYearTo',
+        if (section360) 'has360': 'true',
+        if (section360 && kind360 != null) 'kind360': kind360!,
+        if (sort != 'relevance') 'sort': sort,
       };
 
   int get activeCount => [
@@ -474,6 +501,8 @@ class ListingFilter {
         carModelId,
         carYearFrom,
         carYearTo,
+        kind360,
+        if (sort != 'relevance') sort,
       ].where((e) => e != null).length;
 }
 

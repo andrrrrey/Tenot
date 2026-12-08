@@ -1209,4 +1209,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get panoramaTourStop => 'Стоп';
+
+  @override
+  String get cat360Title => 'Объявления 360°';
+
+  @override
+  String get cat360Subtitle => 'Товары, авто и недвижимость с круговым обзором, панорамой салона или виртуальным туром';
+
+  @override
+  String get cat360Kind => 'Тип обзора';
+
+  @override
+  String get cat360KindAll => 'Любой';
+
+  @override
+  String get cat360KindSpin => 'Круговой обзор 360°';
+
+  @override
+  String get cat360KindInterior => 'Панорама салона';
+
+  @override
+  String get cat360KindTour => 'Виртуальный тур';
+
+  @override
+  String get sortBy => 'Сортировка';
+
+  @override
+  String get sortRelevance => 'По релевантности';
+
+  @override
+  String get sortCheap => 'Сначала дешевле';
+
+  @override
+  String get sortExpensive => 'Сначала дороже';
+
+  @override
+  String get sortNew => 'По дате';
 }

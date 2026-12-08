@@ -17,6 +17,10 @@ import { mkdirSync } from 'fs';
 import { CategoriesService, CategoryFieldInput } from './categories.service';
 import { Roles } from '../auth/roles.decorator';
 import { Public } from '../auth/public.decorator';
+import { SettingsService } from '../settings/settings.service';
+
+/** Виртуальная категория «Объявления 360°»: все объявления с вращением, салоном или туром. */
+export type Category360 = { key: '360'; showOnHome: boolean; imageUrl: string | null; count: number };
 
 const UPLOAD_DIR = './uploads/categories';
 mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -38,12 +42,44 @@ const imageFileFilter = (_req: any, file: Express.Multer.File, cb: any) => {
 
 @Controller('categories')
 export class CategoriesController {
-  constructor(private service: CategoriesService) {}
+  constructor(private service: CategoriesService, private settings: SettingsService) {}
 
   @Public()
   @Get()
   findAll() {
     return this.service.findAll();
+  }
+
+  @Public()
+  @Get('special/360')
+  async category360(): Promise<Category360> {
+    return {
+      key: '360',
+      showOnHome: (await this.settings.get('category360.showOnHome')) !== 'off',
+      imageUrl: (await this.settings.get('category360.imageUrl')) || null,
+      count: await this.service.count360(),
+    };
+  }
+
+  @Roles('ADMIN')
+  @Patch('special/360')
+  @UseInterceptors(
+    FileInterceptor('image', {
+      storage: imageStorage,
+      fileFilter: imageFileFilter,
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
+  async updateCategory360(
+    @UploadedFile() file: Express.Multer.File,
+    @Body() body: { showOnHome?: string; removeImage?: string },
+  ) {
+    const values: Record<string, string | null> = {};
+    if (body.showOnHome !== undefined) values['category360.showOnHome'] = body.showOnHome === 'false' ? 'off' : 'on';
+    if (file) values['category360.imageUrl'] = `/uploads/categories/${file.filename}`;
+    else if (body.removeImage === 'true') values['category360.imageUrl'] = null;
+    await this.settings.update(values);
+    return this.category360();
   }
 
   @Public()

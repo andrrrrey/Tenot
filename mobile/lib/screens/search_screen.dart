@@ -103,7 +103,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 Expanded(
                   child: TextField(
                     controller: _q,
-                    autofocus: widget.initial.search.isEmpty && widget.initial.categoryId == null,
+                    autofocus: widget.initial.search.isEmpty && widget.initial.categoryId == null && !widget.initial.section360,
                     textInputAction: TextInputAction.search,
                     onChanged: _onQueryChanged,
                     onSubmitted: (v) {
@@ -182,6 +182,9 @@ class _SearchScreenState extends State<SearchScreen> {
       add('${_f.minPrice != null ? '${context.l10n.priceFrom('${_f.minPrice}')} ' : ''}${_f.maxPrice != null ? '${context.l10n.priceTo('${_f.maxPrice}')} ' : ''}₽',
           () => _f..minPrice = null..maxPrice = null);
     }
+    final kind = kind360Label(context, _f.kind360);
+    if (_f.section360 && kind != null) add(kind, () => _f.kind360 = null);
+    if (_f.sort != 'relevance') add(sortLabel(context, _f.sort), () => _f.sort = 'relevance');
     if (_f.carMakeName != null) {
       add('${_f.carMakeName}${_f.carModelName != null ? ' ${_f.carModelName}' : ''}',
           () => _f..carMakeId = null..carMakeName = null..carModelId = null..carModelName = null);
@@ -190,6 +193,12 @@ class _SearchScreenState extends State<SearchScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (_f.section360) ...[
+          Text(context.l10n.cat360Title, style: T.h2),
+          const SizedBox(height: 4),
+          Text(context.l10n.cat360Subtitle, style: T.mutedText),
+          const SizedBox(height: 10),
+        ],
         if (chips.isNotEmpty) Wrap(spacing: 6, runSpacing: 6, children: chips),
         if (chips.isNotEmpty) const SizedBox(height: 10),
         Text(total, style: T.mutedText),
@@ -267,7 +276,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
               Row(children: [
                 Expanded(child: Text(context.l10n.filters, style: T.h2)),
                 TextButton(
-                  onPressed: () => Navigator.pop(context, ListingFilter()),
+                  onPressed: () => Navigator.pop(context, ListingFilter(section360: f.section360)),
                   child: Text(context.l10n.reset),
                 ),
               ]),
@@ -340,7 +349,26 @@ class _FiltersSheetState extends State<FiltersSheet> {
                   ),
                 ]),
               ),
-              if (f.categoryHasCarFilter || f.carMakeId != null) ...[
+              if (f.section360)
+                Labeled(
+                  context.l10n.cat360Kind,
+                  _choices(
+                    [null, 'spin', 'interior', 'tour'],
+                    f.kind360,
+                    (v) => kind360Label(context, v) ?? context.l10n.cat360KindAll,
+                    (v) => setState(() => f.kind360 = v),
+                  ),
+                ),
+              Labeled(
+                context.l10n.sortBy,
+                _choices(
+                  const ['relevance', 'cheap', 'expensive', 'new'],
+                  f.sort,
+                  (v) => sortLabel(context, v!),
+                  (v) => setState(() => f.sort = v!),
+                ),
+              ),
+              if (!f.section360 && (f.categoryHasCarFilter || f.carMakeId != null)) ...[
                 Labeled(
                   context.l10n.carMakeFull,
                   SelectField(
@@ -421,4 +449,32 @@ class _FiltersSheetState extends State<FiltersSheet> {
       ),
     );
   }
+
+  Widget _choices(List<String?> values, String? selected, String Function(String?) label, ValueChanged<String?> onSelect) =>
+      Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final v in values)
+            ChoiceChip(
+              label: Text(label(v)),
+              selected: v == selected,
+              onSelected: (_) => onSelect(v),
+            ),
+        ],
+      );
 }
+
+String? kind360Label(BuildContext context, String? kind) => switch (kind) {
+      'spin' => context.l10n.cat360KindSpin,
+      'interior' => context.l10n.cat360KindInterior,
+      'tour' => context.l10n.cat360KindTour,
+      _ => null,
+    };
+
+String sortLabel(BuildContext context, String sort) => switch (sort) {
+      'cheap' => context.l10n.sortCheap,
+      'expensive' => context.l10n.sortExpensive,
+      'new' => context.l10n.sortNew,
+      _ => context.l10n.sortRelevance,
+    };

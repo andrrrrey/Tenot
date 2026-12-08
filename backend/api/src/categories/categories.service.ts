@@ -46,6 +46,17 @@ export class CategoriesService implements OnModuleInit {
     return this.findOneTree(category.id);
   }
 
+  /** Число опубликованных объявлений с 360°-контентом (виртуальная категория «Объявления 360°»). */
+  count360() {
+    return this.prisma.listing.count({
+      where: {
+        isActive: true,
+        status: 'PUBLISHED',
+        OR: [{ has360: true }, { hasInterior: true }, { hasTour: true }],
+      },
+    });
+  }
+
   async findAll(): Promise<CategoryTreeItem[]> {
     const categories = await this.prisma.category.findMany({ orderBy: [{ name: 'asc' }, { id: 'asc' }] });
     return this.buildTree(categories);
